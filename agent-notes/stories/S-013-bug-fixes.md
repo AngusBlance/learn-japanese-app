@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress |
+| **Status** | merged (PR #2, v0.1.8); new bugs go in S-015 |
 | **Branch** | `fix/bug-fixes` (from `main`); a new branch per batch once one merges |
 | **PR** | - |
 | **Related** | S-004 (Stages), S-014 |
@@ -82,3 +82,4 @@ One box per bug. Tick it only when it's fixed and verified (test + emulator, and
 - 2026-12-15: Owner asked for a comparison of marking tools on dummy handwriting, "maybe we can use both". Built the handwriting bench: 7 markers × 983 drawings (+ held-out set) + the owner's 4 traced drawings. ML Kit reads best (4/4 owner, never accepts a wrong kana) but ignores order/direction; v2 checks those but lets look-alikes through. Shipped the pair as `DrawingJudge` (96% good accepted, 99% bad rejected). ML Kit is now an `implementation` dependency (it was debug-only for the bench at first: as a test-only dependency its manifest components never register in the app).
 - 2026-12-15: Typing bug cause: `advance()` set the field to "" after each kana, and Gboard/IME state went stale, so the next identical letter was lost. Fix keeps all typed text in the field and checks/shows only the part after `consumed` (VisualTransformation). The owner then asked for one branch with the comparison and the fixes, **not merged and not pushed** ("no merging into remote").
 - 2026-12-15: Owner said "Merge" and "let me know when the new apk is ready for me to test", which overrides the earlier "no merging into remote". Merged via PR; the open items (recording real drawings, checking the new marking on the phone) stay on this running list.
+- 2026-12-16: Merged as v0.1.8. Open items (owner checking the marking on the phone, recording real drawings, long-runs harshness) moved to S-015, the new running list.
