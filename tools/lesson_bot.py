@@ -2,7 +2,10 @@
 """Plays kana lessons on a running emulator through the real UI, for end-to-end testing.
 
 Usage (with the app open on the Kana tab, Android tools on PATH):
-  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect]
+  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect] [--choose=z,d,ky]
+
+--choose picks whole rows by their row letter (e.g. "z" for ざ…, "ky" for きゃ…) with
+Choose kana instead of starting Auto practice.
 
 Answers every exercise correctly (except one deliberate typo per typing exercise,
 unless --perfect),
@@ -74,14 +77,42 @@ def draw(bounds, char, reverse_first=False):
     adb(" ; ".join(cmds))
 
 
-def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False):
+def choose(rows):
+    """Choose kana mode: tap each row's letter (scrolling down to find it), then Study."""
+    def wait_for(label):
+        for _ in range(20):
+            if any(t.startswith(label) for _, _, t in dump()):
+                return
+            time.sleep(0.5)
+        sys.exit(f"{label!r} never appeared")
+
+    tap(find(dump(), "Choose kana"))
+    wait_for("Pick kana")
+    for label in rows:
+        for _ in range(12):
+            xy = next((xy for xy, _, t in dump() if t == label and xy[0] < 150 and 800 < xy[1] < 2050), None)
+            if xy:
+                tap(xy)
+                break
+            adb("input", "swipe", "540", "1800", "540", "1100", "300")
+            time.sleep(0.6)
+        else:
+            sys.exit(f"row {label!r} not found")
+    time.sleep(1)  # let the list stop scrolling
+    tap(next(xy for xy, _, t in dump() if t.startswith("Study ")))
+    wait_for("Close lesson")
+
+
+def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False, rows=None):
     seen, drawings, log = set(), 0, []
 
     def shot(name):
         subprocess.run(["android", "screen", "capture", "-o", str(shots / f"{name}.png")], capture_output=True, timeout=90)
 
     start = find(dump(), "Auto practice")
-    if start:  # otherwise carry on with the lesson already open
+    if start and rows:
+        choose(rows)
+    elif start:  # otherwise carry on with the lesson already open
         tap(start)
     time.sleep(1.5)
     for _ in range(sessions * 400):  # each exercise takes ~2 steps (answer + Continue)
@@ -151,4 +182,5 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     args = [a for a in sys.argv[2:] if not a.startswith("--")]
-    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv)
+    rows = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--choose=")), None)
+    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv, rows)
