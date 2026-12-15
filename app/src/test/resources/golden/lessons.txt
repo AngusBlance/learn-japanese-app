@@ -1,0 +1,2119 @@
+grid BASIC: A:あいうえお | KA:かきくけこ | SA:さしすせそ | TA:たちつてと | NA:なにぬねの | HA:はひふへほ | MA:まみむめも | YA:や・ゆ・よ | RA:らりるれろ | WA:わ・・・を | N:ん・・・・
+grid VOICED: GA:がぎぐげご | ZA:ざじずぜぞ | DA:だぢづでど | BA:ばびぶべぼ | PA:ぱぴぷぺぽ
+grid COMBO: KYA:きゃきゅきょ | SHA:しゃしゅしょ | CHA:ちゃちゅちょ | NYA:にゃにゅにょ | HYA:ひゃひゅひょ | MYA:みゃみゅみょ | RYA:りゃりゅりょ | GYA:ぎゃぎゅぎょ | JA:じゃじゅじょ | BYA:びゃびゅびょ | PYA:ぴゃぴゅぴょ
+auto new: あ,い,う / あ,い,う,え,お
+auto learner1/10: こ,か,く,き,あ,う / こ,か,く,き,あ,う,い,お,え,け
+auto learner2/10: お,け,え,こ,あ,か / お,け,え,こ,あ,か,う,い,き,く
+auto learner3/10: け,う,く,き,え,お / け,う,く,き,え,お,こ,あ,い,か
+auto learner1/46: あ,ね,り,る,ろ,み / あ,ね,り,る,ろ,み,な,む,ゆ,へ,れ
+auto learner2/46: え,ひ,つ,ま,す,そ / え,ひ,つ,ま,す,そ,ろ,ら,て,な,を
+auto learner3/46: れ,け,る,ら,て,か / れ,け,る,ら,て,か,は,の,こ,ゆ,い
+auto learner1/71: ず,ね,ぜ,ぴ,ぬ,ざ / ず,ね,ぜ,ぴ,ぬ,ざ,は,よ,ぺ,つ,だ
+auto learner2/71: む,う,せ,い,も,ぜ / む,う,せ,い,も,ぜ,え,ぎ,ぢ,れ,ぞ
+auto learner3/71: の,さ,こ,な,れ,ぽ / の,さ,こ,な,れ,ぽ,や,ご,え,ら,ち
+auto learner1/104: ず,しょ,き,う,きゃ,ひゃ / ず,しょ,き,う,きゃ,ひゃ,にょ,は,ひゅ,びょ,みゅ
+auto learner2/104: ぎゃ,ちゃ,ぶ,れ,げ,びょ / ぎゃ,ちゃ,ぶ,れ,げ,びょ,ひゅ,つ,す,ぷ,そ
+auto learner3/104: みゅ,ら,で,みょ,びょ,ぐ / みゅ,ら,で,みょ,びょ,ぐ,け,にょ,みゃ,びゃ,ひゅ
+session basic l=true s=1 n=10
+  choice KANA_TO_ROMAJI あ [え,う,お,あ] intro
+  choice KANA_TO_ROMAJI う [い,え,あ,う] intro
+  choice KANA_TO_ROMAJI お [あ,う,え,お] intro
+  choice ROMAJI_TO_KANA お [あ,い,お,え]
+  draw う ghost
+  choice ROMAJI_TO_KANA お [え,お,あ,い]
+  choice ROMAJI_TO_KANA あ [あ,お,う,え]
+  pairs [う,お,い,え,あ] [お,あ,う,え,い]
+  choice SOUND_TO_KANA い [お,え,い,あ]
+  type [い,い,え] no / not at all
+session basic l=true s=1 n=50
+  choice KANA_TO_ROMAJI あ [え,う,お,あ] intro
+  choice KANA_TO_ROMAJI う [い,え,あ,う] intro
+  choice KANA_TO_ROMAJI お [あ,う,え,お] intro
+  choice ROMAJI_TO_KANA お [あ,い,お,え]
+  draw う ghost
+  choice ROMAJI_TO_KANA お [え,お,あ,い]
+  choice ROMAJI_TO_KANA あ [あ,お,う,え]
+  pairs [う,お,い,え,あ] [お,あ,う,え,い]
+  choice SOUND_TO_KANA い [お,え,い,あ]
+  type [い,い,え] no / not at all
+  draw あ ghost
+  choice KANA_TO_ROMAJI え [う,あ,え,い]
+  pairs [う,お,い,あ,え] [あ,え,い,う,お]
+  draw あ ghost
+  choice KANA_TO_ROMAJI い [あ,え,い,お]
+  choice ROMAJI_TO_KANA お [あ,え,う,お]
+  type [お,あ,あ,お,お,あ,お,う]
+  pairs [い,う,お,あ,え] [え,い,う,お,あ]
+  choice KANA_TO_ROMAJI あ [あ,お,い,え]
+  draw う ghost
+  choice ROMAJI_TO_KANA え [え,お,い,あ]
+  choice KANA_TO_ROMAJI お [お,え,い,う]
+  pairs [え,お,あ,う,い] [あ,え,お,う,い]
+  type [あ,お,い] blue (adj.)
+  choice ROMAJI_TO_KANA あ [お,え,う,あ]
+  draw お ghost
+  type [あ]
+  pairs [お,え,あ,う,い] [う,い,お,え,あ]
+  draw う ghost
+  choice KANA_TO_ROMAJI え [あ,お,え,う]
+  type [い,お,お,う,う,あ,え,い]
+  draw う ghost
+  pairs [う,あ,え,お,い] [う,い,え,あ,お]
+  choice KANA_TO_ROMAJI お [お,え,あ,い]
+  draw う ghost
+  choice ROMAJI_TO_KANA あ [え,お,い,あ]
+  type [お]
+  pairs [お,い,う,あ,え] [お,う,え,あ,い]
+  choice ROMAJI_TO_KANA あ [お,う,え,あ]
+  type [う]
+  draw あ ghost
+  choice KANA_TO_ROMAJI お [う,え,お,い]
+  pairs [う,あ,い,え,お] [あ,お,う,い,え]
+  draw う ghost
+  type [あ,い,お,え,あ,い,う,う]
+  choice KANA_TO_ROMAJI お [あ,お,い,う]
+  draw う ghost
+  pairs [う,い,お,え,あ] [え,あ,お,う,い]
+  type [あ]
+  draw い
+stage basic l=true s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI う [え,う,お,い] ; choice KANA_TO_ROMAJI え [え,あ,い,お] ; choice KANA_TO_ROMAJI う [う,い,お,あ] ; choice KANA_TO_ROMAJI え [う,え,お,あ]
+stage basic l=true s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA あ [う,い,お,あ] ; choice ROMAJI_TO_KANA え [え,い,あ,お] ; choice ROMAJI_TO_KANA う [あ,お,う,え] ; choice ROMAJI_TO_KANA あ [え,お,あ,う]
+stage basic l=true s=1 PAIRS: pairs [え,う,い,お,あ] [う,お,あ,い,え] ; pairs [お,あ,い,う,え] [あ,お,い,う,え] ; pairs [お,え,あ,う,い] [い,お,あ,え,う] ; pairs [い,え,う,お,あ] [あ,う,え,い,お]
+stage basic l=true s=1 TYPE: type [え] ; type [お] ; type [う] ; type [あ]
+stage basic l=true s=1 WORDS: type [う,え] above ; type [い,え] house ; type [い,え] house ; type [あ,お,い] blue (adj.)
+stage basic l=true s=1 LONG_RUN: type [お,あ,う,あ,う,う,お,え] ; type [う,あ,あ,お,お,あ,あ,う] ; type [い,お,お,あ,お,あ,お,い] ; type [う,う,お,お,あ,あ,う,い]
+stage basic l=true s=1 LISTEN: choice SOUND_TO_KANA あ [あ,お,え,い] ; choice SOUND_TO_KANA え [あ,え,お,う] ; choice SOUND_TO_KANA う [あ,い,お,う] ; choice SOUND_TO_KANA え [い,お,え,あ]
+stage basic l=true s=1 TRACE: draw い ghost ; draw あ ghost ; draw う ghost ; draw お ghost
+stage basic l=true s=1 DRAW: draw あ ; draw え ; draw あ ; draw う
+session basic l=true s=2 n=10
+  choice KANA_TO_ROMAJI お [お,う,い,あ]
+  draw い ghost
+  type [え]
+  choice KANA_TO_ROMAJI お [う,え,お,あ]
+  pairs [い,え,う,お,あ] [お,え,あ,い,う]
+  choice ROMAJI_TO_KANA え [あ,う,え,い]
+  type [お,お,い] many
+  draw い ghost
+  choice KANA_TO_ROMAJI う [え,う,お,あ]
+  pairs [い,あ,う,え,お] [え,う,い,お,あ]
+session basic l=true s=2 n=50
+  choice KANA_TO_ROMAJI お [お,う,い,あ]
+  draw い ghost
+  type [え]
+  choice KANA_TO_ROMAJI お [う,え,お,あ]
+  pairs [い,え,う,お,あ] [お,え,あ,い,う]
+  choice ROMAJI_TO_KANA え [あ,う,え,い]
+  type [お,お,い] many
+  draw い ghost
+  choice KANA_TO_ROMAJI う [え,う,お,あ]
+  pairs [い,あ,う,え,お] [え,う,い,お,あ]
+  draw い ghost
+  choice KANA_TO_ROMAJI お [お,う,い,え]
+  choice KANA_TO_ROMAJI あ [う,い,あ,え]
+  type [え,う,あ,お,い,う,あ,お]
+  pairs [お,い,え,う,あ] [え,う,い,お,あ]
+  choice SOUND_TO_KANA い [い,え,あ,う]
+  draw お
+  choice KANA_TO_ROMAJI あ [お,う,あ,え]
+  choice KANA_TO_ROMAJI お [お,え,う,い]
+  pairs [え,い,あ,お,う] [お,え,い,う,あ]
+  type [あ,お,い] blue (adj.)
+  choice ROMAJI_TO_KANA え [お,い,あ,え]
+  draw お
+  choice ROMAJI_TO_KANA え [う,あ,え,い]
+  pairs [お,あ,え,う,い] [う,い,お,え,あ]
+  draw お
+  choice KANA_TO_ROMAJI あ [え,お,い,あ]
+  type [い,お,う,お,う,あ,う,う]
+  draw い ghost
+  pairs [え,う,あ,お,い] [あ,え,い,う,お]
+  choice KANA_TO_ROMAJI お [お,う,あ,い]
+  draw い ghost
+  choice KANA_TO_ROMAJI お [う,あ,お,え]
+  choice SOUND_TO_KANA い [お,う,あ,い]
+  pairs [う,え,あ,お,い] [え,う,あ,お,い]
+  choice KANA_TO_ROMAJI あ [お,う,あ,え]
+  choice KANA_TO_ROMAJI う [う,あ,い,え]
+  draw い ghost
+  choice KANA_TO_ROMAJI う [う,い,お,あ]
+  pairs [い,え,う,あ,お] [え,う,あ,い,お]
+  draw あ
+  type [い,お,え,あ,あ,お,い,あ]
+  type [え]
+  draw う
+  pairs [お,え,あ,う,い] [あ,え,い,う,お]
+  choice KANA_TO_ROMAJI あ [え,い,あ,お]
+  draw お
+  type [え]
+  type [あ,お] blue
+  pairs [お,い,あ,え,う] [い,お,あ,え,う]
+stage basic l=true s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI え [あ,う,い,え] ; choice KANA_TO_ROMAJI い [お,う,い,あ] ; choice KANA_TO_ROMAJI え [あ,お,え,い] ; choice KANA_TO_ROMAJI お [う,え,お,い]
+stage basic l=true s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA う [い,え,う,あ] ; choice ROMAJI_TO_KANA え [え,う,お,い] ; choice ROMAJI_TO_KANA お [え,お,あ,う] ; choice ROMAJI_TO_KANA い [あ,え,お,い]
+stage basic l=true s=2 PAIRS: pairs [う,い,お,え,あ] [あ,え,う,い,お] ; pairs [え,い,う,あ,お] [い,え,あ,う,お] ; pairs [あ,え,お,う,い] [お,い,え,あ,う] ; pairs [え,う,い,あ,お] [あ,え,う,お,い]
+stage basic l=true s=2 TYPE: type [う] ; type [お] ; type [う] ; type [あ]
+stage basic l=true s=2 WORDS: type [う,え] above ; type [あ,い] love ; type [あ,い] love ; type [あ,お,い] blue (adj.)
+stage basic l=true s=2 LONG_RUN: type [お,お,え,あ,お,お,お,え] ; type [う,あ,あ,あ,う,お,あ,お] ; type [あ,あ,う,あ,え,え,え,あ] ; type [え,え,え,え,い,お,お,あ]
+stage basic l=true s=2 LISTEN: choice SOUND_TO_KANA お [お,い,あ,え] ; choice SOUND_TO_KANA あ [あ,え,お,い] ; choice SOUND_TO_KANA お [う,お,あ,い] ; choice SOUND_TO_KANA う [あ,う,え,い]
+stage basic l=true s=2 TRACE: draw い ghost ; draw お ghost ; draw あ ghost ; draw い ghost
+stage basic l=true s=2 DRAW: draw あ ; draw え ; draw い ; draw え
+session basic l=true s=3 n=10
+  type [う]
+  draw お ghost
+  type [え]
+  choice KANA_TO_ROMAJI お [お,う,あ,い]
+  pairs [あ,い,え,お,う] [え,お,う,い,あ]
+  choice ROMAJI_TO_KANA い [い,お,え,あ]
+  type [あ,い] love
+  draw お ghost
+  choice KANA_TO_ROMAJI い [え,う,い,お]
+  pairs [お,え,う,い,あ] [え,お,う,い,あ]
+session basic l=true s=3 n=50
+  type [う]
+  draw お ghost
+  type [え]
+  choice KANA_TO_ROMAJI お [お,う,あ,い]
+  pairs [あ,い,え,お,う] [え,お,う,い,あ]
+  choice ROMAJI_TO_KANA い [い,お,え,あ]
+  type [あ,い] love
+  draw お ghost
+  choice KANA_TO_ROMAJI い [え,う,い,お]
+  pairs [お,え,う,い,あ] [え,お,う,い,あ]
+  draw え ghost
+  choice SOUND_TO_KANA あ [え,い,お,あ]
+  choice ROMAJI_TO_KANA え [う,え,あ,お]
+  type [い,う,う,い,う,お,え,お]
+  pairs [う,え,い,あ,お] [う,い,あ,お,え]
+  choice SOUND_TO_KANA あ [い,お,う,あ]
+  draw い ghost
+  choice KANA_TO_ROMAJI お [あ,う,お,え]
+  choice KANA_TO_ROMAJI い [い,う,お,あ]
+  pairs [お,あ,う,え,い] [い,お,う,え,あ]
+  type [お,お,い] many
+  choice KANA_TO_ROMAJI う [あ,え,う,い]
+  draw い ghost
+  choice SOUND_TO_KANA え [い,え,あ,お]
+  pairs [う,お,え,あ,い] [え,あ,う,い,お]
+  draw あ
+  choice KANA_TO_ROMAJI う [う,え,い,お]
+  type [あ,お,う,あ,い,い,え,お]
+  draw え ghost
+  pairs [お,あ,う,い,え] [お,い,う,あ,え]
+  choice KANA_TO_ROMAJI お [え,お,う,い]
+  draw え ghost
+  choice KANA_TO_ROMAJI お [え,い,お,う]
+  choice SOUND_TO_KANA う [え,あ,い,う]
+  pairs [お,い,え,う,あ] [い,え,う,あ,お]
+  choice SOUND_TO_KANA え [お,い,う,え]
+  choice ROMAJI_TO_KANA い [あ,い,お,う]
+  draw え ghost
+  choice SOUND_TO_KANA う [う,あ,え,お]
+  pairs [い,う,お,え,あ] [お,い,う,あ,え]
+  draw あ
+  type [え,う,お,う,あ,い,お,い]
+  choice KANA_TO_ROMAJI お [え,あ,お,う]
+  draw え ghost
+  pairs [う,い,え,あ,お] [え,お,あ,い,う]
+  choice KANA_TO_ROMAJI お [あ,え,お,う]
+  draw え ghost
+  choice KANA_TO_ROMAJI お [お,あ,え,い]
+  type [い,え] house
+  pairs [あ,い,え,お,う] [あ,お,い,う,え]
+stage basic l=true s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI あ [あ,お,え,う] ; choice KANA_TO_ROMAJI い [い,あ,う,お] ; choice KANA_TO_ROMAJI お [い,お,あ,う] ; choice KANA_TO_ROMAJI あ [い,お,え,あ]
+stage basic l=true s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA お [い,え,お,う] ; choice ROMAJI_TO_KANA う [お,う,え,い] ; choice ROMAJI_TO_KANA お [お,い,う,あ] ; choice ROMAJI_TO_KANA い [お,い,あ,え]
+stage basic l=true s=3 PAIRS: pairs [い,う,え,あ,お] [い,あ,う,お,え] ; pairs [う,え,あ,お,い] [え,お,あ,う,い] ; pairs [い,あ,う,え,お] [お,あ,い,う,え] ; pairs [う,あ,い,お,え] [う,お,あ,い,え]
+stage basic l=true s=3 TYPE: type [う] ; type [え] ; type [う] ; type [あ]
+stage basic l=true s=3 WORDS: type [お,お,い] many ; type [あ,い] love ; type [あ,お] blue ; type [い,え] house
+stage basic l=true s=3 LONG_RUN: type [お,い,い,お,お,い,う,い] ; type [お,い,お,あ,お,お,お,い] ; type [お,う,う,お,え,お,う,お] ; type [え,う,い,お,え,お,あ,お]
+stage basic l=true s=3 LISTEN: choice SOUND_TO_KANA う [う,あ,い,え] ; choice SOUND_TO_KANA え [え,お,い,あ] ; choice SOUND_TO_KANA う [い,う,あ,お] ; choice SOUND_TO_KANA お [い,お,あ,う]
+stage basic l=true s=3 TRACE: draw え ghost ; draw う ghost ; draw お ghost ; draw あ ghost
+stage basic l=true s=3 DRAW: draw お ; draw え ; draw う ; draw い
+session basic l=false s=1 n=10
+  choice KANA_TO_ROMAJI あ [え,う,お,あ] intro
+  choice KANA_TO_ROMAJI う [い,え,あ,う] intro
+  choice KANA_TO_ROMAJI お [あ,う,え,お] intro
+  choice ROMAJI_TO_KANA お [あ,い,お,え]
+  draw う ghost
+  choice ROMAJI_TO_KANA お [え,お,あ,い]
+  choice ROMAJI_TO_KANA あ [あ,お,う,え]
+  pairs [う,お,い,え,あ] [お,あ,う,え,い]
+  type [い]
+  type [あ,い] love
+session basic l=false s=1 n=50
+  choice KANA_TO_ROMAJI あ [え,う,お,あ] intro
+  choice KANA_TO_ROMAJI う [い,え,あ,う] intro
+  choice KANA_TO_ROMAJI お [あ,う,え,お] intro
+  choice ROMAJI_TO_KANA お [あ,い,お,え]
+  draw う ghost
+  choice ROMAJI_TO_KANA お [え,お,あ,い]
+  choice ROMAJI_TO_KANA あ [あ,お,う,え]
+  pairs [う,お,い,え,あ] [お,あ,う,え,い]
+  type [い]
+  type [あ,い] love
+  draw お ghost
+  type [い]
+  pairs [あ,う,え,い,お] [う,お,い,あ,え]
+  draw お ghost
+  choice ROMAJI_TO_KANA あ [い,あ,え,お]
+  type [お]
+  type [あ,あ,あ,お,い,あ,あ,う]
+  pairs [お,あ,う,い,え] [え,あ,お,う,い]
+  choice ROMAJI_TO_KANA い [え,お,い,う]
+  draw う ghost
+  choice KANA_TO_ROMAJI お [お,う,い,え]
+  choice ROMAJI_TO_KANA う [お,あ,え,う]
+  pairs [え,う,い,お,あ] [え,う,お,い,あ]
+  type [あ,い] love
+  choice KANA_TO_ROMAJI え [え,う,い,お]
+  draw お ghost
+  choice KANA_TO_ROMAJI あ [あ,え,い,う]
+  pairs [あ,お,え,い,う] [お,う,あ,い,え]
+  draw お ghost
+  choice KANA_TO_ROMAJI あ [え,い,あ,う]
+  type [あ,お,う,う,う,お,い,う]
+  draw え
+  pairs [え,お,う,あ,い] [え,お,い,う,あ]
+  choice KANA_TO_ROMAJI う [あ,え,い,う]
+  draw あ ghost
+  type [う]
+  choice ROMAJI_TO_KANA あ [い,お,う,あ]
+  pairs [あ,お,い,う,え] [う,い,え,あ,お]
+  choice ROMAJI_TO_KANA う [う,お,え,あ]
+  choice ROMAJI_TO_KANA お [え,い,う,お]
+  draw あ ghost
+  choice KANA_TO_ROMAJI お [え,あ,お,う]
+  pairs [い,お,あ,え,う] [う,え,い,お,あ]
+  draw う ghost
+  type [う,お,お,お,お,あ,う,え]
+  choice KANA_TO_ROMAJI お [あ,う,い,お]
+  draw あ ghost
+  pairs [あ,う,い,え,お] [い,お,え,あ,う]
+  choice KANA_TO_ROMAJI お [お,え,う,あ]
+  draw い
+stage basic l=false s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI う [え,う,お,い] ; choice KANA_TO_ROMAJI え [え,あ,い,お] ; choice KANA_TO_ROMAJI う [う,い,お,あ] ; choice KANA_TO_ROMAJI え [う,え,お,あ]
+stage basic l=false s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA あ [う,い,お,あ] ; choice ROMAJI_TO_KANA え [え,い,あ,お] ; choice ROMAJI_TO_KANA う [あ,お,う,え] ; choice ROMAJI_TO_KANA あ [え,お,あ,う]
+stage basic l=false s=1 PAIRS: pairs [え,う,い,お,あ] [う,お,あ,い,え] ; pairs [お,あ,い,う,え] [あ,お,い,う,え] ; pairs [お,え,あ,う,い] [い,お,あ,え,う] ; pairs [い,え,う,お,あ] [あ,う,え,い,お]
+stage basic l=false s=1 TYPE: type [え] ; type [お] ; type [う] ; type [あ]
+stage basic l=false s=1 WORDS: type [う,え] above ; type [い,え] house ; type [い,え] house ; type [あ,お,い] blue (adj.)
+stage basic l=false s=1 LONG_RUN: type [お,あ,う,あ,う,う,お,え] ; type [う,あ,あ,お,お,あ,あ,う] ; type [い,お,お,あ,お,あ,お,い] ; type [う,う,お,お,あ,あ,う,い]
+stage basic l=false s=1 TRACE: draw あ ghost ; draw う ghost ; draw お ghost ; draw う ghost
+stage basic l=false s=1 DRAW: draw お ; draw う ; draw お ; draw あ
+session basic l=false s=2 n=10
+  choice KANA_TO_ROMAJI お [お,う,い,あ]
+  draw い ghost
+  choice ROMAJI_TO_KANA え [う,い,え,あ]
+  choice KANA_TO_ROMAJI あ [う,お,い,あ]
+  pairs [お,い,え,あ,う] [お,う,え,い,あ]
+  type [い]
+  type [い,え] house
+  draw あ
+  choice ROMAJI_TO_KANA い [あ,い,お,え]
+  pairs [い,あ,う,え,お] [え,う,い,お,あ]
+session basic l=false s=2 n=50
+  choice KANA_TO_ROMAJI お [お,う,い,あ]
+  draw い ghost
+  choice ROMAJI_TO_KANA え [う,い,え,あ]
+  choice KANA_TO_ROMAJI あ [う,お,い,あ]
+  pairs [お,い,え,あ,う] [お,う,え,い,あ]
+  type [い]
+  type [い,え] house
+  draw あ
+  choice ROMAJI_TO_KANA い [あ,い,お,え]
+  pairs [い,あ,う,え,お] [え,う,い,お,あ]
+  draw う
+  choice KANA_TO_ROMAJI お [お,う,い,え]
+  choice KANA_TO_ROMAJI あ [う,い,あ,え]
+  type [え,う,あ,お,い,う,あ,お]
+  pairs [お,い,え,う,あ] [え,う,い,お,あ]
+  type [い]
+  draw お
+  choice ROMAJI_TO_KANA い [あ,え,う,い]
+  choice KANA_TO_ROMAJI あ [い,あ,う,え]
+  pairs [え,い,お,あ,う] [い,あ,え,う,お]
+  type [お,お,い] many
+  choice KANA_TO_ROMAJI お [お,え,い,あ]
+  draw い ghost
+  choice KANA_TO_ROMAJI あ [い,え,お,あ]
+  pairs [お,う,え,あ,い] [お,え,い,あ,う]
+  draw え
+  choice KANA_TO_ROMAJI う [い,お,う,あ]
+  type [お,あ,お,う,え,い,え,あ]
+  draw お
+  pairs [お,い,あ,え,う] [う,あ,え,い,お]
+  choice KANA_TO_ROMAJI い [え,い,あ,う]
+  draw お
+  choice ROMAJI_TO_KANA い [う,お,あ,い]
+  choice KANA_TO_ROMAJI あ [あ,お,い,う]
+  pairs [あ,う,お,え,い] [い,お,う,え,あ]
+  type [え]
+  choice ROMAJI_TO_KANA い [え,う,あ,い]
+  draw あ
+  choice KANA_TO_ROMAJI お [え,う,あ,お]
+  pairs [い,え,お,あ,う] [あ,い,う,お,え]
+  draw い ghost
+  type [お,え,う,う,い,う,い,い]
+  choice ROMAJI_TO_KANA え [い,え,お,あ]
+  draw あ
+  pairs [お,あ,い,え,う] [い,お,う,え,あ]
+  choice ROMAJI_TO_KANA え [あ,お,え,い]
+  draw い ghost
+  choice KANA_TO_ROMAJI あ [え,い,あ,お]
+  type [お,お,い] many
+  pairs [あ,う,え,お,い] [い,う,あ,お,え]
+stage basic l=false s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI え [あ,う,い,え] ; choice KANA_TO_ROMAJI い [お,う,い,あ] ; choice KANA_TO_ROMAJI え [あ,お,え,い] ; choice KANA_TO_ROMAJI お [う,え,お,い]
+stage basic l=false s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA う [い,え,う,あ] ; choice ROMAJI_TO_KANA え [え,う,お,い] ; choice ROMAJI_TO_KANA お [え,お,あ,う] ; choice ROMAJI_TO_KANA い [あ,え,お,い]
+stage basic l=false s=2 PAIRS: pairs [う,い,お,え,あ] [あ,え,う,い,お] ; pairs [え,い,う,あ,お] [い,え,あ,う,お] ; pairs [あ,え,お,う,い] [お,い,え,あ,う] ; pairs [え,う,い,あ,お] [あ,え,う,お,い]
+stage basic l=false s=2 TYPE: type [う] ; type [お] ; type [う] ; type [あ]
+stage basic l=false s=2 WORDS: type [う,え] above ; type [あ,い] love ; type [あ,い] love ; type [あ,お,い] blue (adj.)
+stage basic l=false s=2 LONG_RUN: type [お,お,え,あ,お,お,お,え] ; type [う,あ,あ,あ,う,お,あ,お] ; type [あ,あ,う,あ,え,え,え,あ] ; type [え,え,え,え,い,お,お,あ]
+stage basic l=false s=2 TRACE: draw お ghost ; draw い ghost ; draw え ghost ; draw う ghost
+stage basic l=false s=2 DRAW: draw い ; draw あ ; draw い ; draw お
+session basic l=false s=3 n=10
+  type [う]
+  draw お ghost
+  choice ROMAJI_TO_KANA え [あ,え,お,い]
+  choice KANA_TO_ROMAJI い [え,あ,う,い]
+  pairs [お,あ,う,い,え] [あ,い,え,お,う]
+  choice KANA_TO_ROMAJI あ [い,お,あ,え]
+  type [う,え] above
+  draw お ghost
+  choice ROMAJI_TO_KANA え [え,う,い,あ]
+  pairs [お,あ,う,い,え] [う,え,お,い,あ]
+session basic l=false s=3 n=50
+  type [う]
+  draw お ghost
+  choice ROMAJI_TO_KANA え [あ,え,お,い]
+  choice KANA_TO_ROMAJI い [え,あ,う,い]
+  pairs [お,あ,う,い,え] [あ,い,え,お,う]
+  choice KANA_TO_ROMAJI あ [い,お,あ,え]
+  type [う,え] above
+  draw お ghost
+  choice ROMAJI_TO_KANA え [え,う,い,あ]
+  pairs [お,あ,う,い,え] [う,え,お,い,あ]
+  draw お ghost
+  type [あ]
+  choice ROMAJI_TO_KANA う [お,う,い,あ]
+  type [え,い,う,う,い,う,お,え]
+  pairs [い,お,あ,う,え] [お,い,え,う,あ]
+  choice KANA_TO_ROMAJI お [お,う,あ,い]
+  draw い ghost
+  choice KANA_TO_ROMAJI お [あ,お,い,う]
+  type [う]
+  pairs [え,お,あ,い,う] [お,え,う,あ,い]
+  type [あ,お,い] blue (adj.)
+  choice ROMAJI_TO_KANA い [い,お,え,う]
+  draw え ghost
+  type [い]
+  pairs [あ,い,う,え,お] [お,あ,え,う,い]
+  draw え ghost
+  choice ROMAJI_TO_KANA う [い,お,あ,う]
+  type [お,え,え,あ,う,う,い,う]
+  draw え ghost
+  pairs [い,う,え,あ,お] [あ,え,お,う,い]
+  choice KANA_TO_ROMAJI お [え,あ,う,お]
+  draw い ghost
+  choice KANA_TO_ROMAJI お [お,あ,え,う]
+  choice KANA_TO_ROMAJI あ [あ,い,え,お]
+  pairs [う,え,あ,お,い] [あ,え,お,う,い]
+  choice KANA_TO_ROMAJI お [あ,お,う,え]
+  type [い]
+  draw お ghost
+  choice ROMAJI_TO_KANA い [い,お,え,う]
+  pairs [お,あ,い,う,え] [う,あ,え,い,お]
+  draw う
+  type [い,あ,お,う,お,え,お,い]
+  type [え]
+  draw い ghost
+  pairs [あ,う,い,え,お] [え,お,あ,う,い]
+  choice KANA_TO_ROMAJI あ [い,え,あ,う]
+  draw い ghost
+  type [う]
+  type [お,お,い] many
+  pairs [あ,お,え,い,う] [う,お,あ,え,い]
+stage basic l=false s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI あ [あ,お,え,う] ; choice KANA_TO_ROMAJI い [い,あ,う,お] ; choice KANA_TO_ROMAJI お [い,お,あ,う] ; choice KANA_TO_ROMAJI あ [い,お,え,あ]
+stage basic l=false s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA お [い,え,お,う] ; choice ROMAJI_TO_KANA う [お,う,え,い] ; choice ROMAJI_TO_KANA お [お,い,う,あ] ; choice ROMAJI_TO_KANA い [お,い,あ,え]
+stage basic l=false s=3 PAIRS: pairs [い,う,え,あ,お] [い,あ,う,お,え] ; pairs [う,え,あ,お,い] [え,お,あ,う,い] ; pairs [い,あ,う,え,お] [お,あ,い,う,え] ; pairs [う,あ,い,お,え] [う,お,あ,い,え]
+stage basic l=false s=3 TYPE: type [う] ; type [え] ; type [う] ; type [あ]
+stage basic l=false s=3 WORDS: type [お,お,い] many ; type [あ,い] love ; type [あ,お] blue ; type [い,え] house
+stage basic l=false s=3 LONG_RUN: type [お,い,い,お,お,い,う,い] ; type [お,い,お,あ,お,お,お,い] ; type [お,う,う,お,え,お,う,お] ; type [え,う,い,お,え,お,あ,お]
+stage basic l=false s=3 TRACE: draw お ghost ; draw え ghost ; draw お ghost ; draw え ghost
+stage basic l=false s=3 DRAW: draw い ; draw え ; draw い ; draw お
+session row l=true s=1 n=10
+  choice ROMAJI_TO_KANA か [こ,か,く,き]
+  draw こ
+  type [く]
+  choice KANA_TO_ROMAJI さ [か,さ,こ,き]
+  pairs [か,き,さ,こ,け] [こ,さ,き,か,け]
+  choice ROMAJI_TO_KANA く [く,き,こ,さ]
+  type [か,さ] umbrella
+  draw さ ghost
+  type [か]
+  pairs [か,き,さ,け,こ] [さ,こ,け,か,き]
+session row l=true s=1 n=50
+  choice ROMAJI_TO_KANA か [こ,か,く,き]
+  draw こ
+  type [く]
+  choice KANA_TO_ROMAJI さ [か,さ,こ,き]
+  pairs [か,き,さ,こ,け] [こ,さ,き,か,け]
+  choice ROMAJI_TO_KANA く [く,き,こ,さ]
+  type [か,さ] umbrella
+  draw さ ghost
+  type [か]
+  pairs [か,き,さ,け,こ] [さ,こ,け,か,き]
+  draw け ghost
+  choice KANA_TO_ROMAJI こ [く,さ,こ,き]
+  choice ROMAJI_TO_KANA さ [く,け,さ,か]
+  type [か,き,き,か,か,か,か,き]
+  pairs [か,さ,け,き,こ] [さ,き,こ,か,け]
+  choice KANA_TO_ROMAJI か [く,さ,こ,か]
+  draw き ghost
+  choice KANA_TO_ROMAJI か [け,き,か,く]
+  choice SOUND_TO_KANA き [き,く,さ,こ]
+  pairs [さ,き,け,こ,か] [か,き,こ,け,さ]
+  type [か,さ] umbrella
+  type [け]
+  draw か ghost
+  type [き]
+  pairs [こ,さ,け,か,き] [か,け,さ,こ,き]
+  draw こ
+  choice KANA_TO_ROMAJI か [こ,さ,か,く]
+  type [こ,く,さ,き,さ,か,さ,さ]
+  draw き ghost
+  pairs [か,け,さ,こ,き] [き,こ,か,け,さ]
+  type [け]
+  draw き ghost
+  type [さ]
+  type [け]
+  pairs [さ,か,け,こ,き] [さ,こ,か,け,き]
+  choice ROMAJI_TO_KANA き [こ,け,き,さ]
+  choice KANA_TO_ROMAJI こ [く,き,さ,こ]
+  draw さ ghost
+  choice ROMAJI_TO_KANA か [さ,こ,き,か]
+  pairs [こ,き,さ,け,か] [け,さ,か,き,こ]
+  draw け ghost
+  type [け,さ,さ,さ,こ,け,か,こ]
+  choice SOUND_TO_KANA さ [け,か,こ,さ]
+  draw か ghost
+  pairs [か,さ,き,け,こ] [け,き,か,さ,こ]
+  type [き]
+  draw こ
+  type [け]
+  type [か,さ] umbrella
+  pairs [け,こ,さ,か,き] [け,さ,き,こ,か]
+stage row l=true s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI き [こ,き,け,か] ; choice KANA_TO_ROMAJI こ [き,け,こ,か] ; choice KANA_TO_ROMAJI く [け,か,く,き] ; choice KANA_TO_ROMAJI さ [か,さ,こ,く]
+stage row l=true s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA こ [こ,く,か,さ] ; choice ROMAJI_TO_KANA か [こ,さ,か,く] ; choice ROMAJI_TO_KANA き [き,く,こ,か] ; choice ROMAJI_TO_KANA か [こ,き,く,か]
+stage row l=true s=1 PAIRS: pairs [こ,け,さ,き,か] [き,け,さ,か,こ] ; pairs [こ,か,さ,き,け] [こ,さ,か,け,き] ; pairs [け,き,か,さ,こ] [き,か,け,こ,さ] ; pairs [こ,か,き,さ,け] [さ,こ,き,か,け]
+stage row l=true s=1 TYPE: type [け] ; type [さ] ; type [け] ; type [さ]
+stage row l=true s=1 WORDS: type [き,く] to listen ; type [か,さ] umbrella ; type [き,く] to listen ; type [か,さ] umbrella
+stage row l=true s=1 LONG_RUN: type [き,さ,さ,か,さ,き,さ,き] ; type [く,け,さ,さ,か,き,け,き] ; type [き,さ,こ,こ,け,さ,か,け] ; type [け,こ,さ,か,き,こ,け,く]
+stage row l=true s=1 LISTEN: choice SOUND_TO_KANA こ [こ,け,き,か] ; choice SOUND_TO_KANA き [さ,こ,け,き] ; choice SOUND_TO_KANA こ [さ,こ,き,か] ; choice SOUND_TO_KANA く [こ,さ,く,け]
+stage row l=true s=1 TRACE: draw き ghost ; draw か ghost ; draw け ghost ; draw さ ghost
+stage row l=true s=1 DRAW: draw き ; draw さ ; draw き ; draw こ
+session row l=true s=2 n=10
+  choice KANA_TO_ROMAJI か [か,き,け,こ] intro
+  choice KANA_TO_ROMAJI き [き,か,け,こ] intro
+  choice KANA_TO_ROMAJI け [く,こ,け,き] intro
+  choice ROMAJI_TO_KANA き [く,さ,き,こ]
+  draw け ghost
+  choice KANA_TO_ROMAJI き [き,こ,け,さ]
+  choice KANA_TO_ROMAJI さ [き,か,さ,け]
+  pairs [か,さ,き,け,く] [か,き,さ,く,け]
+  choice KANA_TO_ROMAJI け [け,さ,か,く]
+  type [き,く] to listen
+session row l=true s=2 n=50
+  choice KANA_TO_ROMAJI か [か,き,け,こ] intro
+  choice KANA_TO_ROMAJI き [き,か,け,こ] intro
+  choice KANA_TO_ROMAJI け [く,こ,け,き] intro
+  choice ROMAJI_TO_KANA き [く,さ,き,こ]
+  draw け ghost
+  choice KANA_TO_ROMAJI き [き,こ,け,さ]
+  choice KANA_TO_ROMAJI さ [き,か,さ,け]
+  pairs [か,さ,き,け,く] [か,き,さ,く,け]
+  choice KANA_TO_ROMAJI け [け,さ,か,く]
+  type [き,く] to listen
+  draw こ ghost
+  choice ROMAJI_TO_KANA か [こ,く,か,さ]
+  pairs [く,か,け,さ,き] [さ,か,き,け,く]
+  draw さ ghost
+  choice ROMAJI_TO_KANA き [さ,こ,か,き]
+  choice ROMAJI_TO_KANA け [け,さ,く,き]
+  type [け,け,さ,け,さ,か,け,こ]
+  pairs [け,さ,く,か,き] [か,さ,け,く,き]
+  choice KANA_TO_ROMAJI さ [さ,き,け,く]
+  draw か ghost
+  choice KANA_TO_ROMAJI さ [さ,き,く,け]
+  choice KANA_TO_ROMAJI か [こ,か,さ,き]
+  pairs [く,き,さ,け,か] [さ,き,け,か,く]
+  type [き,く] to listen
+  choice KANA_TO_ROMAJI く [く,か,け,さ]
+  draw か ghost
+  choice KANA_TO_ROMAJI こ [く,き,こ,か]
+  pairs [さ,く,け,か,き] [き,く,け,か,さ]
+  draw さ ghost
+  choice KANA_TO_ROMAJI こ [き,く,か,こ]
+  type [き,け,か,き,か,こ,く,き]
+  draw き ghost
+  pairs [か,く,き,け,さ] [く,さ,か,け,き]
+  choice ROMAJI_TO_KANA け [か,き,く,け]
+  draw く
+  choice ROMAJI_TO_KANA き [か,こ,き,け]
+  choice ROMAJI_TO_KANA か [く,さ,か,こ]
+  pairs [さ,き,か,く,け] [け,さ,く,き,か]
+  choice KANA_TO_ROMAJI け [こ,け,か,さ]
+  type [か]
+  draw け ghost
+  choice KANA_TO_ROMAJI さ [こ,か,き,さ]
+  pairs [き,さ,く,け,か] [く,か,け,き,さ]
+  draw き ghost
+  type [か,か,か,く,さ,け,く,き]
+  choice KANA_TO_ROMAJI さ [く,さ,け,か]
+  draw か ghost
+  pairs [け,き,く,さ,か] [き,く,け,か,さ]
+  type [け]
+  draw こ ghost
+stage row l=true s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI け [か,さ,け,く] ; choice KANA_TO_ROMAJI く [き,く,さ,け] ; choice KANA_TO_ROMAJI け [き,け,さ,こ] ; choice KANA_TO_ROMAJI き [き,く,か,け]
+stage row l=true s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA け [こ,け,く,き] ; choice ROMAJI_TO_KANA か [く,き,こ,か] ; choice ROMAJI_TO_KANA け [く,け,か,き] ; choice ROMAJI_TO_KANA き [く,き,こ,か]
+stage row l=true s=2 PAIRS: pairs [さ,き,け,か,く] [か,く,き,け,さ] ; pairs [く,さ,き,け,か] [き,く,け,か,さ] ; pairs [き,さ,く,け,か] [け,く,か,き,さ] ; pairs [か,き,く,け,さ] [く,か,き,さ,け]
+stage row l=true s=2 TYPE: type [け] ; type [く] ; type [け] ; type [さ]
+stage row l=true s=2 WORDS: type [か,さ] umbrella ; type [か,さ] umbrella ; type [か,さ] umbrella ; type [か,さ] umbrella
+stage row l=true s=2 LONG_RUN: type [き,か,か,け,さ,か,こ,く] ; type [か,く,か,け,け,け,か,け] ; type [け,け,け,き,こ,こ,き,さ] ; type [く,け,け,か,か,さ,さ,き]
+stage row l=true s=2 LISTEN: choice SOUND_TO_KANA さ [さ,か,こ,け] ; choice SOUND_TO_KANA か [け,か,さ,く] ; choice SOUND_TO_KANA け [こ,け,さ,か] ; choice SOUND_TO_KANA か [か,さ,け,こ]
+stage row l=true s=2 TRACE: draw け ghost ; draw こ ghost ; draw け ghost ; draw さ ghost
+stage row l=true s=2 DRAW: draw け ; draw き ; draw く ; draw こ
+session row l=true s=3 n=10
+  choice KANA_TO_ROMAJI き [こ,く,さ,き] intro
+  choice KANA_TO_ROMAJI く [こ,き,さ,く] intro
+  choice SOUND_TO_KANA こ [け,さ,く,こ]
+  draw き ghost
+  type [く]
+  choice KANA_TO_ROMAJI か [こ,け,く,か]
+  pairs [く,け,き,こ,か] [け,か,き,く,こ]
+  choice ROMAJI_TO_KANA こ [け,こ,か,さ]
+  type [き,く] to listen
+  draw き ghost
+session row l=true s=3 n=50
+  choice KANA_TO_ROMAJI き [こ,く,さ,き] intro
+  choice KANA_TO_ROMAJI く [こ,き,さ,く] intro
+  choice SOUND_TO_KANA こ [け,さ,く,こ]
+  draw き ghost
+  type [く]
+  choice KANA_TO_ROMAJI か [こ,け,く,か]
+  pairs [く,け,き,こ,か] [け,か,き,く,こ]
+  choice ROMAJI_TO_KANA こ [け,こ,か,さ]
+  type [き,く] to listen
+  draw き ghost
+  choice KANA_TO_ROMAJI か [さ,か,け,こ]
+  pairs [き,く,け,こ,か] [く,き,か,こ,け]
+  draw さ ghost
+  choice KANA_TO_ROMAJI か [け,く,こ,か]
+  type [き]
+  type [さ,く,く,さ,こ,き,く,け]
+  pairs [か,く,き,け,こ] [け,き,か,こ,く]
+  choice KANA_TO_ROMAJI け [か,さ,け,き]
+  draw さ ghost
+  type [け]
+  choice KANA_TO_ROMAJI き [け,か,き,こ]
+  pairs [き,か,く,こ,け] [け,き,く,か,こ]
+  type [か,さ] umbrella
+  choice ROMAJI_TO_KANA こ [け,き,こ,さ]
+  draw き ghost
+  choice KANA_TO_ROMAJI か [き,か,け,こ]
+  pairs [け,く,こ,き,か] [け,こ,き,か,く]
+  draw こ ghost
+  choice KANA_TO_ROMAJI さ [さ,こ,き,か]
+  type [さ,き,か,き,き,か,か,け]
+  draw け ghost
+  pairs [こ,き,か,く,け] [く,き,か,こ,け]
+  choice KANA_TO_ROMAJI か [こ,く,か,さ]
+  draw き ghost
+  choice KANA_TO_ROMAJI く [く,こ,さ,か]
+  choice ROMAJI_TO_KANA こ [け,か,き,こ]
+  pairs [け,か,く,こ,き] [き,く,か,こ,け]
+  choice KANA_TO_ROMAJI く [き,く,か,け]
+  choice KANA_TO_ROMAJI さ [け,さ,く,か]
+  draw く ghost
+  choice ROMAJI_TO_KANA こ [さ,か,け,こ]
+  pairs [き,か,け,く,こ] [く,か,こ,き,け]
+  draw さ ghost
+  type [け,け,く,さ,か,き,き,か]
+  type [こ]
+  draw け ghost
+  pairs [か,け,く,こ,き] [き,け,こ,か,く]
+  choice ROMAJI_TO_KANA き [く,さ,き,こ]
+  draw く ghost
+  choice KANA_TO_ROMAJI き [か,く,き,さ]
+stage row l=true s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI か [か,こ,さ,け] ; choice KANA_TO_ROMAJI き [き,け,さ,こ] ; choice KANA_TO_ROMAJI さ [さ,か,き,こ] ; choice KANA_TO_ROMAJI け [け,さ,き,か]
+stage row l=true s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA く [か,く,こ,け] ; choice ROMAJI_TO_KANA さ [く,さ,き,け] ; choice ROMAJI_TO_KANA く [こ,か,け,く] ; choice ROMAJI_TO_KANA け [こ,か,け,さ]
+stage row l=true s=3 PAIRS: pairs [き,こ,け,か,く] [こ,き,け,か,く] ; pairs [き,け,こ,か,く] [く,け,き,こ,か] ; pairs [け,か,き,こ,く] [か,け,こ,く,き] ; pairs [こ,き,く,け,か] [か,こ,き,く,け]
+stage row l=true s=3 TYPE: type [く] ; type [こ] ; type [け] ; type [き]
+stage row l=true s=3 WORDS: type [き,く] to listen ; type [か,さ] umbrella ; type [か,さ] umbrella ; type [か,さ] umbrella
+stage row l=true s=3 LONG_RUN: type [け,か,さ,さ,く,く,こ,け] ; type [く,こ,さ,け,く,き,こ,く] ; type [か,こ,け,さ,こ,け,く,き] ; type [け,か,く,け,く,こ,き,け]
+stage row l=true s=3 LISTEN: choice SOUND_TO_KANA く [く,け,き,さ] ; choice SOUND_TO_KANA か [く,こ,き,か] ; choice SOUND_TO_KANA き [く,き,か,さ] ; choice SOUND_TO_KANA け [け,こ,か,き]
+stage row l=true s=3 TRACE: draw き ghost ; draw さ ghost ; draw け ghost ; draw き ghost
+stage row l=true s=3 DRAW: draw く ; draw か ; draw く ; draw け
+session row l=false s=1 n=10
+  choice ROMAJI_TO_KANA か [こ,か,く,き]
+  draw こ
+  choice ROMAJI_TO_KANA く [く,き,こ,さ]
+  choice ROMAJI_TO_KANA さ [か,さ,く,き]
+  pairs [か,こ,さ,け,き] [こ,き,か,さ,け]
+  choice KANA_TO_ROMAJI こ [き,さ,こ,か]
+  type [き,く] to listen
+  draw け ghost
+  choice ROMAJI_TO_KANA く [さ,け,く,き]
+  pairs [さ,か,き,け,こ] [き,さ,か,こ,け]
+session row l=false s=1 n=50
+  choice ROMAJI_TO_KANA か [こ,か,く,き]
+  draw こ
+  choice ROMAJI_TO_KANA く [く,き,こ,さ]
+  choice ROMAJI_TO_KANA さ [か,さ,く,き]
+  pairs [か,こ,さ,け,き] [こ,き,か,さ,け]
+  choice KANA_TO_ROMAJI こ [き,さ,こ,か]
+  type [き,く] to listen
+  draw け ghost
+  choice ROMAJI_TO_KANA く [さ,け,く,き]
+  pairs [さ,か,き,け,こ] [き,さ,か,こ,け]
+  draw き ghost
+  choice ROMAJI_TO_KANA こ [さ,き,こ,か]
+  choice ROMAJI_TO_KANA か [こ,か,さ,く]
+  type [か,く,さ,く,さ,こ,さ,か]
+  pairs [こ,き,け,さ,か] [け,こ,か,き,さ]
+  choice ROMAJI_TO_KANA き [き,か,こ,さ]
+  draw く
+  choice KANA_TO_ROMAJI き [き,く,こ,か]
+  type [さ]
+  pairs [こ,さ,き,け,か] [こ,さ,け,か,き]
+  type [か,さ] umbrella
+  choice KANA_TO_ROMAJI こ [け,か,こ,さ]
+  draw か ghost
+  type [き]
+  pairs [き,け,さ,こ,か] [き,か,さ,こ,け]
+  draw か ghost
+  type [さ]
+  type [か,か,く,か,く,か,き,さ]
+  draw か ghost
+  pairs [さ,こ,け,き,か] [こ,さ,き,か,け]
+  type [さ]
+  draw か ghost
+  choice ROMAJI_TO_KANA く [き,け,く,こ]
+  choice ROMAJI_TO_KANA か [か,こ,さ,く]
+  pairs [さ,き,こ,か,け] [さ,け,こ,き,か]
+  choice KANA_TO_ROMAJI こ [こ,さ,か,け]
+  choice ROMAJI_TO_KANA き [こ,さ,か,き]
+  draw け ghost
+  choice ROMAJI_TO_KANA か [き,く,さ,か]
+  pairs [き,こ,か,け,さ] [か,さ,き,け,こ]
+  draw こ
+  type [さ,か,さ,き,さ,か,き,け]
+  type [け]
+  draw さ ghost
+  pairs [け,き,こ,か,さ] [け,か,き,さ,こ]
+  choice ROMAJI_TO_KANA こ [け,こ,く,き]
+  draw さ ghost
+  choice ROMAJI_TO_KANA か [き,さ,か,く]
+  type [か,さ] umbrella
+  pairs [さ,か,こ,け,き] [か,け,こ,き,さ]
+stage row l=false s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI き [こ,き,け,か] ; choice KANA_TO_ROMAJI こ [き,け,こ,か] ; choice KANA_TO_ROMAJI く [け,か,く,き] ; choice KANA_TO_ROMAJI さ [か,さ,こ,く]
+stage row l=false s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA こ [こ,く,か,さ] ; choice ROMAJI_TO_KANA か [こ,さ,か,く] ; choice ROMAJI_TO_KANA き [き,く,こ,か] ; choice ROMAJI_TO_KANA か [こ,き,く,か]
+stage row l=false s=1 PAIRS: pairs [こ,け,さ,き,か] [き,け,さ,か,こ] ; pairs [こ,か,さ,き,け] [こ,さ,か,け,き] ; pairs [け,き,か,さ,こ] [き,か,け,こ,さ] ; pairs [こ,か,き,さ,け] [さ,こ,き,か,け]
+stage row l=false s=1 TYPE: type [け] ; type [さ] ; type [け] ; type [さ]
+stage row l=false s=1 WORDS: type [き,く] to listen ; type [か,さ] umbrella ; type [き,く] to listen ; type [か,さ] umbrella
+stage row l=false s=1 LONG_RUN: type [き,さ,さ,か,さ,き,さ,き] ; type [く,け,さ,さ,か,き,け,き] ; type [き,さ,こ,こ,け,さ,か,け] ; type [け,こ,さ,か,き,こ,け,く]
+stage row l=false s=1 TRACE: draw こ ghost ; draw さ ghost ; draw け ghost ; draw さ ghost
+stage row l=false s=1 DRAW: draw く ; draw こ ; draw さ ; draw こ
+session row l=false s=2 n=10
+  choice KANA_TO_ROMAJI か [か,き,け,こ] intro
+  choice KANA_TO_ROMAJI き [き,か,け,こ] intro
+  choice KANA_TO_ROMAJI け [く,こ,け,き] intro
+  choice ROMAJI_TO_KANA き [く,さ,き,こ]
+  draw け ghost
+  choice KANA_TO_ROMAJI き [き,こ,け,さ]
+  choice KANA_TO_ROMAJI さ [き,か,さ,け]
+  pairs [か,さ,き,け,く] [か,き,さ,く,け]
+  choice KANA_TO_ROMAJI け [け,さ,か,く]
+  type [き,く] to listen
+session row l=false s=2 n=50
+  choice KANA_TO_ROMAJI か [か,き,け,こ] intro
+  choice KANA_TO_ROMAJI き [き,か,け,こ] intro
+  choice KANA_TO_ROMAJI け [く,こ,け,き] intro
+  choice ROMAJI_TO_KANA き [く,さ,き,こ]
+  draw け ghost
+  choice KANA_TO_ROMAJI き [き,こ,け,さ]
+  choice KANA_TO_ROMAJI さ [き,か,さ,け]
+  pairs [か,さ,き,け,く] [か,き,さ,く,け]
+  choice KANA_TO_ROMAJI け [け,さ,か,く]
+  type [き,く] to listen
+  draw こ ghost
+  choice ROMAJI_TO_KANA か [こ,く,か,さ]
+  pairs [く,か,け,さ,き] [さ,か,き,け,く]
+  draw さ ghost
+  choice ROMAJI_TO_KANA き [さ,こ,か,き]
+  choice ROMAJI_TO_KANA け [け,さ,く,き]
+  type [け,け,さ,け,さ,か,け,こ]
+  pairs [け,さ,く,か,き] [か,さ,け,く,き]
+  choice KANA_TO_ROMAJI さ [さ,き,け,く]
+  draw か ghost
+  choice KANA_TO_ROMAJI さ [さ,き,く,け]
+  choice KANA_TO_ROMAJI か [こ,か,さ,き]
+  pairs [く,き,さ,け,か] [さ,き,け,か,く]
+  type [き,く] to listen
+  choice KANA_TO_ROMAJI く [く,か,け,さ]
+  draw か ghost
+  choice KANA_TO_ROMAJI こ [く,き,こ,か]
+  pairs [さ,く,け,か,き] [き,く,け,か,さ]
+  draw さ ghost
+  choice KANA_TO_ROMAJI こ [き,く,か,こ]
+  type [き,け,か,き,か,こ,く,き]
+  draw き ghost
+  pairs [か,く,き,け,さ] [く,さ,か,け,き]
+  choice ROMAJI_TO_KANA け [か,き,く,け]
+  draw く
+  choice ROMAJI_TO_KANA き [か,こ,き,け]
+  choice ROMAJI_TO_KANA か [く,さ,か,こ]
+  pairs [さ,き,か,く,け] [け,さ,く,き,か]
+  choice KANA_TO_ROMAJI け [こ,け,か,さ]
+  type [か]
+  draw け ghost
+  choice KANA_TO_ROMAJI さ [こ,か,き,さ]
+  pairs [き,さ,く,け,か] [く,か,け,き,さ]
+  draw き ghost
+  type [か,か,か,く,さ,け,く,き]
+  choice KANA_TO_ROMAJI さ [く,さ,け,か]
+  draw か ghost
+  pairs [け,き,く,さ,か] [き,く,け,か,さ]
+  type [け]
+  draw こ ghost
+stage row l=false s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI け [か,さ,け,く] ; choice KANA_TO_ROMAJI く [き,く,さ,け] ; choice KANA_TO_ROMAJI け [き,け,さ,こ] ; choice KANA_TO_ROMAJI き [き,く,か,け]
+stage row l=false s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA け [こ,け,く,き] ; choice ROMAJI_TO_KANA か [く,き,こ,か] ; choice ROMAJI_TO_KANA け [く,け,か,き] ; choice ROMAJI_TO_KANA き [く,き,こ,か]
+stage row l=false s=2 PAIRS: pairs [さ,き,け,か,く] [か,く,き,け,さ] ; pairs [く,さ,き,け,か] [き,く,け,か,さ] ; pairs [き,さ,く,け,か] [け,く,か,き,さ] ; pairs [か,き,く,け,さ] [く,か,き,さ,け]
+stage row l=false s=2 TYPE: type [け] ; type [く] ; type [け] ; type [さ]
+stage row l=false s=2 WORDS: type [か,さ] umbrella ; type [か,さ] umbrella ; type [か,さ] umbrella ; type [か,さ] umbrella
+stage row l=false s=2 LONG_RUN: type [き,か,か,け,さ,か,こ,く] ; type [か,く,か,け,け,け,か,け] ; type [け,け,け,き,こ,こ,き,さ] ; type [く,け,け,か,か,さ,さ,き]
+stage row l=false s=2 TRACE: draw さ ghost ; draw こ ghost ; draw く ghost ; draw か ghost
+stage row l=false s=2 DRAW: draw さ ; draw か ; draw け ; draw か
+session row l=false s=3 n=10
+  choice KANA_TO_ROMAJI き [こ,く,さ,き] intro
+  choice KANA_TO_ROMAJI く [こ,き,さ,く] intro
+  type [こ]
+  draw き ghost
+  choice KANA_TO_ROMAJI く [か,け,く,こ]
+  choice KANA_TO_ROMAJI さ [け,か,こ,さ]
+  pairs [か,け,く,き,こ] [か,く,こ,き,け]
+  choice ROMAJI_TO_KANA き [き,け,く,か]
+  type [き,く] to listen
+  draw か ghost
+session row l=false s=3 n=50
+  choice KANA_TO_ROMAJI き [こ,く,さ,き] intro
+  choice KANA_TO_ROMAJI く [こ,き,さ,く] intro
+  type [こ]
+  draw き ghost
+  choice KANA_TO_ROMAJI く [か,け,く,こ]
+  choice KANA_TO_ROMAJI さ [け,か,こ,さ]
+  pairs [か,け,く,き,こ] [か,く,こ,き,け]
+  choice ROMAJI_TO_KANA き [き,け,く,か]
+  type [き,く] to listen
+  draw か ghost
+  choice KANA_TO_ROMAJI け [き,け,さ,く]
+  pairs [こ,か,き,く,け] [き,く,か,こ,け]
+  draw き ghost
+  choice KANA_TO_ROMAJI さ [さ,け,か,こ]
+  choice ROMAJI_TO_KANA く [く,き,か,こ]
+  type [く,き,き,き,け,か,く,く]
+  pairs [こ,か,く,き,け] [こ,き,く,け,か]
+  choice KANA_TO_ROMAJI さ [け,さ,き,く]
+  draw く ghost
+  type [こ]
+  choice KANA_TO_ROMAJI さ [さ,き,か,こ]
+  pairs [か,こ,く,き,け] [き,こ,け,か,く]
+  type [き,く] to listen
+  type [け]
+  draw く ghost
+  choice KANA_TO_ROMAJI か [く,か,こ,さ]
+  pairs [こ,け,か,き,く] [け,く,き,こ,か]
+  draw け ghost
+  choice KANA_TO_ROMAJI さ [か,さ,け,く]
+  type [こ,か,く,さ,こ,か,く,さ]
+  draw か ghost
+  pairs [く,か,け,こ,き] [き,け,か,く,こ]
+  choice ROMAJI_TO_KANA け [け,こ,く,き]
+  draw こ ghost
+  choice KANA_TO_ROMAJI か [く,け,こ,か]
+  type [け]
+  pairs [け,き,く,こ,か] [か,く,き,け,こ]
+  type [き]
+  choice KANA_TO_ROMAJI く [き,く,か,け]
+  draw こ ghost
+  choice KANA_TO_ROMAJI き [か,け,き,く]
+  pairs [く,こ,き,け,か] [か,き,く,こ,け]
+  draw く ghost
+  type [こ,さ,き,く,き,こ,こ,く]
+  type [け]
+  draw き ghost
+  pairs [こ,か,く,け,き] [こ,か,き,く,け]
+  choice ROMAJI_TO_KANA こ [き,け,こ,く]
+  draw き ghost
+  choice KANA_TO_ROMAJI か [こ,か,さ,け]
+stage row l=false s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI か [か,こ,さ,け] ; choice KANA_TO_ROMAJI き [き,け,さ,こ] ; choice KANA_TO_ROMAJI さ [さ,か,き,こ] ; choice KANA_TO_ROMAJI け [け,さ,き,か]
+stage row l=false s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA く [か,く,こ,け] ; choice ROMAJI_TO_KANA さ [く,さ,き,け] ; choice ROMAJI_TO_KANA く [こ,か,け,く] ; choice ROMAJI_TO_KANA け [こ,か,け,さ]
+stage row l=false s=3 PAIRS: pairs [き,こ,け,か,く] [こ,き,け,か,く] ; pairs [き,け,こ,か,く] [く,け,き,こ,か] ; pairs [け,か,き,こ,く] [か,け,こ,く,き] ; pairs [こ,き,く,け,か] [か,こ,き,く,け]
+stage row l=false s=3 TYPE: type [く] ; type [こ] ; type [け] ; type [き]
+stage row l=false s=3 WORDS: type [き,く] to listen ; type [か,さ] umbrella ; type [か,さ] umbrella ; type [か,さ] umbrella
+stage row l=false s=3 LONG_RUN: type [け,か,さ,さ,く,く,こ,け] ; type [く,こ,さ,け,く,き,こ,く] ; type [か,こ,け,さ,こ,け,く,き] ; type [け,か,く,け,く,こ,き,け]
+stage row l=false s=3 TRACE: draw こ ghost ; draw さ ghost ; draw か ghost ; draw け ghost
+stage row l=false s=3 DRAW: draw き ; draw こ ; draw き ; draw け
+session voiced l=true s=1 n=10
+  choice KANA_TO_ROMAJI づ [ぱ,ぎ,づ,ぢ] intro
+  choice KANA_TO_ROMAJI じ [が,づ,じ,ぎ]
+  draw づ ghost
+  choice KANA_TO_ROMAJI じ [ぎ,づ,が,じ]
+  choice ROMAJI_TO_KANA づ [づ,が,じ,ぎ]
+  pairs [ぱ,づ,ぎ,が,じ] [ぱ,ぎ,づ,じ,が]
+  choice KANA_TO_ROMAJI ぱ [ぎ,ぢ,ぱ,づ]
+  type [ず,じ,ぱ]
+  draw ぎ
+  choice ROMAJI_TO_KANA づ [ぢ,ぱ,づ,が]
+session voiced l=true s=1 n=50
+  choice KANA_TO_ROMAJI づ [ぱ,ぎ,づ,ぢ] intro
+  choice KANA_TO_ROMAJI じ [が,づ,じ,ぎ]
+  draw づ ghost
+  choice KANA_TO_ROMAJI じ [ぎ,づ,が,じ]
+  choice ROMAJI_TO_KANA づ [づ,が,じ,ぎ]
+  pairs [ぱ,づ,ぎ,が,じ] [ぱ,ぎ,づ,じ,が]
+  choice KANA_TO_ROMAJI ぱ [ぎ,ぢ,ぱ,づ]
+  type [ず,じ,ぱ]
+  draw ぎ
+  choice ROMAJI_TO_KANA づ [ぢ,ぱ,づ,が]
+  pairs [じ,が,ぎ,づ,ぱ] [ぎ,が,ぱ,づ,じ]
+  draw ぎ
+  type [ぱ]
+  choice KANA_TO_ROMAJI じ [じ,ず,が,ぱ]
+  type [が,が,づ,づ,ぎ,が,が,ぱ]
+  pairs [じ,ぎ,ぱ,が,づ] [じ,づ,ぱ,が,ぎ]
+  type [づ]
+  draw じ
+  choice KANA_TO_ROMAJI ぎ [ぎ,が,ず,ぱ]
+  choice KANA_TO_ROMAJI が [が,づ,じ,ぱ]
+  pairs [ぱ,ぎ,じ,づ,が] [ぱ,が,じ,づ,ぎ]
+  type [づ,ぢ,ぱ]
+  type [ぢ]
+  draw が ghost
+  choice KANA_TO_ROMAJI ぎ [ぎ,ず,が,じ]
+  pairs [が,じ,ぎ,づ,ぱ] [が,づ,ぱ,ぎ,じ]
+  draw じ
+  choice SOUND_TO_KANA ぢ [ぎ,づ,ぢ,ぱ]
+  type [が,じ,が,ぎ,づ,が,ぎ,づ]
+  draw ぎ
+  pairs [ぎ,づ,が,ぱ,じ] [づ,が,ぎ,ぱ,じ]
+  type [ず]
+  draw が ghost
+  choice ROMAJI_TO_KANA づ [ぱ,が,づ,ぢ]
+  choice KANA_TO_ROMAJI ぎ [ぎ,が,ぱ,じ]
+  pairs [じ,づ,ぎ,ぱ,が] [が,じ,ぱ,ぎ,づ]
+  choice ROMAJI_TO_KANA ず [ず,ぱ,ぢ,ぎ]
+  choice KANA_TO_ROMAJI ぎ [づ,が,ぱ,ぎ]
+  draw ぢ
+  choice ROMAJI_TO_KANA が [が,ぎ,ず,ぱ]
+  pairs [じ,が,ぎ,ぱ,づ] [ぎ,づ,じ,ぱ,が]
+  draw づ ghost
+  type [づ,ぎ,ぱ,じ,ぱ,が,ぎ,ず]
+  type [ぢ]
+  draw ぱ
+  pairs [ぱ,が,づ,ぎ,じ] [ぱ,づ,じ,が,ぎ]
+  type [づ]
+  draw が ghost
+  type [ぢ]
+  type [ず,ぎ,づ]
+stage voiced l=true s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI じ [じ,ず,ぱ,が] ; choice KANA_TO_ROMAJI ぢ [ぱ,ぢ,づ,が] ; choice KANA_TO_ROMAJI づ [づ,ぱ,ぎ,が] ; choice KANA_TO_ROMAJI ぢ [ぢ,ず,ぎ,ぱ]
+stage voiced l=true s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [づ,ぢ,ぎ,が] ; choice ROMAJI_TO_KANA づ [づ,が,ぱ,ぢ] ; choice ROMAJI_TO_KANA ぎ [ぢ,ぎ,づ,ぱ] ; choice ROMAJI_TO_KANA づ [が,づ,じ,ぎ]
+stage voiced l=true s=1 PAIRS: pairs [ぎ,ぱ,じ,が,づ] [ぎ,づ,が,ぱ,じ] ; pairs [が,ぱ,じ,づ,ぎ] [づ,ぱ,じ,が,ぎ] ; pairs [が,ぎ,づ,じ,ぱ] [が,づ,ぎ,ぱ,じ] ; pairs [ぱ,じ,ぎ,づ,が] [ぱ,づ,じ,が,ぎ]
+stage voiced l=true s=1 TYPE: type [づ] ; type [ず] ; type [ぢ] ; type [づ]
+stage voiced l=true s=1 WORDS: type [が,が,ぎ] ; type [が,じ,ぎ] ; type [ぢ,づ,づ] ; type [ぢ,ぎ,が]
+stage voiced l=true s=1 LONG_RUN: type [づ,が,ぎ,ず,ぎ,じ,ぱ,づ] ; type [づ,ぎ,づ,じ,ず,じ,ぢ,づ] ; type [ぎ,ぎ,ぢ,じ,が,ぎ,づ,ず] ; type [ず,づ,が,ぢ,じ,ぢ,ず,づ]
+stage voiced l=true s=1 LISTEN: choice SOUND_TO_KANA ぎ [じ,づ,が,ぎ] ; choice SOUND_TO_KANA ぱ [が,ぎ,づ,ぱ] ; choice SOUND_TO_KANA ぢ [ず,ぎ,ぢ,が] ; choice SOUND_TO_KANA じ [ず,じ,ぱ,ぎ]
+stage voiced l=true s=1 TRACE: draw づ ghost ; draw ぢ ghost ; draw が ghost ; draw づ ghost
+stage voiced l=true s=1 DRAW: draw ぎ ; draw じ ; draw ぱ ; draw ぢ
+session voiced l=true s=2 n=10
+  choice ROMAJI_TO_KANA づ [づ,ぎ,ぱ,ぢ]
+  draw が
+  choice KANA_TO_ROMAJI ず [じ,ぎ,ず,ぱ]
+  choice KANA_TO_ROMAJI ぎ [ぎ,ぢ,が,ず]
+  pairs [が,ぎ,ぱ,づ,ぢ] [が,ぢ,ぱ,ぎ,づ]
+  choice SOUND_TO_KANA が [が,づ,ぎ,じ]
+  type [ぱ,ず,じ]
+  draw ぎ
+  choice ROMAJI_TO_KANA ぢ [が,ず,ぱ,ぢ]
+  pairs [ぱ,が,づ,ぎ,ぢ] [が,ぱ,ぢ,づ,ぎ]
+session voiced l=true s=2 n=50
+  choice ROMAJI_TO_KANA づ [づ,ぎ,ぱ,ぢ]
+  draw が
+  choice KANA_TO_ROMAJI ず [じ,ぎ,ず,ぱ]
+  choice KANA_TO_ROMAJI ぎ [ぎ,ぢ,が,ず]
+  pairs [が,ぎ,ぱ,づ,ぢ] [が,ぢ,ぱ,ぎ,づ]
+  choice SOUND_TO_KANA が [が,づ,ぎ,じ]
+  type [ぱ,ず,じ]
+  draw ぎ
+  choice ROMAJI_TO_KANA ぢ [が,ず,ぱ,ぢ]
+  pairs [ぱ,が,づ,ぎ,ぢ] [が,ぱ,ぢ,づ,ぎ]
+  draw ぎ
+  choice ROMAJI_TO_KANA ぱ [ぱ,ぎ,ぢ,づ]
+  choice SOUND_TO_KANA が [ぎ,じ,が,づ]
+  type [が,ぢ,が,ぱ,ぱ,ぢ,づ,ぱ]
+  pairs [ぱ,づ,ぎ,が,ぢ] [ぎ,ぢ,が,ぱ,づ]
+  choice ROMAJI_TO_KANA づ [ぱ,ぢ,が,づ]
+  draw が
+  choice ROMAJI_TO_KANA ぢ [ぎ,ぱ,づ,ぢ]
+  type [じ]
+  pairs [ぢ,ぎ,づ,が,ぱ] [ぎ,が,ぢ,づ,ぱ]
+  type [ぢ,ず,ぢ]
+  choice KANA_TO_ROMAJI ず [ぎ,ぱ,ず,が]
+  draw ぢ ghost
+  choice KANA_TO_ROMAJI ず [ぎ,ず,が,ぢ]
+  pairs [づ,ぱ,ぎ,が,ぢ] [ぎ,ぱ,ぢ,が,づ]
+  draw じ ghost
+  choice KANA_TO_ROMAJI ず [ぎ,ぱ,ず,ぢ]
+  type [ず,が,づ,ぱ,ぎ,じ,ぎ,ず]
+  draw じ ghost
+  pairs [ぎ,が,づ,ぢ,ぱ] [ぢ,が,ぱ,づ,ぎ]
+  choice ROMAJI_TO_KANA が [じ,ぎ,が,ず]
+  draw ぱ ghost
+  choice KANA_TO_ROMAJI ぎ [じ,が,ぱ,ぎ]
+  choice SOUND_TO_KANA ぱ [ぎ,づ,ぱ,じ]
+  pairs [が,ぎ,づ,ぢ,ぱ] [ぢ,づ,が,ぎ,ぱ]
+  choice KANA_TO_ROMAJI ぢ [ぱ,ぢ,が,ぎ]
+  choice KANA_TO_ROMAJI ず [が,じ,ず,ぎ]
+  draw が
+  choice KANA_TO_ROMAJI ず [ぎ,ぢ,ず,ぱ]
+  pairs [ぢ,が,ぱ,ぎ,づ] [ぢ,が,ぱ,づ,ぎ]
+  draw づ
+  type [ず,ず,ず,じ,ぢ,ぱ,ぎ,ず]
+  choice KANA_TO_ROMAJI が [ぎ,ぢ,ず,が]
+  draw ぢ ghost
+  pairs [ぱ,ぎ,が,づ,ぢ] [づ,が,ぢ,ぱ,ぎ]
+  type [づ]
+  draw が
+  choice KANA_TO_ROMAJI ず [が,ず,ぎ,ぢ]
+  type [が,づ,じ]
+  pairs [づ,ぱ,ぎ,が,ぢ] [ぎ,が,づ,ぢ,ぱ]
+stage voiced l=true s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI ず [が,ぱ,ず,じ] ; choice KANA_TO_ROMAJI ぢ [ぱ,ぢ,ぎ,ず] ; choice KANA_TO_ROMAJI ず [ず,ぎ,が,ぢ] ; choice KANA_TO_ROMAJI ぢ [ぱ,ず,ぢ,が]
+stage voiced l=true s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA ず [ぢ,ぱ,ず,が] ; choice ROMAJI_TO_KANA ぢ [ぢ,が,ぎ,づ] ; choice ROMAJI_TO_KANA づ [づ,じ,ぎ,ぱ] ; choice ROMAJI_TO_KANA ぢ [づ,ぱ,ぢ,が]
+stage voiced l=true s=2 PAIRS: pairs [が,ぱ,ぢ,づ,ぎ] [ぢ,づ,ぎ,ぱ,が] ; pairs [づ,ぱ,ぎ,が,ぢ] [づ,ぎ,が,ぱ,ぢ] ; pairs [ぱ,づ,ぎ,が,ぢ] [ぎ,が,ぢ,ぱ,づ] ; pairs [づ,ぎ,ぱ,が,ぢ] [が,ぢ,ぎ,ぱ,づ]
+stage voiced l=true s=2 TYPE: type [づ] ; type [ず] ; type [じ] ; type [づ]
+stage voiced l=true s=2 WORDS: type [ず,づ,ぱ] ; type [が,づ,ぱ] ; type [ず,ず,ず] ; type [が,が,ず]
+stage voiced l=true s=2 LONG_RUN: type [ぎ,づ,ず,ぎ,が,ぢ,が,ず] ; type [ず,が,ず,ず,づ,ず,づ,じ] ; type [づ,ぎ,ぱ,づ,ぢ,ず,ず,が] ; type [ぱ,ぱ,ぢ,ぱ,づ,ず,が,ぱ]
+stage voiced l=true s=2 LISTEN: choice SOUND_TO_KANA じ [ぱ,じ,ぎ,づ] ; choice SOUND_TO_KANA ぎ [が,づ,ぎ,ぢ] ; choice SOUND_TO_KANA が [が,ぢ,ぎ,ず] ; choice SOUND_TO_KANA ぢ [ぢ,ず,ぱ,が]
+stage voiced l=true s=2 TRACE: draw づ ghost ; draw ぎ ghost ; draw ぱ ghost ; draw じ ghost
+stage voiced l=true s=2 DRAW: draw ぢ ; draw ぎ ; draw じ ; draw づ
+session voiced l=true s=3 n=10
+  type [ぢ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA ず [ぎ,じ,ず,が]
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,が,ぢ]
+  pairs [ぢ,ず,ぱ,ぎ,が] [が,ず,ぱ,ぢ,ぎ]
+  choice KANA_TO_ROMAJI が [ぢ,ぱ,が,ず]
+  type [じ,づ,じ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA じ [ぎ,が,じ,ぱ]
+  pairs [が,ぢ,ぎ,ぱ,ず] [ず,が,ぢ,ぎ,ぱ]
+session voiced l=true s=3 n=50
+  type [ぢ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA ず [ぎ,じ,ず,が]
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,が,ぢ]
+  pairs [ぢ,ず,ぱ,ぎ,が] [が,ず,ぱ,ぢ,ぎ]
+  choice KANA_TO_ROMAJI が [ぢ,ぱ,が,ず]
+  type [じ,づ,じ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA じ [ぎ,が,じ,ぱ]
+  pairs [が,ぢ,ぎ,ぱ,ず] [ず,が,ぢ,ぎ,ぱ]
+  draw ぎ ghost
+  choice KANA_TO_ROMAJI が [じ,が,づ,ぎ]
+  choice ROMAJI_TO_KANA づ [ぢ,ぎ,づ,が]
+  type [が,づ,ぢ,が,ぎ,づ,じ,ぎ]
+  pairs [ず,が,ぎ,ぱ,ぢ] [ぢ,ず,ぎ,ぱ,が]
+  choice SOUND_TO_KANA ぱ [ぢ,が,ぱ,ぎ]
+  draw ぎ ghost
+  choice KANA_TO_ROMAJI ず [が,ぱ,ず,ぎ]
+  choice SOUND_TO_KANA ぱ [ぎ,ず,ぢ,ぱ]
+  pairs [ぎ,ず,ぢ,が,ぱ] [ぱ,ぎ,ぢ,ず,が]
+  type [ず,づ,ぎ]
+  choice ROMAJI_TO_KANA づ [ぎ,じ,づ,ぱ]
+  draw ぎ ghost
+  choice KANA_TO_ROMAJI が [ぢ,が,づ,ぎ]
+  pairs [ぱ,ぢ,が,ぎ,ず] [ぱ,が,ぎ,ず,ぢ]
+  draw づ ghost
+  choice ROMAJI_TO_KANA ぱ [ぎ,じ,が,ぱ]
+  type [じ,が,ず,づ,ぱ,ぎ,が,じ]
+  draw が ghost
+  pairs [ぎ,ぢ,が,ず,ぱ] [ず,ぢ,ぱ,が,ぎ]
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,じ,づ]
+  draw ぢ
+  type [ぱ]
+  choice ROMAJI_TO_KANA じ [じ,ず,ぱ,ぎ]
+  pairs [ぎ,ぢ,ず,ぱ,が] [ぢ,ぎ,ず,ぱ,が]
+  choice KANA_TO_ROMAJI が [づ,ぎ,が,ぢ]
+  type [じ]
+  draw づ ghost
+  choice KANA_TO_ROMAJI ぎ [ず,ぢ,ぱ,ぎ]
+  pairs [ぎ,ぢ,が,ず,ぱ] [ず,ぎ,ぱ,ぢ,が]
+  draw じ ghost
+  type [ぎ,じ,ぎ,ぢ,ぱ,づ,じ,ず]
+  choice ROMAJI_TO_KANA ず [ぱ,ぎ,ず,じ]
+  draw づ ghost
+  pairs [ぢ,が,ぱ,ず,ぎ] [ぱ,ず,が,ぎ,ぢ]
+  type [ず]
+  draw ぱ ghost
+  type [ぢ]
+  type [ぢ,ぱ,が]
+  pairs [ぱ,ぎ,が,ぢ,ず] [ず,ぱ,が,ぎ,ぢ]
+stage voiced l=true s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI が [ず,ぎ,が,ぢ] ; choice KANA_TO_ROMAJI づ [づ,が,ぱ,ぢ] ; choice KANA_TO_ROMAJI じ [ぎ,ぱ,じ,ず] ; choice KANA_TO_ROMAJI ぢ [ず,ぱ,が,ぢ]
+stage voiced l=true s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [ぱ,ぢ,づ,が] ; choice ROMAJI_TO_KANA ぢ [ぱ,ぎ,ぢ,ず] ; choice ROMAJI_TO_KANA ぎ [ぱ,が,ぎ,ず] ; choice ROMAJI_TO_KANA ぢ [ぎ,が,づ,ぢ]
+stage voiced l=true s=3 PAIRS: pairs [が,ぢ,ず,ぎ,ぱ] [が,ず,ぢ,ぎ,ぱ] ; pairs [ぱ,が,ず,ぢ,ぎ] [ぢ,が,ぱ,ぎ,ず] ; pairs [ぢ,が,ぎ,ぱ,ず] [が,ぢ,ぎ,ず,ぱ] ; pairs [ぱ,ず,ぢ,が,ぎ] [ず,ぱ,が,ぎ,ぢ]
+stage voiced l=true s=3 TYPE: type [ぢ] ; type [じ] ; type [ぎ] ; type [ぢ]
+stage voiced l=true s=3 WORDS: type [づ,じ,づ] ; type [が,じ,ず] ; type [ぎ,ぎ,づ] ; type [ぎ,じ,ぎ]
+stage voiced l=true s=3 LONG_RUN: type [ぱ,ぎ,ぱ,が,ぱ,づ,ず,が] ; type [ぱ,ぢ,ぢ,ず,ず,づ,じ,づ] ; type [ぢ,ぢ,ぎ,づ,ぢ,ぱ,が,づ] ; type [ぱ,づ,ず,じ,ぎ,ぎ,ず,が]
+stage voiced l=true s=3 LISTEN: choice SOUND_TO_KANA ぎ [ず,ぢ,ぱ,ぎ] ; choice SOUND_TO_KANA ぱ [じ,が,づ,ぱ] ; choice SOUND_TO_KANA ず [ぎ,ず,が,じ] ; choice SOUND_TO_KANA が [ぎ,が,ず,ぢ]
+stage voiced l=true s=3 TRACE: draw ぱ ghost ; draw じ ghost ; draw が ghost ; draw ぎ ghost
+stage voiced l=true s=3 DRAW: draw づ ; draw ず ; draw ぎ ; draw ぱ
+session voiced l=false s=1 n=10
+  choice KANA_TO_ROMAJI づ [ぱ,ぎ,づ,ぢ] intro
+  choice KANA_TO_ROMAJI じ [が,づ,じ,ぎ]
+  draw づ ghost
+  choice KANA_TO_ROMAJI じ [ぎ,づ,が,じ]
+  choice ROMAJI_TO_KANA づ [づ,が,じ,ぎ]
+  pairs [ぱ,づ,ぎ,が,じ] [ぱ,ぎ,づ,じ,が]
+  choice KANA_TO_ROMAJI ぱ [ぎ,ぢ,ぱ,づ]
+  type [ず,じ,ぱ]
+  draw ぎ
+  choice ROMAJI_TO_KANA づ [ぢ,ぱ,づ,が]
+session voiced l=false s=1 n=50
+  choice KANA_TO_ROMAJI づ [ぱ,ぎ,づ,ぢ] intro
+  choice KANA_TO_ROMAJI じ [が,づ,じ,ぎ]
+  draw づ ghost
+  choice KANA_TO_ROMAJI じ [ぎ,づ,が,じ]
+  choice ROMAJI_TO_KANA づ [づ,が,じ,ぎ]
+  pairs [ぱ,づ,ぎ,が,じ] [ぱ,ぎ,づ,じ,が]
+  choice KANA_TO_ROMAJI ぱ [ぎ,ぢ,ぱ,づ]
+  type [ず,じ,ぱ]
+  draw ぎ
+  choice ROMAJI_TO_KANA づ [ぢ,ぱ,づ,が]
+  pairs [じ,が,ぎ,づ,ぱ] [ぎ,が,ぱ,づ,じ]
+  draw ぎ
+  choice ROMAJI_TO_KANA ぱ [ぱ,づ,じ,が]
+  choice ROMAJI_TO_KANA が [が,ぎ,ず,ぱ]
+  type [ぱ,づ,ぱ,が,ず,づ,づ,じ]
+  pairs [ぱ,が,ぎ,づ,じ] [が,ぎ,ぱ,じ,づ]
+  choice KANA_TO_ROMAJI ぱ [ぱ,ぎ,づ,ぢ]
+  draw ず
+  choice KANA_TO_ROMAJI じ [が,じ,ず,ぎ]
+  type [ず]
+  pairs [ぎ,じ,づ,が,ぱ] [が,ぎ,ぱ,じ,づ]
+  type [づ,ぎ,ぢ]
+  type [づ]
+  draw ぎ
+  choice ROMAJI_TO_KANA が [ぎ,じ,が,ず]
+  pairs [じ,づ,ぎ,が,ぱ] [づ,ぎ,が,ぱ,じ]
+  draw じ
+  choice KANA_TO_ROMAJI づ [が,じ,づ,ぎ]
+  type [づ,ぱ,ぎ,じ,ぢ,ぱ,ぎ,づ]
+  draw ぎ
+  pairs [ぱ,じ,が,ぎ,づ] [ぎ,ぱ,じ,が,づ]
+  type [ぢ]
+  draw じ
+  choice ROMAJI_TO_KANA づ [じ,ぎ,が,づ]
+  choice KANA_TO_ROMAJI ぱ [ぎ,ぢ,ぱ,が]
+  pairs [ぎ,ぱ,じ,が,づ] [が,ぎ,づ,ぱ,じ]
+  choice KANA_TO_ROMAJI じ [づ,ぎ,じ,が]
+  choice ROMAJI_TO_KANA が [じ,づ,が,ぎ]
+  draw づ ghost
+  type [ぱ]
+  pairs [ぎ,づ,じ,ぱ,が] [ぱ,じ,ぎ,づ,が]
+  draw ぎ
+  type [ず,ず,ず,づ,づ,ぎ,ぱ,づ]
+  type [ぢ]
+  draw じ
+  pairs [じ,づ,ぱ,が,ぎ] [づ,ぎ,じ,ぱ,が]
+  choice KANA_TO_ROMAJI づ [が,ぎ,づ,ぱ]
+  draw が ghost
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,が,じ]
+  type [づ,じ,ぢ]
+stage voiced l=false s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI じ [じ,ず,ぱ,が] ; choice KANA_TO_ROMAJI ぢ [ぱ,ぢ,づ,が] ; choice KANA_TO_ROMAJI づ [づ,ぱ,ぎ,が] ; choice KANA_TO_ROMAJI ぢ [ぢ,ず,ぎ,ぱ]
+stage voiced l=false s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [づ,ぢ,ぎ,が] ; choice ROMAJI_TO_KANA づ [づ,が,ぱ,ぢ] ; choice ROMAJI_TO_KANA ぎ [ぢ,ぎ,づ,ぱ] ; choice ROMAJI_TO_KANA づ [が,づ,じ,ぎ]
+stage voiced l=false s=1 PAIRS: pairs [ぎ,ぱ,じ,が,づ] [ぎ,づ,が,ぱ,じ] ; pairs [が,ぱ,じ,づ,ぎ] [づ,ぱ,じ,が,ぎ] ; pairs [が,ぎ,づ,じ,ぱ] [が,づ,ぎ,ぱ,じ] ; pairs [ぱ,じ,ぎ,づ,が] [ぱ,づ,じ,が,ぎ]
+stage voiced l=false s=1 TYPE: type [づ] ; type [ず] ; type [ぢ] ; type [づ]
+stage voiced l=false s=1 WORDS: type [が,が,ぎ] ; type [が,じ,ぎ] ; type [ぢ,づ,づ] ; type [ぢ,ぎ,が]
+stage voiced l=false s=1 LONG_RUN: type [づ,が,ぎ,ず,ぎ,じ,ぱ,づ] ; type [づ,ぎ,づ,じ,ず,じ,ぢ,づ] ; type [ぎ,ぎ,ぢ,じ,が,ぎ,づ,ず] ; type [ず,づ,が,ぢ,じ,ぢ,ず,づ]
+stage voiced l=false s=1 TRACE: draw が ghost ; draw ぢ ghost ; draw づ ghost ; draw じ ghost
+stage voiced l=false s=1 DRAW: draw ぢ ; draw づ ; draw ぱ ; draw ず
+session voiced l=false s=2 n=10
+  choice ROMAJI_TO_KANA づ [づ,ぎ,ぱ,ぢ]
+  draw が
+  choice KANA_TO_ROMAJI ず [じ,ぎ,ず,ぱ]
+  choice KANA_TO_ROMAJI ぎ [ぎ,ぢ,が,ず]
+  pairs [が,ぎ,ぱ,づ,ぢ] [が,ぢ,ぱ,ぎ,づ]
+  type [が]
+  type [づ,じ,が]
+  draw じ ghost
+  choice ROMAJI_TO_KANA ぎ [ぎ,ぢ,ぱ,ず]
+  pairs [ぢ,ぱ,が,ぎ,づ] [ぎ,が,ぱ,づ,ぢ]
+session voiced l=false s=2 n=50
+  choice ROMAJI_TO_KANA づ [づ,ぎ,ぱ,ぢ]
+  draw が
+  choice KANA_TO_ROMAJI ず [じ,ぎ,ず,ぱ]
+  choice KANA_TO_ROMAJI ぎ [ぎ,ぢ,が,ず]
+  pairs [が,ぎ,ぱ,づ,ぢ] [が,ぢ,ぱ,ぎ,づ]
+  type [が]
+  type [づ,じ,が]
+  draw じ ghost
+  choice ROMAJI_TO_KANA ぎ [ぎ,ぢ,ぱ,ず]
+  pairs [ぢ,ぱ,が,ぎ,づ] [ぎ,が,ぱ,づ,ぢ]
+  draw づ
+  choice ROMAJI_TO_KANA ぱ [じ,ぱ,づ,が]
+  choice ROMAJI_TO_KANA づ [ぢ,が,づ,ぎ]
+  type [じ,ぢ,ぎ,ぱ,が,づ,が,じ]
+  pairs [づ,ぱ,ぢ,ぎ,が] [ぢ,が,づ,ぱ,ぎ]
+  choice ROMAJI_TO_KANA ぢ [ぱ,ず,ぢ,ぎ]
+  draw づ
+  type [ぎ]
+  choice KANA_TO_ROMAJI が [ぢ,が,ず,ぎ]
+  pairs [が,づ,ぎ,ぢ,ぱ] [ぎ,ぢ,ぱ,づ,が]
+  type [ぢ,じ,ぢ]
+  choice ROMAJI_TO_KANA ぱ [づ,ぱ,ぎ,が]
+  draw づ
+  type [が]
+  pairs [ぎ,が,づ,ぱ,ぢ] [ぎ,づ,ぱ,が,ぢ]
+  draw づ
+  choice ROMAJI_TO_KANA が [ぱ,が,ぎ,じ]
+  type [じ,ず,ぱ,が,ぱ,ぢ,ず,じ]
+  draw ず
+  pairs [が,ぎ,づ,ぱ,ぢ] [ぢ,づ,ぱ,ぎ,が]
+  choice KANA_TO_ROMAJI ぢ [ず,ぢ,ぱ,ぎ]
+  draw ぱ ghost
+  type [じ]
+  type [づ]
+  pairs [ぎ,が,ぢ,ぱ,づ] [ぱ,ぢ,ぎ,づ,が]
+  choice ROMAJI_TO_KANA が [が,ず,ぱ,ぎ]
+  choice ROMAJI_TO_KANA ぱ [ず,ぱ,が,じ]
+  draw じ ghost
+  choice ROMAJI_TO_KANA ぱ [が,ぎ,ぱ,ず]
+  pairs [ぱ,が,ぎ,づ,ぢ] [が,ぎ,ぱ,づ,ぢ]
+  draw ぎ
+  type [じ,ぢ,ぎ,ぢ,ぢ,ぱ,ず,ぢ]
+  choice KANA_TO_ROMAJI ず [ず,ぎ,じ,ぱ]
+  draw ぱ ghost
+  pairs [ぢ,が,ぱ,ぎ,づ] [づ,ぱ,が,ぢ,ぎ]
+  choice ROMAJI_TO_KANA じ [づ,じ,ぱ,ぎ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA ぎ [ぎ,じ,ず,ぱ]
+  type [づ,が,ぱ]
+  pairs [づ,ぢ,ぱ,が,ぎ] [ぎ,ぢ,づ,が,ぱ]
+stage voiced l=false s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI ず [が,ぱ,ず,じ] ; choice KANA_TO_ROMAJI ぢ [ぱ,ぢ,ぎ,ず] ; choice KANA_TO_ROMAJI ず [ず,ぎ,が,ぢ] ; choice KANA_TO_ROMAJI ぢ [ぱ,ず,ぢ,が]
+stage voiced l=false s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA ず [ぢ,ぱ,ず,が] ; choice ROMAJI_TO_KANA ぢ [ぢ,が,ぎ,づ] ; choice ROMAJI_TO_KANA づ [づ,じ,ぎ,ぱ] ; choice ROMAJI_TO_KANA ぢ [づ,ぱ,ぢ,が]
+stage voiced l=false s=2 PAIRS: pairs [が,ぱ,ぢ,づ,ぎ] [ぢ,づ,ぎ,ぱ,が] ; pairs [づ,ぱ,ぎ,が,ぢ] [づ,ぎ,が,ぱ,ぢ] ; pairs [ぱ,づ,ぎ,が,ぢ] [ぎ,が,ぢ,ぱ,づ] ; pairs [づ,ぎ,ぱ,が,ぢ] [が,ぢ,ぎ,ぱ,づ]
+stage voiced l=false s=2 TYPE: type [づ] ; type [ず] ; type [じ] ; type [づ]
+stage voiced l=false s=2 WORDS: type [ず,づ,ぱ] ; type [が,づ,ぱ] ; type [ず,ず,ず] ; type [が,が,ず]
+stage voiced l=false s=2 LONG_RUN: type [ぎ,づ,ず,ぎ,が,ぢ,が,ず] ; type [ず,が,ず,ず,づ,ず,づ,じ] ; type [づ,ぎ,ぱ,づ,ぢ,ず,ず,が] ; type [ぱ,ぱ,ぢ,ぱ,づ,ず,が,ぱ]
+stage voiced l=false s=2 TRACE: draw ぎ ghost ; draw ぢ ghost ; draw ぎ ghost ; draw じ ghost
+stage voiced l=false s=2 DRAW: draw づ ; draw じ ; draw ぢ ; draw づ
+session voiced l=false s=3 n=10
+  type [ぢ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA ず [ぎ,じ,ず,が]
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,が,ぢ]
+  pairs [ぢ,ず,ぱ,ぎ,が] [が,ず,ぱ,ぢ,ぎ]
+  choice KANA_TO_ROMAJI が [ぢ,ぱ,が,ず]
+  type [じ,づ,じ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA じ [ぎ,が,じ,ぱ]
+  pairs [が,ぢ,ぎ,ぱ,ず] [ず,が,ぢ,ぎ,ぱ]
+session voiced l=false s=3 n=50
+  type [ぢ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA ず [ぎ,じ,ず,が]
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,が,ぢ]
+  pairs [ぢ,ず,ぱ,ぎ,が] [が,ず,ぱ,ぢ,ぎ]
+  choice KANA_TO_ROMAJI が [ぢ,ぱ,が,ず]
+  type [じ,づ,じ]
+  draw ぱ ghost
+  choice ROMAJI_TO_KANA じ [ぎ,が,じ,ぱ]
+  pairs [が,ぢ,ぎ,ぱ,ず] [ず,が,ぢ,ぎ,ぱ]
+  draw ぎ ghost
+  choice KANA_TO_ROMAJI が [じ,が,づ,ぎ]
+  choice ROMAJI_TO_KANA づ [ぢ,ぎ,づ,が]
+  type [が,づ,ぢ,が,ぎ,づ,じ,ぎ]
+  pairs [ず,が,ぎ,ぱ,ぢ] [ぢ,ず,ぎ,ぱ,が]
+  choice ROMAJI_TO_KANA ぱ [ぢ,が,ぱ,ぎ]
+  draw ぎ ghost
+  choice KANA_TO_ROMAJI ず [が,ぱ,ず,ぎ]
+  choice ROMAJI_TO_KANA ぱ [ぎ,ず,ぢ,ぱ]
+  pairs [ぎ,ず,ぢ,が,ぱ] [ぱ,ぎ,ぢ,ず,が]
+  type [ず,づ,ぎ]
+  choice ROMAJI_TO_KANA づ [ぎ,じ,づ,ぱ]
+  draw ぎ ghost
+  choice KANA_TO_ROMAJI が [ぢ,が,づ,ぎ]
+  pairs [ぱ,ぢ,が,ぎ,ず] [ぱ,が,ぎ,ず,ぢ]
+  draw づ ghost
+  choice ROMAJI_TO_KANA ぱ [ぎ,じ,が,ぱ]
+  type [じ,が,ず,づ,ぱ,ぎ,が,じ]
+  draw が ghost
+  pairs [ぎ,ぢ,が,ず,ぱ] [ず,ぢ,ぱ,が,ぎ]
+  choice KANA_TO_ROMAJI ぎ [ぱ,ぎ,じ,づ]
+  draw ぢ
+  choice ROMAJI_TO_KANA ぱ [ぎ,づ,ぱ,ぢ]
+  choice KANA_TO_ROMAJI が [づ,が,じ,ぎ]
+  pairs [ず,が,ぢ,ぱ,ぎ] [ぎ,ぱ,ず,ぢ,が]
+  type [ぱ]
+  choice KANA_TO_ROMAJI ぎ [ず,ぢ,ぱ,ぎ]
+  draw が ghost
+  choice ROMAJI_TO_KANA ず [ぎ,ず,ぱ,じ]
+  pairs [ぎ,ず,ぱ,が,ぢ] [ぱ,ぎ,ず,が,ぢ]
+  draw が ghost
+  type [が,ぎ,づ,ぱ,ぎ,ぢ,じ,ず]
+  choice ROMAJI_TO_KANA づ [ぱ,じ,づ,ぎ]
+  draw ず
+  pairs [が,ず,ぎ,ぱ,ぢ] [ず,ぱ,ぢ,ぎ,が]
+  choice KANA_TO_ROMAJI づ [ぱ,づ,が,じ]
+  draw じ ghost
+  choice ROMAJI_TO_KANA づ [ぱ,が,づ,じ]
+  type [ず,ぎ,が]
+  pairs [が,ず,ぢ,ぱ,ぎ] [ぎ,ぢ,が,ぱ,ず]
+stage voiced l=false s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI が [ず,ぎ,が,ぢ] ; choice KANA_TO_ROMAJI づ [づ,が,ぱ,ぢ] ; choice KANA_TO_ROMAJI じ [ぎ,ぱ,じ,ず] ; choice KANA_TO_ROMAJI ぢ [ず,ぱ,が,ぢ]
+stage voiced l=false s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [ぱ,ぢ,づ,が] ; choice ROMAJI_TO_KANA ぢ [ぱ,ぎ,ぢ,ず] ; choice ROMAJI_TO_KANA ぎ [ぱ,が,ぎ,ず] ; choice ROMAJI_TO_KANA ぢ [ぎ,が,づ,ぢ]
+stage voiced l=false s=3 PAIRS: pairs [が,ぢ,ず,ぎ,ぱ] [が,ず,ぢ,ぎ,ぱ] ; pairs [ぱ,が,ず,ぢ,ぎ] [ぢ,が,ぱ,ぎ,ず] ; pairs [ぢ,が,ぎ,ぱ,ず] [が,ぢ,ぎ,ず,ぱ] ; pairs [ぱ,ず,ぢ,が,ぎ] [ず,ぱ,が,ぎ,ぢ]
+stage voiced l=false s=3 TYPE: type [ぢ] ; type [じ] ; type [ぎ] ; type [ぢ]
+stage voiced l=false s=3 WORDS: type [づ,じ,づ] ; type [が,じ,ず] ; type [ぎ,ぎ,づ] ; type [ぎ,じ,ぎ]
+stage voiced l=false s=3 LONG_RUN: type [ぱ,ぎ,ぱ,が,ぱ,づ,ず,が] ; type [ぱ,ぢ,ぢ,ず,ず,づ,じ,づ] ; type [ぢ,ぢ,ぎ,づ,ぢ,ぱ,が,づ] ; type [ぱ,づ,ず,じ,ぎ,ぎ,ず,が]
+stage voiced l=false s=3 TRACE: draw ぎ ghost ; draw づ ghost ; draw ぎ ghost ; draw づ ghost
+stage voiced l=false s=3 DRAW: draw ぎ ; draw ず ; draw ぢ ; draw づ
+session mixed l=true s=1 n=10
+  choice ROMAJI_TO_KANA か [しゃ,か,が,きゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA か [しゃ,きゃ,じゃ,か]
+  choice ROMAJI_TO_KANA しゃ [しゃ,が,きゃ,か]
+  pairs [じゃ,きゃ,が,か,しゃ] [しゃ,が,か,きゃ,じゃ]
+  type [か]
+  type [か,が,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [きゃ,じゃ,が,か]
+  pairs [が,か,しゃ,きゃ,じゃ] [か,しゃ,きゃ,じゃ,が]
+session mixed l=true s=1 n=50
+  choice ROMAJI_TO_KANA か [しゃ,か,が,きゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA か [しゃ,きゃ,じゃ,か]
+  choice ROMAJI_TO_KANA しゃ [しゃ,が,きゃ,か]
+  pairs [じゃ,きゃ,が,か,しゃ] [しゃ,が,か,きゃ,じゃ]
+  type [か]
+  type [か,が,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [きゃ,じゃ,が,か]
+  pairs [が,か,しゃ,きゃ,じゃ] [か,しゃ,きゃ,じゃ,が]
+  draw が ghost
+  choice SOUND_TO_KANA きゃ [じゃ,しゃ,か,きゃ]
+  choice KANA_TO_ROMAJI が [が,か,じゃ,しゃ]
+  type [じゃ,が,か,か,じゃ,が,か,か]
+  pairs [が,しゃ,きゃ,じゃ,か] [きゃ,か,じゃ,が,しゃ]
+  choice KANA_TO_ROMAJI じゃ [じゃ,か,きゃ,しゃ]
+  draw か ghost
+  choice ROMAJI_TO_KANA が [しゃ,が,か,きゃ]
+  choice ROMAJI_TO_KANA きゃ [しゃ,きゃ,が,じゃ]
+  pairs [が,じゃ,しゃ,か,きゃ] [きゃ,しゃ,が,じゃ,か]
+  type [が,じゃ,か]
+  choice ROMAJI_TO_KANA しゃ [きゃ,が,か,しゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI じゃ [じゃ,か,しゃ,が]
+  pairs [しゃ,が,きゃ,じゃ,か] [しゃ,じゃ,か,が,きゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [が,きゃ,じゃ,か]
+  type [が,が,が,じゃ,か,しゃ,か,が]
+  draw が ghost
+  pairs [が,じゃ,か,しゃ,きゃ] [きゃ,か,が,じゃ,しゃ]
+  choice ROMAJI_TO_KANA しゃ [きゃ,しゃ,か,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA が [しゃ,じゃ,が,か]
+  choice KANA_TO_ROMAJI か [じゃ,しゃ,が,か]
+  pairs [か,じゃ,きゃ,しゃ,が] [きゃ,じゃ,しゃ,か,が]
+  choice KANA_TO_ROMAJI じゃ [が,きゃ,しゃ,じゃ]
+  choice SOUND_TO_KANA きゃ [か,きゃ,が,じゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [きゃ,じゃ,しゃ,が]
+  pairs [か,きゃ,しゃ,が,じゃ] [が,きゃ,か,じゃ,しゃ]
+  draw か ghost
+  type [が,か,しゃ,きゃ,じゃ,か,きゃ,が]
+  choice KANA_TO_ROMAJI じゃ [じゃ,しゃ,が,か]
+  draw か ghost
+  pairs [か,きゃ,じゃ,しゃ,が] [じゃ,か,が,しゃ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [か,じゃ,きゃ,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI か [か,きゃ,しゃ,じゃ]
+  type [じゃ,しゃ,か]
+  pairs [きゃ,が,じゃ,しゃ,か] [しゃ,か,きゃ,じゃ,が]
+stage mixed l=true s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI が [しゃ,じゃ,きゃ,が] ; choice KANA_TO_ROMAJI しゃ [が,しゃ,か,じゃ] ; choice KANA_TO_ROMAJI か [きゃ,か,しゃ,が] ; choice KANA_TO_ROMAJI が [きゃ,か,じゃ,が]
+stage mixed l=true s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA しゃ [しゃ,きゃ,が,か] ; choice ROMAJI_TO_KANA が [じゃ,か,が,きゃ] ; choice ROMAJI_TO_KANA か [か,きゃ,しゃ,じゃ] ; choice ROMAJI_TO_KANA しゃ [しゃ,か,が,きゃ]
+stage mixed l=true s=1 PAIRS: pairs [じゃ,きゃ,が,しゃ,か] [きゃ,か,が,じゃ,しゃ] ; pairs [が,か,じゃ,きゃ,しゃ] [じゃ,か,しゃ,が,きゃ] ; pairs [か,じゃ,が,きゃ,しゃ] [か,じゃ,きゃ,しゃ,が] ; pairs [じゃ,か,が,きゃ,しゃ] [じゃ,きゃ,が,しゃ,か]
+stage mixed l=true s=1 TYPE: type [じゃ] ; type [きゃ] ; type [じゃ] ; type [か]
+stage mixed l=true s=1 WORDS: type [じゃ,じゃ,か] ; type [しゃ,か,が] ; type [じゃ,か,しゃ] ; type [じゃ,が,しゃ]
+stage mixed l=true s=1 LONG_RUN: type [きゃ,じゃ,じゃ,か,が,しゃ,が,か] ; type [じゃ,しゃ,しゃ,しゃ,じゃ,か,きゃ,が] ; type [しゃ,じゃ,か,が,しゃ,きゃ,きゃ,しゃ] ; type [しゃ,じゃ,きゃ,しゃ,じゃ,しゃ,か,じゃ]
+stage mixed l=true s=1 LISTEN: choice SOUND_TO_KANA か [が,じゃ,しゃ,か] ; choice SOUND_TO_KANA しゃ [きゃ,しゃ,じゃ,が] ; choice SOUND_TO_KANA きゃ [きゃ,が,か,じゃ] ; choice SOUND_TO_KANA か [か,きゃ,が,じゃ]
+stage mixed l=true s=1 TRACE: draw が ghost ; draw か ghost ; draw が ghost ; draw か ghost
+stage mixed l=true s=1 DRAW: draw が ; draw か ; draw が ; draw か
+session mixed l=true s=2 n=10
+  choice KANA_TO_ROMAJI か [が,か,しゃ,きゃ] intro
+  type [じゃ]
+  draw か ghost
+  choice ROMAJI_TO_KANA しゃ [じゃ,しゃ,が,か]
+  choice ROMAJI_TO_KANA じゃ [か,きゃ,じゃ,しゃ]
+  pairs [じゃ,か,きゃ,しゃ,が] [きゃ,しゃ,が,か,じゃ]
+  choice ROMAJI_TO_KANA が [しゃ,か,じゃ,が]
+  type [か,か,きゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [が,か,しゃ,じゃ]
+session mixed l=true s=2 n=50
+  choice KANA_TO_ROMAJI か [が,か,しゃ,きゃ] intro
+  type [じゃ]
+  draw か ghost
+  choice ROMAJI_TO_KANA しゃ [じゃ,しゃ,が,か]
+  choice ROMAJI_TO_KANA じゃ [か,きゃ,じゃ,しゃ]
+  pairs [じゃ,か,きゃ,しゃ,が] [きゃ,しゃ,が,か,じゃ]
+  choice ROMAJI_TO_KANA が [しゃ,か,じゃ,が]
+  type [か,か,きゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [が,か,しゃ,じゃ]
+  pairs [きゃ,じゃ,か,しゃ,が] [きゃ,が,じゃ,しゃ,か]
+  draw か ghost
+  choice KANA_TO_ROMAJI きゃ [が,か,じゃ,きゃ]
+  choice KANA_TO_ROMAJI か [しゃ,きゃ,か,が]
+  type [が,か,か,しゃ,か,か,か,じゃ]
+  pairs [しゃ,が,きゃ,じゃ,か] [か,が,きゃ,じゃ,しゃ]
+  choice SOUND_TO_KANA しゃ [しゃ,きゃ,じゃ,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA きゃ [か,きゃ,が,じゃ]
+  choice ROMAJI_TO_KANA か [が,じゃ,か,しゃ]
+  pairs [じゃ,が,か,きゃ,しゃ] [が,しゃ,きゃ,か,じゃ]
+  type [が,か,きゃ]
+  choice KANA_TO_ROMAJI じゃ [しゃ,じゃ,が,きゃ]
+  draw か ghost
+  choice SOUND_TO_KANA きゃ [きゃ,じゃ,か,が]
+  pairs [か,きゃ,しゃ,が,じゃ] [じゃ,きゃ,か,しゃ,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA しゃ [が,か,しゃ,きゃ]
+  type [きゃ,が,じゃ,か,か,きゃ,か,が]
+  draw が
+  pairs [か,きゃ,が,しゃ,じゃ] [じゃ,が,きゃ,しゃ,か]
+  choice SOUND_TO_KANA きゃ [じゃ,きゃ,か,しゃ]
+  draw が
+  choice ROMAJI_TO_KANA きゃ [しゃ,じゃ,きゃ,か]
+  choice SOUND_TO_KANA が [が,きゃ,か,しゃ]
+  pairs [か,が,しゃ,きゃ,じゃ] [しゃ,じゃ,が,か,きゃ]
+  type [か]
+  type [が]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [が,か,しゃ,じゃ]
+  pairs [が,しゃ,か,きゃ,じゃ] [か,しゃ,じゃ,きゃ,が]
+  draw か ghost
+  type [か,か,じゃ,が,きゃ,しゃ,か,か]
+  choice ROMAJI_TO_KANA が [が,か,しゃ,じゃ]
+  draw か ghost
+  pairs [しゃ,じゃ,が,きゃ,か] [が,か,しゃ,きゃ,じゃ]
+  type [きゃ]
+  draw か ghost
+  choice ROMAJI_TO_KANA じゃ [じゃ,か,しゃ,きゃ]
+  type [が,が,しゃ]
+stage mixed l=true s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きゃ [きゃ,が,しゃ,か] ; choice KANA_TO_ROMAJI しゃ [が,じゃ,しゃ,きゃ] ; choice KANA_TO_ROMAJI か [か,きゃ,しゃ,が] ; choice KANA_TO_ROMAJI しゃ [が,じゃ,しゃ,か]
+stage mixed l=true s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [じゃ,きゃ,しゃ,が] ; choice ROMAJI_TO_KANA か [しゃ,が,きゃ,か] ; choice ROMAJI_TO_KANA きゃ [しゃ,きゃ,じゃ,か] ; choice ROMAJI_TO_KANA か [じゃ,か,しゃ,が]
+stage mixed l=true s=2 PAIRS: pairs [きゃ,じゃ,が,か,しゃ] [しゃ,が,きゃ,か,じゃ] ; pairs [しゃ,か,が,じゃ,きゃ] [か,が,きゃ,じゃ,しゃ] ; pairs [か,じゃ,が,きゃ,しゃ] [じゃ,が,か,しゃ,きゃ] ; pairs [きゃ,じゃ,が,か,しゃ] [が,じゃ,きゃ,しゃ,か]
+stage mixed l=true s=2 TYPE: type [が] ; type [か] ; type [が] ; type [きゃ]
+stage mixed l=true s=2 WORDS: type [きゃ,きゃ,きゃ] ; type [が,きゃ,きゃ] ; type [きゃ,か,きゃ] ; type [か,しゃ,きゃ]
+stage mixed l=true s=2 LONG_RUN: type [きゃ,が,か,か,しゃ,じゃ,が,じゃ] ; type [きゃ,か,じゃ,か,が,か,か,しゃ] ; type [が,じゃ,しゃ,しゃ,か,しゃ,か,か] ; type [か,しゃ,じゃ,じゃ,じゃ,しゃ,が,か]
+stage mixed l=true s=2 LISTEN: choice SOUND_TO_KANA が [しゃ,じゃ,が,きゃ] ; choice SOUND_TO_KANA しゃ [しゃ,か,じゃ,が] ; choice SOUND_TO_KANA か [か,きゃ,じゃ,が] ; choice SOUND_TO_KANA が [が,きゃ,か,じゃ]
+stage mixed l=true s=2 TRACE: draw か ghost ; draw が ghost ; draw か ghost ; draw が ghost
+stage mixed l=true s=2 DRAW: draw か ; draw が ; draw か ; draw が
+session mixed l=true s=3 n=10
+  choice KANA_TO_ROMAJI きゃ [じゃ,か,きゃ,が] intro
+  choice KANA_TO_ROMAJI じゃ [か,しゃ,が,じゃ] intro
+  choice KANA_TO_ROMAJI きゃ [きゃ,じゃ,か,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA じゃ [きゃ,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI が [か,じゃ,が,しゃ]
+  pairs [が,きゃ,じゃ,か,しゃ] [が,きゃ,じゃ,しゃ,か]
+  choice KANA_TO_ROMAJI しゃ [しゃ,か,じゃ,きゃ]
+  type [きゃ,きゃ,じゃ]
+  draw が ghost
+session mixed l=true s=3 n=50
+  choice KANA_TO_ROMAJI きゃ [じゃ,か,きゃ,が] intro
+  choice KANA_TO_ROMAJI じゃ [か,しゃ,が,じゃ] intro
+  choice KANA_TO_ROMAJI きゃ [きゃ,じゃ,か,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA じゃ [きゃ,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI が [か,じゃ,が,しゃ]
+  pairs [が,きゃ,じゃ,か,しゃ] [が,きゃ,じゃ,しゃ,か]
+  choice KANA_TO_ROMAJI しゃ [しゃ,か,じゃ,きゃ]
+  type [きゃ,きゃ,じゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA じゃ [しゃ,が,きゃ,じゃ]
+  pairs [しゃ,きゃ,か,じゃ,が] [じゃ,か,しゃ,きゃ,が]
+  draw が ghost
+  choice KANA_TO_ROMAJI か [しゃ,きゃ,か,が]
+  choice KANA_TO_ROMAJI きゃ [か,じゃ,きゃ,が]
+  type [じゃ,しゃ,じゃ,が,が,か,きゃ,が]
+  pairs [きゃ,か,が,しゃ,じゃ] [か,きゃ,じゃ,が,しゃ]
+  choice KANA_TO_ROMAJI しゃ [か,が,じゃ,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI しゃ [じゃ,が,きゃ,しゃ]
+  choice KANA_TO_ROMAJI が [が,しゃ,きゃ,じゃ]
+  pairs [しゃ,か,じゃ,きゃ,が] [が,しゃ,か,じゃ,きゃ]
+  type [きゃ,じゃ,じゃ]
+  choice KANA_TO_ROMAJI しゃ [じゃ,か,しゃ,きゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [しゃ,じゃ,が,きゃ]
+  pairs [が,か,じゃ,きゃ,しゃ] [が,きゃ,か,じゃ,しゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [しゃ,きゃ,じゃ,が]
+  type [きゃ,か,きゃ,しゃ,しゃ,か,きゃ,じゃ]
+  draw か ghost
+  pairs [きゃ,じゃ,か,しゃ,が] [じゃ,しゃ,が,きゃ,か]
+  choice ROMAJI_TO_KANA じゃ [きゃ,が,か,じゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI きゃ [きゃ,が,しゃ,じゃ]
+  choice KANA_TO_ROMAJI が [しゃ,が,じゃ,か]
+  pairs [きゃ,しゃ,じゃ,が,か] [か,じゃ,きゃ,しゃ,が]
+  choice KANA_TO_ROMAJI か [きゃ,か,しゃ,が]
+  type [じゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,じゃ,か]
+  pairs [が,しゃ,か,きゃ,じゃ] [きゃ,しゃ,じゃ,が,か]
+  draw が ghost
+  type [きゃ,が,きゃ,きゃ,が,じゃ,か,きゃ]
+  choice KANA_TO_ROMAJI きゃ [じゃ,か,きゃ,しゃ]
+  draw が ghost
+  pairs [しゃ,が,か,きゃ,じゃ] [か,きゃ,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,しゃ,じゃ,が]
+  draw が ghost
+  choice KANA_TO_ROMAJI か [じゃ,か,が,しゃ]
+stage mixed l=true s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI か [きゃ,か,しゃ,じゃ] ; choice KANA_TO_ROMAJI が [か,きゃ,が,しゃ] ; choice KANA_TO_ROMAJI きゃ [が,か,しゃ,きゃ] ; choice KANA_TO_ROMAJI か [か,きゃ,が,しゃ]
+stage mixed l=true s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [じゃ,が,か,しゃ] ; choice ROMAJI_TO_KANA じゃ [じゃ,しゃ,きゃ,が] ; choice ROMAJI_TO_KANA きゃ [じゃ,が,しゃ,きゃ] ; choice ROMAJI_TO_KANA か [が,しゃ,じゃ,か]
+stage mixed l=true s=3 PAIRS: pairs [じゃ,が,か,きゃ,しゃ] [が,か,じゃ,しゃ,きゃ] ; pairs [しゃ,か,が,じゃ,きゃ] [じゃ,が,か,しゃ,きゃ] ; pairs [が,きゃ,しゃ,じゃ,か] [しゃ,じゃ,か,が,きゃ] ; pairs [しゃ,きゃ,が,じゃ,か] [が,か,きゃ,しゃ,じゃ]
+stage mixed l=true s=3 TYPE: type [きゃ] ; type [じゃ] ; type [きゃ] ; type [じゃ]
+stage mixed l=true s=3 WORDS: type [じゃ,じゃ,しゃ] ; type [じゃ,じゃ,きゃ] ; type [じゃ,しゃ,じゃ] ; type [じゃ,じゃ,しゃ]
+stage mixed l=true s=3 LONG_RUN: type [きゃ,じゃ,きゃ,じゃ,か,じゃ,しゃ,じゃ] ; type [しゃ,きゃ,が,が,しゃ,か,きゃ,しゃ] ; type [じゃ,きゃ,しゃ,しゃ,じゃ,が,しゃ,が] ; type [きゃ,しゃ,しゃ,きゃ,しゃ,が,きゃ,きゃ]
+stage mixed l=true s=3 LISTEN: choice SOUND_TO_KANA が [しゃ,きゃ,じゃ,が] ; choice SOUND_TO_KANA きゃ [じゃ,きゃ,か,しゃ] ; choice SOUND_TO_KANA じゃ [きゃ,か,が,じゃ] ; choice SOUND_TO_KANA きゃ [か,きゃ,じゃ,しゃ]
+stage mixed l=true s=3 TRACE: draw が ghost ; draw か ghost ; draw が ghost ; draw か ghost
+stage mixed l=true s=3 DRAW: draw が ; draw か ; draw が ; draw か
+session mixed l=false s=1 n=10
+  choice ROMAJI_TO_KANA か [しゃ,か,が,きゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA か [しゃ,きゃ,じゃ,か]
+  choice ROMAJI_TO_KANA しゃ [しゃ,が,きゃ,か]
+  pairs [じゃ,きゃ,が,か,しゃ] [しゃ,が,か,きゃ,じゃ]
+  type [か]
+  type [か,が,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [きゃ,じゃ,が,か]
+  pairs [が,か,しゃ,きゃ,じゃ] [か,しゃ,きゃ,じゃ,が]
+session mixed l=false s=1 n=50
+  choice ROMAJI_TO_KANA か [しゃ,か,が,きゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA か [しゃ,きゃ,じゃ,か]
+  choice ROMAJI_TO_KANA しゃ [しゃ,が,きゃ,か]
+  pairs [じゃ,きゃ,が,か,しゃ] [しゃ,が,か,きゃ,じゃ]
+  type [か]
+  type [か,が,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [きゃ,じゃ,が,か]
+  pairs [が,か,しゃ,きゃ,じゃ] [か,しゃ,きゃ,じゃ,が]
+  draw が ghost
+  type [きゃ]
+  choice ROMAJI_TO_KANA が [か,きゃ,が,じゃ]
+  type [か,が,が,か,か,か,か,が]
+  pairs [か,じゃ,きゃ,が,しゃ] [が,しゃ,きゃ,か,じゃ]
+  choice KANA_TO_ROMAJI か [じゃ,か,しゃ,きゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [しゃ,が,じゃ,きゃ]
+  choice KANA_TO_ROMAJI か [しゃ,じゃ,が,か]
+  pairs [しゃ,が,か,きゃ,じゃ] [しゃ,が,きゃ,じゃ,か]
+  type [じゃ,じゃ,か]
+  choice KANA_TO_ROMAJI しゃ [が,しゃ,きゃ,じゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [か,きゃ,が,じゃ]
+  pairs [じゃ,か,しゃ,が,きゃ] [しゃ,じゃ,か,が,きゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA しゃ [じゃ,しゃ,きゃ,か]
+  type [きゃ,が,じゃ,が,が,しゃ,が,が]
+  draw か ghost
+  pairs [きゃ,か,が,じゃ,しゃ] [きゃ,か,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI じゃ [しゃ,か,きゃ,じゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA しゃ [しゃ,か,じゃ,きゃ]
+  choice KANA_TO_ROMAJI じゃ [しゃ,きゃ,か,じゃ]
+  pairs [しゃ,きゃ,が,か,じゃ] [か,が,じゃ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [か,きゃ,しゃ,が]
+  choice KANA_TO_ROMAJI じゃ [じゃ,か,が,きゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI じゃ [じゃ,しゃ,きゃ,か]
+  pairs [が,しゃ,きゃ,じゃ,か] [きゃ,じゃ,しゃ,が,か]
+  draw が ghost
+  type [か,か,か,しゃ,が,きゃ,じゃ,きゃ]
+  choice KANA_TO_ROMAJI か [か,きゃ,じゃ,しゃ]
+  draw が ghost
+  pairs [しゃ,が,きゃ,じゃ,か] [か,しゃ,きゃ,じゃ,が]
+  type [か]
+  draw が ghost
+  choice ROMAJI_TO_KANA きゃ [きゃ,しゃ,じゃ,か]
+  type [が,か,しゃ]
+  pairs [じゃ,きゃ,が,か,しゃ] [じゃ,しゃ,きゃ,か,が]
+stage mixed l=false s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI が [しゃ,じゃ,きゃ,が] ; choice KANA_TO_ROMAJI しゃ [が,しゃ,か,じゃ] ; choice KANA_TO_ROMAJI か [きゃ,か,しゃ,が] ; choice KANA_TO_ROMAJI が [きゃ,か,じゃ,が]
+stage mixed l=false s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA しゃ [しゃ,きゃ,が,か] ; choice ROMAJI_TO_KANA が [じゃ,か,が,きゃ] ; choice ROMAJI_TO_KANA か [か,きゃ,しゃ,じゃ] ; choice ROMAJI_TO_KANA しゃ [しゃ,か,が,きゃ]
+stage mixed l=false s=1 PAIRS: pairs [じゃ,きゃ,が,しゃ,か] [きゃ,か,が,じゃ,しゃ] ; pairs [が,か,じゃ,きゃ,しゃ] [じゃ,か,しゃ,が,きゃ] ; pairs [か,じゃ,が,きゃ,しゃ] [か,じゃ,きゃ,しゃ,が] ; pairs [じゃ,か,が,きゃ,しゃ] [じゃ,きゃ,が,しゃ,か]
+stage mixed l=false s=1 TYPE: type [じゃ] ; type [きゃ] ; type [じゃ] ; type [か]
+stage mixed l=false s=1 WORDS: type [じゃ,じゃ,か] ; type [しゃ,か,が] ; type [じゃ,か,しゃ] ; type [じゃ,が,しゃ]
+stage mixed l=false s=1 LONG_RUN: type [きゃ,じゃ,じゃ,か,が,しゃ,が,か] ; type [じゃ,しゃ,しゃ,しゃ,じゃ,か,きゃ,が] ; type [しゃ,じゃ,か,が,しゃ,きゃ,きゃ,しゃ] ; type [しゃ,じゃ,きゃ,しゃ,じゃ,しゃ,か,じゃ]
+stage mixed l=false s=1 TRACE: draw か ghost ; draw が ghost ; draw か ghost ; draw が ghost
+stage mixed l=false s=1 DRAW: draw か ; draw が ; draw か ; draw が
+session mixed l=false s=2 n=10
+  choice KANA_TO_ROMAJI か [が,か,しゃ,きゃ] intro
+  choice ROMAJI_TO_KANA じゃ [か,じゃ,きゃ,しゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI じゃ [か,じゃ,きゃ,が]
+  choice KANA_TO_ROMAJI きゃ [か,じゃ,きゃ,が]
+  pairs [が,か,じゃ,しゃ,きゃ] [じゃ,が,しゃ,か,きゃ]
+  choice ROMAJI_TO_KANA しゃ [きゃ,しゃ,か,じゃ]
+  type [じゃ,が,か]
+  draw が
+  choice ROMAJI_TO_KANA か [きゃ,か,が,じゃ]
+session mixed l=false s=2 n=50
+  choice KANA_TO_ROMAJI か [が,か,しゃ,きゃ] intro
+  choice ROMAJI_TO_KANA じゃ [か,じゃ,きゃ,しゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI じゃ [か,じゃ,きゃ,が]
+  choice KANA_TO_ROMAJI きゃ [か,じゃ,きゃ,が]
+  pairs [が,か,じゃ,しゃ,きゃ] [じゃ,が,しゃ,か,きゃ]
+  choice ROMAJI_TO_KANA しゃ [きゃ,しゃ,か,じゃ]
+  type [じゃ,が,か]
+  draw が
+  choice ROMAJI_TO_KANA か [きゃ,か,が,じゃ]
+  pairs [が,じゃ,しゃ,か,きゃ] [か,じゃ,しゃ,が,きゃ]
+  draw が
+  choice ROMAJI_TO_KANA か [か,きゃ,じゃ,しゃ]
+  choice KANA_TO_ROMAJI が [しゃ,きゃ,じゃ,が]
+  type [きゃ,じゃ,か,か,か,か,が,しゃ]
+  pairs [じゃ,きゃ,が,しゃ,か] [か,じゃ,しゃ,きゃ,が]
+  type [しゃ]
+  draw か ghost
+  choice ROMAJI_TO_KANA が [が,きゃ,か,しゃ]
+  choice KANA_TO_ROMAJI か [きゃ,か,しゃ,が]
+  pairs [が,じゃ,しゃ,きゃ,か] [きゃ,じゃ,か,が,しゃ]
+  type [か,か,か]
+  choice KANA_TO_ROMAJI きゃ [が,じゃ,きゃ,か]
+  draw が
+  choice KANA_TO_ROMAJI きゃ [しゃ,じゃ,きゃ,か]
+  pairs [じゃ,が,か,きゃ,しゃ] [きゃ,が,しゃ,か,じゃ]
+  draw か ghost
+  type [が]
+  type [じゃ,が,きゃ,か,が,が,か,か]
+  draw か ghost
+  pairs [しゃ,じゃ,きゃ,か,が] [しゃ,か,じゃ,が,きゃ]
+  choice ROMAJI_TO_KANA が [しゃ,が,か,きゃ]
+  draw か ghost
+  choice ROMAJI_TO_KANA が [か,が,じゃ,しゃ]
+  choice KANA_TO_ROMAJI か [か,きゃ,しゃ,じゃ]
+  pairs [しゃ,じゃ,きゃ,が,か] [きゃ,が,か,じゃ,しゃ]
+  choice ROMAJI_TO_KANA きゃ [が,しゃ,きゃ,じゃ]
+  choice KANA_TO_ROMAJI か [が,か,きゃ,しゃ]
+  draw が
+  choice ROMAJI_TO_KANA か [きゃ,じゃ,か,しゃ]
+  pairs [しゃ,じゃ,が,か,きゃ] [か,が,きゃ,しゃ,じゃ]
+  draw が
+  type [が,か,が,きゃ,か,が,きゃ,が]
+  type [か]
+  draw が
+  pairs [きゃ,じゃ,しゃ,か,が] [しゃ,か,が,きゃ,じゃ]
+  type [きゃ]
+  draw が
+  choice ROMAJI_TO_KANA か [か,が,きゃ,しゃ]
+  type [じゃ,じゃ,か]
+stage mixed l=false s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きゃ [きゃ,が,しゃ,か] ; choice KANA_TO_ROMAJI しゃ [が,じゃ,しゃ,きゃ] ; choice KANA_TO_ROMAJI か [か,きゃ,しゃ,が] ; choice KANA_TO_ROMAJI しゃ [が,じゃ,しゃ,か]
+stage mixed l=false s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [じゃ,きゃ,しゃ,が] ; choice ROMAJI_TO_KANA か [しゃ,が,きゃ,か] ; choice ROMAJI_TO_KANA きゃ [しゃ,きゃ,じゃ,か] ; choice ROMAJI_TO_KANA か [じゃ,か,しゃ,が]
+stage mixed l=false s=2 PAIRS: pairs [きゃ,じゃ,が,か,しゃ] [しゃ,が,きゃ,か,じゃ] ; pairs [しゃ,か,が,じゃ,きゃ] [か,が,きゃ,じゃ,しゃ] ; pairs [か,じゃ,が,きゃ,しゃ] [じゃ,が,か,しゃ,きゃ] ; pairs [きゃ,じゃ,が,か,しゃ] [が,じゃ,きゃ,しゃ,か]
+stage mixed l=false s=2 TYPE: type [が] ; type [か] ; type [が] ; type [きゃ]
+stage mixed l=false s=2 WORDS: type [きゃ,きゃ,きゃ] ; type [が,きゃ,きゃ] ; type [きゃ,か,きゃ] ; type [か,しゃ,きゃ]
+stage mixed l=false s=2 LONG_RUN: type [きゃ,が,か,か,しゃ,じゃ,が,じゃ] ; type [きゃ,か,じゃ,か,が,か,か,しゃ] ; type [が,じゃ,しゃ,しゃ,か,しゃ,か,か] ; type [か,しゃ,じゃ,じゃ,じゃ,しゃ,が,か]
+stage mixed l=false s=2 TRACE: draw か ghost ; draw が ghost ; draw か ghost ; draw が ghost
+stage mixed l=false s=2 DRAW: draw か ; draw が ; draw か ; draw が
+session mixed l=false s=3 n=10
+  choice KANA_TO_ROMAJI きゃ [じゃ,か,きゃ,が] intro
+  choice KANA_TO_ROMAJI じゃ [か,しゃ,が,じゃ] intro
+  choice KANA_TO_ROMAJI きゃ [きゃ,じゃ,か,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA じゃ [きゃ,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI が [か,じゃ,が,しゃ]
+  pairs [が,きゃ,じゃ,か,しゃ] [が,きゃ,じゃ,しゃ,か]
+  choice KANA_TO_ROMAJI しゃ [しゃ,か,じゃ,きゃ]
+  type [きゃ,きゃ,じゃ]
+  draw が ghost
+session mixed l=false s=3 n=50
+  choice KANA_TO_ROMAJI きゃ [じゃ,か,きゃ,が] intro
+  choice KANA_TO_ROMAJI じゃ [か,しゃ,が,じゃ] intro
+  choice KANA_TO_ROMAJI きゃ [きゃ,じゃ,か,が]
+  draw か ghost
+  choice ROMAJI_TO_KANA じゃ [きゃ,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI が [か,じゃ,が,しゃ]
+  pairs [が,きゃ,じゃ,か,しゃ] [が,きゃ,じゃ,しゃ,か]
+  choice KANA_TO_ROMAJI しゃ [しゃ,か,じゃ,きゃ]
+  type [きゃ,きゃ,じゃ]
+  draw が ghost
+  choice ROMAJI_TO_KANA じゃ [しゃ,が,きゃ,じゃ]
+  pairs [しゃ,きゃ,か,じゃ,が] [じゃ,か,しゃ,きゃ,が]
+  draw が ghost
+  choice KANA_TO_ROMAJI か [しゃ,きゃ,か,が]
+  choice KANA_TO_ROMAJI きゃ [か,じゃ,きゃ,が]
+  type [じゃ,しゃ,じゃ,が,が,か,きゃ,が]
+  pairs [きゃ,か,が,しゃ,じゃ] [か,きゃ,じゃ,が,しゃ]
+  choice KANA_TO_ROMAJI しゃ [か,が,じゃ,しゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI しゃ [じゃ,が,きゃ,しゃ]
+  choice KANA_TO_ROMAJI が [が,しゃ,きゃ,じゃ]
+  pairs [しゃ,か,じゃ,きゃ,が] [が,しゃ,か,じゃ,きゃ]
+  type [きゃ,じゃ,じゃ]
+  choice KANA_TO_ROMAJI しゃ [じゃ,か,しゃ,きゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [しゃ,じゃ,が,きゃ]
+  pairs [が,か,じゃ,きゃ,しゃ] [が,きゃ,か,じゃ,しゃ]
+  draw か ghost
+  choice KANA_TO_ROMAJI が [しゃ,きゃ,じゃ,が]
+  type [きゃ,か,きゃ,しゃ,しゃ,か,きゃ,じゃ]
+  draw か ghost
+  pairs [きゃ,じゃ,か,しゃ,が] [じゃ,しゃ,が,きゃ,か]
+  choice ROMAJI_TO_KANA じゃ [きゃ,が,か,じゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI きゃ [きゃ,が,しゃ,じゃ]
+  choice KANA_TO_ROMAJI が [しゃ,が,じゃ,か]
+  pairs [きゃ,しゃ,じゃ,が,か] [か,じゃ,きゃ,しゃ,が]
+  choice KANA_TO_ROMAJI か [きゃ,か,しゃ,が]
+  type [じゃ]
+  draw が ghost
+  choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,じゃ,か]
+  pairs [が,しゃ,か,きゃ,じゃ] [きゃ,しゃ,じゃ,が,か]
+  draw が ghost
+  type [きゃ,が,きゃ,きゃ,が,じゃ,か,きゃ]
+  choice KANA_TO_ROMAJI きゃ [じゃ,か,きゃ,しゃ]
+  draw が ghost
+  pairs [しゃ,が,か,きゃ,じゃ] [か,きゃ,しゃ,が,じゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,しゃ,じゃ,が]
+  draw が ghost
+  choice KANA_TO_ROMAJI か [じゃ,か,が,しゃ]
+stage mixed l=false s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI か [きゃ,か,しゃ,じゃ] ; choice KANA_TO_ROMAJI が [か,きゃ,が,しゃ] ; choice KANA_TO_ROMAJI きゃ [が,か,しゃ,きゃ] ; choice KANA_TO_ROMAJI か [か,きゃ,が,しゃ]
+stage mixed l=false s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA が [じゃ,が,か,しゃ] ; choice ROMAJI_TO_KANA じゃ [じゃ,しゃ,きゃ,が] ; choice ROMAJI_TO_KANA きゃ [じゃ,が,しゃ,きゃ] ; choice ROMAJI_TO_KANA か [が,しゃ,じゃ,か]
+stage mixed l=false s=3 PAIRS: pairs [じゃ,が,か,きゃ,しゃ] [が,か,じゃ,しゃ,きゃ] ; pairs [しゃ,か,が,じゃ,きゃ] [じゃ,が,か,しゃ,きゃ] ; pairs [が,きゃ,しゃ,じゃ,か] [しゃ,じゃ,か,が,きゃ] ; pairs [しゃ,きゃ,が,じゃ,か] [が,か,きゃ,しゃ,じゃ]
+stage mixed l=false s=3 TYPE: type [きゃ] ; type [じゃ] ; type [きゃ] ; type [じゃ]
+stage mixed l=false s=3 WORDS: type [じゃ,じゃ,しゃ] ; type [じゃ,じゃ,きゃ] ; type [じゃ,しゃ,じゃ] ; type [じゃ,じゃ,しゃ]
+stage mixed l=false s=3 LONG_RUN: type [きゃ,じゃ,きゃ,じゃ,か,じゃ,しゃ,じゃ] ; type [しゃ,きゃ,が,が,しゃ,か,きゃ,しゃ] ; type [じゃ,きゃ,しゃ,しゃ,じゃ,が,しゃ,が] ; type [きゃ,しゃ,しゃ,きゃ,しゃ,が,きゃ,きゃ]
+stage mixed l=false s=3 TRACE: draw か ghost ; draw が ghost ; draw か ghost ; draw が ghost
+stage mixed l=false s=3 DRAW: draw か ; draw が ; draw か ; draw が
+session combos l=true s=1 n=10
+  choice SOUND_TO_KANA きゃ [きゅ,しゃ,きょ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きょ [きゃ,きゅ,しゃ,きょ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,しゃ,きゃ,きょ]
+  pairs [きょ,きゅ,しゃ,きゃ] [きょ,きゅ,しゃ,きゃ]
+  type [きゃ]
+  type [きょ,きゅ,しゃ]
+  choice SOUND_TO_KANA きゅ [しゃ,きゅ,きょ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゃ,きゅ,しゃ]
+  pairs [きょ,きゅ,きゃ,しゃ] [きゃ,きゅ,きょ,しゃ]
+session combos l=true s=1 n=50
+  choice SOUND_TO_KANA きゃ [きゅ,しゃ,きょ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きょ [きゃ,きゅ,しゃ,きょ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,しゃ,きゃ,きょ]
+  pairs [きょ,きゅ,しゃ,きゃ] [きょ,きゅ,しゃ,きゃ]
+  type [きゃ]
+  type [きょ,きゅ,しゃ]
+  choice SOUND_TO_KANA きゅ [しゃ,きゅ,きょ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゃ,きゅ,しゃ]
+  pairs [きょ,きゅ,きゃ,しゃ] [きゃ,きゅ,きょ,しゃ]
+  type [きゅ]
+  choice KANA_TO_ROMAJI きょ [きょ,しゃ,きゃ,きゅ]
+  choice SOUND_TO_KANA きゃ [しゃ,きゅ,きゃ,きょ]
+  type [きょ,しゃ,しゃ,しゃ,きゃ,きょ,しゃ,しゃ]
+  pairs [きゃ,きゅ,しゃ,きょ] [きゅ,きゃ,しゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [きゅ,しゃ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きょ [きょ,しゃ,きゃ,きゅ]
+  choice ROMAJI_TO_KANA しゃ [きょ,きゃ,しゃ,きゅ]
+  type [きゃ]
+  pairs [きょ,しゃ,きゅ,きゃ] [しゃ,きょ,きゅ,きゃ]
+  type [きゃ,きょ,きょ]
+  choice KANA_TO_ROMAJI きょ [きゅ,しゃ,きょ,きゃ]
+  type [きゅ]
+  choice SOUND_TO_KANA きゃ [しゃ,きゃ,きゅ,きょ]
+  pairs [きょ,きゃ,しゃ,きゅ] [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゅ,しゃ,きょ,きゃ]
+  choice ROMAJI_TO_KANA きゅ [きょ,きゅ,きゃ,しゃ]
+  type [きょ,きゅ,きゅ,きょ,きゅ,きょ,しゃ,しゃ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きゃ,きゅ,きょ]
+  pairs [きょ,きゅ,しゃ,きゃ] [きゃ,きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI きょ [きゅ,しゃ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  choice SOUND_TO_KANA きゃ [きゅ,しゃ,きょ,きゃ]
+  choice ROMAJI_TO_KANA しゃ [きゃ,きょ,きゅ,しゃ]
+  pairs [きゃ,しゃ,きょ,きゅ] [きゃ,きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きょ,きゃ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゅ,しゃ,きゃ]
+  choice SOUND_TO_KANA きゅ [きゃ,しゃ,きょ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きょ,きゃ,きゅ]
+  pairs [きゃ,しゃ,きゅ,きょ] [きゃ,きょ,きゅ,しゃ]
+  type [きゅ]
+  type [きゅ,しゃ,きゃ,しゃ,きゅ,しゃ,きょ,きゃ]
+  choice KANA_TO_ROMAJI きょ [きゃ,きゅ,しゃ,きょ]
+  type [きゃ]
+  pairs [きょ,しゃ,きゃ,きゅ] [しゃ,きゃ,きゅ,きょ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きょ,きゅ,きゃ]
+  choice SOUND_TO_KANA きゃ [しゃ,きゅ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,きょ,しゃ,きゅ]
+  type [きゅ,しゃ,しゃ]
+  pairs [きょ,きゅ,きゃ,しゃ] [しゃ,きゃ,きょ,きゅ]
+stage combos l=true s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きょ [しゃ,きゃ,きゅ,きょ] ; choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゃ,きゅ] ; choice KANA_TO_ROMAJI きゅ [きゅ,きょ,しゃ,きゃ] ; choice KANA_TO_ROMAJI きょ [しゃ,きゃ,きょ,きゅ]
+stage combos l=true s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA きゅ [きゅ,きゃ,しゃ,きょ] ; choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゅ,きゃ] ; choice ROMAJI_TO_KANA きゅ [きゅ,きょ,きゃ,しゃ] ; choice ROMAJI_TO_KANA きゃ [きゅ,しゃ,きょ,きゃ]
+stage combos l=true s=1 PAIRS: pairs [きゃ,きゅ,しゃ,きょ] [しゃ,きゅ,きょ,きゃ] ; pairs [きゃ,きょ,しゃ,きゅ] [きゅ,きょ,しゃ,きゃ] ; pairs [しゃ,きゃ,きゅ,きょ] [きょ,きゃ,しゃ,きゅ] ; pairs [きゃ,きょ,しゃ,きゅ] [きゃ,きゅ,きょ,しゃ]
+stage combos l=true s=1 TYPE: type [きゅ] ; type [きゃ] ; type [きゅ] ; type [きょ]
+stage combos l=true s=1 WORDS: type [しゃ,きょ,きゃ] ; type [しゃ,しゃ,きょ] ; type [しゃ,きゃ,きゃ] ; type [しゃ,きゃ,きゅ]
+stage combos l=true s=1 LONG_RUN: type [きゅ,きょ,しゃ,しゃ,しゃ,きょ,きゅ,きゃ] ; type [しゃ,きゃ,きゅ,きょ,きゃ,きゅ,しゃ,しゃ] ; type [しゃ,きゅ,しゃ,きゅ,きょ,きょ,きょ,しゃ] ; type [きゅ,きゅ,きょ,きゅ,きゃ,きゅ,しゃ,きょ]
+stage combos l=true s=1 LISTEN: choice SOUND_TO_KANA しゃ [きゃ,しゃ,きょ,きゅ] ; choice SOUND_TO_KANA きょ [きゃ,きょ,しゃ,きゅ] ; choice SOUND_TO_KANA きゅ [しゃ,きゃ,きょ,きゅ] ; choice SOUND_TO_KANA しゃ [きゅ,きゃ,しゃ,きょ]
+session combos l=true s=2 n=10
+  choice KANA_TO_ROMAJI きょ [きょ,きゅ,しゃ,きゃ] intro
+  choice KANA_TO_ROMAJI きょ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きゃ [しゃ,きゅ,きゃ,きょ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きょ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きょ,きゃ,しゃ]
+  pairs [きょ,きゃ,きゅ,しゃ] [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゃ,しゃ,きゅ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きゅ,しゃ,きょ]
+session combos l=true s=2 n=50
+  choice KANA_TO_ROMAJI きょ [きょ,きゅ,しゃ,きゃ] intro
+  choice KANA_TO_ROMAJI きょ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きゃ [しゃ,きゅ,きゃ,きょ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きょ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きょ,きゃ,しゃ]
+  pairs [きょ,きゃ,きゅ,しゃ] [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゃ,しゃ,きゅ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きゅ,しゃ,きょ]
+  pairs [きゃ,しゃ,きゅ,きょ] [きょ,しゃ,きゅ,きゃ]
+  choice ROMAJI_TO_KANA きょ [きょ,きゅ,きゃ,しゃ]
+  type [しゃ]
+  choice SOUND_TO_KANA きゅ [きゃ,きゅ,きょ,しゃ]
+  type [きょ,しゃ,きゃ,きょ,きょ,しゃ,きょ,しゃ]
+  pairs [きゃ,きょ,しゃ,きゅ] [きょ,きゃ,きゅ,しゃ]
+  choice ROMAJI_TO_KANA きょ [きょ,きゅ,しゃ,きゃ]
+  choice ROMAJI_TO_KANA きゃ [きゃ,きゅ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゃ,きょ,きゅ]
+  choice SOUND_TO_KANA きゅ [きゅ,しゃ,きょ,きゃ]
+  pairs [きょ,きゃ,しゃ,きゅ] [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きょ,きゃ]
+  choice ROMAJI_TO_KANA きょ [きゃ,しゃ,きょ,きゅ]
+  type [きゅ]
+  choice ROMAJI_TO_KANA きょ [きょ,きゃ,しゃ,きゅ]
+  pairs [きょ,きゅ,しゃ,きゃ] [しゃ,きょ,きゅ,きゃ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きょ,しゃ,きゅ]
+  type [きょ]
+  type [きょ,きゅ,しゃ,きょ,きゅ,きょ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,しゃ,きゅ,きょ]
+  pairs [きょ,しゃ,きゃ,きゅ] [しゃ,きゃ,きょ,きゅ]
+  choice ROMAJI_TO_KANA きょ [きゃ,しゃ,きょ,きゅ]
+  choice ROMAJI_TO_KANA きゃ [きょ,きゅ,きゃ,しゃ]
+  type [きゅ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゃ,きょ,きゅ]
+  pairs [きょ,きゅ,しゃ,きゃ] [きゅ,きゃ,きょ,しゃ]
+  choice SOUND_TO_KANA きゅ [きゃ,きゅ,きょ,しゃ]
+  choice SOUND_TO_KANA きゃ [きゃ,しゃ,きょ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きょ,しゃ,きゃ]
+  type [きゅ]
+  pairs [きゃ,きゅ,しゃ,きょ] [きょ,しゃ,きゃ,きゅ]
+  choice ROMAJI_TO_KANA きゃ [きゅ,きょ,しゃ,きゃ]
+  type [きょ,しゃ,きょ,きゅ,きゅ,きょ,きゅ,きゅ]
+  choice ROMAJI_TO_KANA きょ [きゅ,きょ,きゃ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きょ,しゃ,きゃ,きゅ]
+  pairs [しゃ,きゅ,きゃ,きょ] [きょ,きゃ,きゅ,しゃ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きゅ,しゃ,きょ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きゅ,きょ,きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,きょ,きゅ,しゃ]
+  type [きゃ,きょ,きゃ]
+stage combos l=true s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きょ [きゅ,きゃ,きょ,しゃ] ; choice KANA_TO_ROMAJI きゃ [きゅ,きゃ,しゃ,きょ] ; choice KANA_TO_ROMAJI きょ [きゃ,きゅ,きょ,しゃ] ; choice KANA_TO_ROMAJI きゃ [きゅ,きょ,しゃ,きゃ]
+stage combos l=true s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA しゃ [きゃ,きゅ,しゃ,きょ] ; choice ROMAJI_TO_KANA きょ [しゃ,きゅ,きょ,きゃ] ; choice ROMAJI_TO_KANA しゃ [きゃ,しゃ,きゅ,きょ] ; choice ROMAJI_TO_KANA きゅ [きょ,きゃ,きゅ,しゃ]
+stage combos l=true s=2 PAIRS: pairs [しゃ,きゃ,きゅ,きょ] [きょ,しゃ,きゅ,きゃ] ; pairs [きょ,しゃ,きゃ,きゅ] [きょ,しゃ,きゅ,きゃ] ; pairs [きゅ,しゃ,きゃ,きょ] [きょ,きゃ,しゃ,きゅ] ; pairs [しゃ,きゃ,きゅ,きょ] [きょ,しゃ,きゃ,きゅ]
+stage combos l=true s=2 TYPE: type [きゅ] ; type [きょ] ; type [しゃ] ; type [きょ]
+stage combos l=true s=2 WORDS: type [きょ,きゃ,きゃ] ; type [きょ,きゅ,きょ] ; type [きょ,きょ,しゃ] ; type [きゃ,きょ,しゃ]
+stage combos l=true s=2 LONG_RUN: type [きょ,きょ,きょ,きゅ,きゃ,きゃ,きょ,しゃ] ; type [きょ,きょ,きゅ,きゃ,きょ,きゃ,きょ,きょ] ; type [きゃ,きょ,きょ,きょ,きょ,きょ,きゅ,きょ] ; type [きゅ,しゃ,きょ,きょ,きょ,きょ,きゃ,きゃ]
+stage combos l=true s=2 LISTEN: choice SOUND_TO_KANA きょ [きゃ,しゃ,きゅ,きょ] ; choice SOUND_TO_KANA しゃ [きゅ,きゃ,きょ,しゃ] ; choice SOUND_TO_KANA きょ [きゅ,きゃ,きょ,しゃ] ; choice SOUND_TO_KANA きゅ [しゃ,きょ,きゅ,きゃ]
+session combos l=true s=3 n=10
+  choice KANA_TO_ROMAJI きゃ [きょ,きゅ,しゃ,きゃ] intro
+  choice ROMAJI_TO_KANA きゃ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゃ,きゅ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きょ,きゃ,きゅ,しゃ]
+  pairs [きゅ,しゃ,きゃ,きょ] [きゃ,きょ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きょ,きゃ,しゃ]
+  type [きゃ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  type [きょ]
+session combos l=true s=3 n=50
+  choice KANA_TO_ROMAJI きゃ [きょ,きゅ,しゃ,きゃ] intro
+  choice ROMAJI_TO_KANA きゃ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゃ,きゅ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きょ,きゃ,きゅ,しゃ]
+  pairs [きゅ,しゃ,きゃ,きょ] [きゃ,きょ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きょ,きゃ,しゃ]
+  type [きゃ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  type [きょ]
+  pairs [きゃ,きゅ,きょ,しゃ] [きょ,しゃ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  choice ROMAJI_TO_KANA きゃ [しゃ,きゃ,きょ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,きょ,きゅ]
+  type [きょ,きゃ,きゅ,きゅ,きょ,きゅ,きゃ,きゃ]
+  pairs [しゃ,きゅ,きゃ,きょ] [しゃ,きょ,きゃ,きゅ]
+  choice ROMAJI_TO_KANA きょ [きゅ,きゃ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,しゃ,きょ,きゃ]
+  type [きゃ]
+  pairs [きょ,きゅ,しゃ,きゃ] [きょ,きゅ,しゃ,きゃ]
+  type [きゅ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きゃ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,きょ,きゅ,しゃ]
+  choice ROMAJI_TO_KANA きょ [しゃ,きゃ,きゅ,きょ]
+  pairs [きゃ,しゃ,きゅ,きょ] [しゃ,きゃ,きゅ,きょ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きゃ,きゃ,きゃ,きゃ,きゅ,きょ,きゃ]
+  choice ROMAJI_TO_KANA きゃ [きょ,しゃ,きゃ,きゅ]
+  pairs [きょ,しゃ,きゅ,きゃ] [きょ,きゃ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,きょ,きゅ]
+  choice KANA_TO_ROMAJI きゃ [きょ,きゃ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゅ,きゃ]
+  choice ROMAJI_TO_KANA きょ [きゃ,しゃ,きゅ,きょ]
+  pairs [しゃ,きゅ,きゃ,きょ] [しゃ,きゃ,きゅ,きょ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  type [きゃ]
+  type [きょ]
+  pairs [きょ,しゃ,きゃ,きゅ] [きゅ,きょ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きゃ [きゅ,しゃ,きゃ,きょ]
+  type [しゃ,きゃ,きゅ,きゃ,きゃ,きゃ,きゃ,きゅ]
+  type [きょ]
+  choice KANA_TO_ROMAJI きゃ [きゅ,きゃ,しゃ,きょ]
+  pairs [きゅ,しゃ,きょ,きゃ] [しゃ,きゅ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [きゅ,しゃ,きゃ,きょ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きゃ,きょ,しゃ]
+  choice SOUND_TO_KANA きょ [きゃ,きょ,しゃ,きゅ]
+  type [きゃ,きゅ,きょ]
+stage combos l=true s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きゃ [きゃ,きょ,しゃ,きゅ] ; choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,きゅ,きょ] ; choice KANA_TO_ROMAJI きょ [きゅ,きょ,しゃ,きゃ] ; choice KANA_TO_ROMAJI きゅ [きゃ,きょ,しゃ,きゅ]
+stage combos l=true s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA きょ [きゅ,きゃ,きょ,しゃ] ; choice ROMAJI_TO_KANA きゃ [きゅ,きゃ,しゃ,きょ] ; choice ROMAJI_TO_KANA しゃ [しゃ,きょ,きゅ,きゃ] ; choice ROMAJI_TO_KANA きゃ [しゃ,きゅ,きゃ,きょ]
+stage combos l=true s=3 PAIRS: pairs [きゅ,しゃ,きょ,きゃ] [きゅ,きょ,きゃ,しゃ] ; pairs [きゃ,しゃ,きょ,きゅ] [きょ,きゅ,しゃ,きゃ] ; pairs [きゅ,しゃ,きょ,きゃ] [きょ,きゃ,きゅ,しゃ] ; pairs [きょ,きゅ,きゃ,しゃ] [きゅ,きょ,きゃ,しゃ]
+stage combos l=true s=3 TYPE: type [きゅ] ; type [きょ] ; type [きゃ] ; type [きゅ]
+stage combos l=true s=3 WORDS: type [きゃ,しゃ,きょ] ; type [しゃ,きゅ,きゅ] ; type [きゃ,きゅ,きゃ] ; type [きゅ,しゃ,きゃ]
+stage combos l=true s=3 LONG_RUN: type [きゅ,きょ,きょ,きゃ,きゃ,しゃ,しゃ,きゃ] ; type [きゃ,きょ,しゃ,きゃ,しゃ,きゃ,しゃ,きょ] ; type [きゃ,しゃ,しゃ,きゅ,きゅ,きょ,きょ,しゃ] ; type [しゃ,しゃ,きょ,きゅ,きゃ,しゃ,きゅ,しゃ]
+stage combos l=true s=3 LISTEN: choice SOUND_TO_KANA きゃ [きょ,きゅ,きゃ,しゃ] ; choice SOUND_TO_KANA しゃ [しゃ,きゃ,きょ,きゅ] ; choice SOUND_TO_KANA きゅ [きょ,しゃ,きゃ,きゅ] ; choice SOUND_TO_KANA しゃ [きょ,しゃ,きゃ,きゅ]
+session combos l=false s=1 n=10
+  type [きゃ]
+  choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゃ,きゅ]
+  type [きゅ]
+  choice ROMAJI_TO_KANA きゃ [しゃ,きょ,きゅ,きゃ]
+  pairs [しゃ,きょ,きゅ,きゃ] [しゃ,きょ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きゃ,しゃ,きゅ,きょ]
+  type [きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゅ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [しゃ,きゅ,きゃ,きょ]
+  pairs [きょ,きゅ,きゃ,しゃ] [きょ,しゃ,きゃ,きゅ]
+session combos l=false s=1 n=50
+  type [きゃ]
+  choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゃ,きゅ]
+  type [きゅ]
+  choice ROMAJI_TO_KANA きゃ [しゃ,きょ,きゅ,きゃ]
+  pairs [しゃ,きょ,きゅ,きゃ] [しゃ,きょ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きゃ,しゃ,きゅ,きょ]
+  type [きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゅ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [しゃ,きゅ,きゃ,きょ]
+  pairs [きょ,きゅ,きゃ,しゃ] [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゅ,きょ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きょ,きゃ,きゅ]
+  type [きゃ]
+  type [しゃ,きゅ,きゃ,きゃ,しゃ,きゅ,きゃ,きゃ]
+  pairs [きゃ,きゅ,きょ,しゃ] [きゃ,きゅ,きょ,しゃ]
+  type [きゅ]
+  choice ROMAJI_TO_KANA しゃ [きゃ,きゅ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゃ,きゅ,しゃ]
+  choice ROMAJI_TO_KANA しゃ [きょ,きゃ,しゃ,きゅ]
+  pairs [きゃ,きゅ,しゃ,きょ] [きゃ,きゅ,しゃ,きょ]
+  type [しゃ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [きょ,きゅ,しゃ,きゃ]
+  choice ROMAJI_TO_KANA しゃ [きゅ,きょ,しゃ,きゃ]
+  choice ROMAJI_TO_KANA きゃ [きゃ,しゃ,きょ,きゅ]
+  pairs [きょ,きゅ,しゃ,きゃ] [しゃ,きゃ,きょ,きゅ]
+  choice ROMAJI_TO_KANA きゅ [きゅ,きょ,きゃ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きゃ,しゃ,きょ]
+  type [きゅ,きょ,しゃ,しゃ,しゃ,しゃ,しゃ,きゅ]
+  type [きゅ]
+  pairs [しゃ,きょ,きゃ,きゅ] [きゅ,しゃ,きょ,きゃ]
+  choice ROMAJI_TO_KANA きゃ [きゃ,きょ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゃ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きょ [きゃ,しゃ,きゅ,きょ]
+  pairs [きょ,しゃ,きゃ,きゅ] [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きゃ,しゃ,きょ]
+  type [きゅ]
+  choice ROMAJI_TO_KANA きゃ [しゃ,きょ,きゅ,きゃ]
+  type [きゅ]
+  pairs [きゃ,きょ,しゃ,きゅ] [しゃ,きょ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きょ,しゃ,きゃ]
+  type [きゃ,きゅ,しゃ,きゅ,きゅ,きゅ,きゅ,きょ]
+  type [きゅ]
+  choice KANA_TO_ROMAJI しゃ [きょ,きゃ,しゃ,きゅ]
+  pairs [しゃ,きゅ,きゃ,きょ] [きゃ,きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  choice ROMAJI_TO_KANA しゃ [きょ,きゃ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゅ,きゃ,しゃ]
+  type [きゅ,きょ,きゃ]
+  pairs [しゃ,きゃ,きゅ,きょ] [きゅ,きゃ,きょ,しゃ]
+stage combos l=false s=1 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きょ [しゃ,きゃ,きゅ,きょ] ; choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゃ,きゅ] ; choice KANA_TO_ROMAJI きゅ [きゅ,きょ,しゃ,きゃ] ; choice KANA_TO_ROMAJI きょ [しゃ,きゃ,きょ,きゅ]
+stage combos l=false s=1 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA きゅ [きゅ,きゃ,しゃ,きょ] ; choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゅ,きゃ] ; choice ROMAJI_TO_KANA きゅ [きゅ,きょ,きゃ,しゃ] ; choice ROMAJI_TO_KANA きゃ [きゅ,しゃ,きょ,きゃ]
+stage combos l=false s=1 PAIRS: pairs [きゃ,きゅ,しゃ,きょ] [しゃ,きゅ,きょ,きゃ] ; pairs [きゃ,きょ,しゃ,きゅ] [きゅ,きょ,しゃ,きゃ] ; pairs [しゃ,きゃ,きゅ,きょ] [きょ,きゃ,しゃ,きゅ] ; pairs [きゃ,きょ,しゃ,きゅ] [きゃ,きゅ,きょ,しゃ]
+stage combos l=false s=1 TYPE: type [きゅ] ; type [きゃ] ; type [きゅ] ; type [きょ]
+stage combos l=false s=1 WORDS: type [しゃ,きょ,きゃ] ; type [しゃ,しゃ,きょ] ; type [しゃ,きゃ,きゃ] ; type [しゃ,きゃ,きゅ]
+stage combos l=false s=1 LONG_RUN: type [きゅ,きょ,しゃ,しゃ,しゃ,きょ,きゅ,きゃ] ; type [しゃ,きゃ,きゅ,きょ,きゃ,きゅ,しゃ,しゃ] ; type [しゃ,きゅ,しゃ,きゅ,きょ,きょ,きょ,しゃ] ; type [きゅ,きゅ,きょ,きゅ,きゃ,きゅ,しゃ,きょ]
+session combos l=false s=2 n=10
+  choice KANA_TO_ROMAJI きょ [きょ,きゅ,しゃ,きゃ] intro
+  choice KANA_TO_ROMAJI きょ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きゃ [しゃ,きゅ,きゃ,きょ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きょ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きょ,きゃ,しゃ]
+  pairs [きょ,きゃ,きゅ,しゃ] [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゃ,しゃ,きゅ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きゅ,しゃ,きょ]
+session combos l=false s=2 n=50
+  choice KANA_TO_ROMAJI きょ [きょ,きゅ,しゃ,きゃ] intro
+  choice KANA_TO_ROMAJI きょ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きゃ [しゃ,きゅ,きゃ,きょ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きょ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きょ,きゃ,しゃ]
+  pairs [きょ,きゃ,きゅ,しゃ] [きょ,きゅ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きょ [きょ,きゃ,しゃ,きゅ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きゅ,しゃ,きょ]
+  pairs [きゃ,しゃ,きゅ,きょ] [きょ,しゃ,きゅ,きゃ]
+  choice ROMAJI_TO_KANA きょ [きょ,きゅ,きゃ,しゃ]
+  type [しゃ]
+  type [きゅ]
+  type [きゃ,きゅ,きょ,きょ,きゅ,しゃ,きゃ,しゃ]
+  pairs [きゅ,しゃ,きゃ,きょ] [きょ,きゅ,きゃ,しゃ]
+  choice ROMAJI_TO_KANA きょ [きょ,しゃ,きゃ,きゅ]
+  choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゅ,きょ,きゃ]
+  choice ROMAJI_TO_KANA しゃ [きゅ,きゃ,しゃ,きょ]
+  pairs [きょ,きゅ,きゃ,しゃ] [きゃ,きょ,しゃ,きゅ]
+  type [きょ,きゃ,きょ]
+  choice ROMAJI_TO_KANA きゃ [きゅ,きょ,きゃ,しゃ]
+  choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI きょ [きゅ,きゃ,きょ,しゃ]
+  pairs [きゃ,きょ,きゅ,しゃ] [きゃ,しゃ,きょ,きゅ]
+  choice ROMAJI_TO_KANA きゅ [きゃ,きゅ,しゃ,きょ]
+  type [きゃ]
+  type [きょ,きゅ,きょ,きょ,しゃ,きゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゃ,きゅ,きょ,しゃ]
+  pairs [きょ,きゃ,しゃ,きゅ] [きょ,きゅ,きゃ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,しゃ,きょ,きゅ]
+  choice ROMAJI_TO_KANA きょ [きょ,きゃ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,きゅ,しゃ,きょ]
+  choice ROMAJI_TO_KANA しゃ [しゃ,きゅ,きゃ,きょ]
+  pairs [しゃ,きゃ,きょ,きゅ] [しゃ,きゅ,きょ,きゃ]
+  type [きゃ]
+  type [きょ]
+  choice ROMAJI_TO_KANA しゃ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [しゃ,きゅ,きょ,きゃ]
+  pairs [きゃ,きゅ,しゃ,きょ] [きゅ,きゃ,きょ,しゃ]
+  type [しゃ]
+  type [きゅ,きゅ,きょ,きょ,きょ,きょ,きょ,きょ]
+  choice ROMAJI_TO_KANA きょ [きゃ,しゃ,きゅ,きょ]
+  choice ROMAJI_TO_KANA きゃ [しゃ,きょ,きゅ,きゃ]
+  pairs [きょ,きゃ,きゅ,しゃ] [きょ,きゃ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きょ [きゃ,しゃ,きょ,きゅ]
+  type [きゃ]
+  type [きゅ]
+  type [きゃ,きゅ,きゃ]
+stage combos l=false s=2 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きょ [きゅ,きゃ,きょ,しゃ] ; choice KANA_TO_ROMAJI きゃ [きゅ,きゃ,しゃ,きょ] ; choice KANA_TO_ROMAJI きょ [きゃ,きゅ,きょ,しゃ] ; choice KANA_TO_ROMAJI きゃ [きゅ,きょ,しゃ,きゃ]
+stage combos l=false s=2 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA しゃ [きゃ,きゅ,しゃ,きょ] ; choice ROMAJI_TO_KANA きょ [しゃ,きゅ,きょ,きゃ] ; choice ROMAJI_TO_KANA しゃ [きゃ,しゃ,きゅ,きょ] ; choice ROMAJI_TO_KANA きゅ [きょ,きゃ,きゅ,しゃ]
+stage combos l=false s=2 PAIRS: pairs [しゃ,きゃ,きゅ,きょ] [きょ,しゃ,きゅ,きゃ] ; pairs [きょ,しゃ,きゃ,きゅ] [きょ,しゃ,きゅ,きゃ] ; pairs [きゅ,しゃ,きゃ,きょ] [きょ,きゃ,しゃ,きゅ] ; pairs [しゃ,きゃ,きゅ,きょ] [きょ,しゃ,きゃ,きゅ]
+stage combos l=false s=2 TYPE: type [きゅ] ; type [きょ] ; type [しゃ] ; type [きょ]
+stage combos l=false s=2 WORDS: type [きょ,きゃ,きゃ] ; type [きょ,きゅ,きょ] ; type [きょ,きょ,しゃ] ; type [きゃ,きょ,しゃ]
+stage combos l=false s=2 LONG_RUN: type [きょ,きょ,きょ,きゅ,きゃ,きゃ,きょ,しゃ] ; type [きょ,きょ,きゅ,きゃ,きょ,きゃ,きょ,きょ] ; type [きゃ,きょ,きょ,きょ,きょ,きょ,きゅ,きょ] ; type [きゅ,しゃ,きょ,きょ,きょ,きょ,きゃ,きゃ]
+session combos l=false s=3 n=10
+  choice KANA_TO_ROMAJI きゃ [きょ,きゅ,しゃ,きゃ] intro
+  choice ROMAJI_TO_KANA きゃ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゃ,きゅ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きょ,きゃ,きゅ,しゃ]
+  pairs [きゅ,しゃ,きゃ,きょ] [きゃ,きょ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きょ,きゃ,しゃ]
+  type [きゃ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  choice ROMAJI_TO_KANA きょ [きょ,しゃ,きゃ,きゅ]
+session combos l=false s=3 n=50
+  choice KANA_TO_ROMAJI きゃ [きょ,きゅ,しゃ,きゃ] intro
+  choice ROMAJI_TO_KANA きゃ [きょ,しゃ,きゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゃ,きゅ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きょ,きゃ,きゅ,しゃ]
+  pairs [きゅ,しゃ,きゃ,きょ] [きゃ,きょ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きょ,きゃ,しゃ]
+  type [きゃ,しゃ,きゅ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  choice ROMAJI_TO_KANA きょ [きょ,しゃ,きゃ,きゅ]
+  pairs [しゃ,きゅ,きょ,きゃ] [きゃ,きゅ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きゅ,きょ,しゃ,きゃ]
+  type [きょ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,きょ,きゅ]
+  type [きょ,きゃ,きゅ,きゅ,きょ,きゅ,きゃ,きゃ]
+  pairs [しゃ,きゅ,きゃ,きょ] [しゃ,きょ,きゃ,きゅ]
+  choice ROMAJI_TO_KANA きょ [きゅ,きゃ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,きょ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,しゃ,きょ,きゃ]
+  type [きゃ]
+  pairs [きょ,きゅ,しゃ,きゃ] [きょ,きゅ,しゃ,きゃ]
+  type [きゅ,きゅ,きゃ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きゃ,きょ,しゃ]
+  choice KANA_TO_ROMAJI きゃ [きゃ,きょ,きゅ,しゃ]
+  choice ROMAJI_TO_KANA きょ [しゃ,きゃ,きゅ,きょ]
+  pairs [きゃ,しゃ,きゅ,きょ] [しゃ,きゃ,きゅ,きょ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きょ,きゅ]
+  type [きょ,きゃ,きゃ,きゃ,きゃ,きゅ,きょ,きゃ]
+  choice ROMAJI_TO_KANA きゃ [きょ,しゃ,きゃ,きゅ]
+  pairs [きょ,しゃ,きゅ,きゃ] [きょ,きゃ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,きょ,きゅ]
+  choice KANA_TO_ROMAJI きゃ [きょ,きゃ,きゅ,しゃ]
+  choice KANA_TO_ROMAJI しゃ [きょ,しゃ,きゅ,きゃ]
+  choice ROMAJI_TO_KANA きょ [きゃ,しゃ,きゅ,きょ]
+  pairs [しゃ,きゅ,きゃ,きょ] [しゃ,きゃ,きゅ,きょ]
+  type [きゃ]
+  choice KANA_TO_ROMAJI きゅ [きゃ,しゃ,きゅ,きょ]
+  type [きゃ]
+  type [きょ]
+  pairs [きょ,しゃ,きゃ,きゅ] [きゅ,きょ,しゃ,きゃ]
+  choice KANA_TO_ROMAJI きゃ [きゅ,しゃ,きゃ,きょ]
+  type [しゃ,きゃ,きゅ,きゃ,きゃ,きゃ,きゃ,きゅ]
+  type [きょ]
+  choice KANA_TO_ROMAJI きゃ [きゅ,きゃ,しゃ,きょ]
+  pairs [きゅ,しゃ,きょ,きゃ] [しゃ,きゅ,きゃ,きょ]
+  choice KANA_TO_ROMAJI きゅ [きゅ,しゃ,きゃ,きょ]
+  choice KANA_TO_ROMAJI しゃ [きゅ,きゃ,きょ,しゃ]
+  type [きょ]
+  type [きゅ,しゃ,きょ]
+stage combos l=false s=3 KANA_TO_ROMAJI: choice KANA_TO_ROMAJI きゃ [きゃ,きょ,しゃ,きゅ] ; choice KANA_TO_ROMAJI しゃ [しゃ,きゃ,きゅ,きょ] ; choice KANA_TO_ROMAJI きょ [きゅ,きょ,しゃ,きゃ] ; choice KANA_TO_ROMAJI きゅ [きゃ,きょ,しゃ,きゅ]
+stage combos l=false s=3 ROMAJI_TO_KANA: choice ROMAJI_TO_KANA きょ [きゅ,きゃ,きょ,しゃ] ; choice ROMAJI_TO_KANA きゃ [きゅ,きゃ,しゃ,きょ] ; choice ROMAJI_TO_KANA しゃ [しゃ,きょ,きゅ,きゃ] ; choice ROMAJI_TO_KANA きゃ [しゃ,きゅ,きゃ,きょ]
+stage combos l=false s=3 PAIRS: pairs [きゅ,しゃ,きょ,きゃ] [きゅ,きょ,きゃ,しゃ] ; pairs [きゃ,しゃ,きょ,きゅ] [きょ,きゅ,しゃ,きゃ] ; pairs [きゅ,しゃ,きょ,きゃ] [きょ,きゃ,きゅ,しゃ] ; pairs [きょ,きゅ,きゃ,しゃ] [きゅ,きょ,きゃ,しゃ]
+stage combos l=false s=3 TYPE: type [きゅ] ; type [きょ] ; type [きゃ] ; type [きゅ]
+stage combos l=false s=3 WORDS: type [きゃ,しゃ,きょ] ; type [しゃ,きゅ,きゅ] ; type [きゃ,きゅ,きゃ] ; type [きゅ,しゃ,きゃ]
+stage combos l=false s=3 LONG_RUN: type [きゅ,きょ,きょ,きゃ,きゃ,しゃ,しゃ,きゃ] ; type [きゃ,きょ,しゃ,きゃ,しゃ,きゃ,しゃ,きょ] ; type [きゃ,しゃ,しゃ,きゅ,きゅ,きょ,きょ,しゃ] ; type [しゃ,しゃ,きょ,きゅ,きゃ,しゃ,きゅ,しゃ]
