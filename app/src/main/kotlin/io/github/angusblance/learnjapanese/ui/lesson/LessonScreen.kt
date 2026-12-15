@@ -64,7 +64,7 @@ fun LessonScreen(chars: List<String>, onClose: () -> Unit, onRestart: () -> Unit
           is Exercise.Choice -> ChoiceExercise(exercise, answered, app.speaker, vm::record, vm::complete)
           is Exercise.Pairs -> PairsExercise(exercise, vm::record, vm::complete)
           is Exercise.TypeSequence -> TypeExercise(exercise, answered, vm::record, vm::complete)
-          is Exercise.Draw -> DrawExercise(exercise, answered, vm::record, vm::complete)
+          is Exercise.Draw -> DrawExercise(exercise, app.strokes.getValue(exercise.target.char), answered, vm::recordDrawing, vm::complete)
         }
       }
     }

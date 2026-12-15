@@ -3,28 +3,39 @@ package io.github.angusblance.learnjapanese.ui.lesson
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke as StrokeStyle
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.angusblance.learnjapanese.data.Pt
+import io.github.angusblance.learnjapanese.data.Stroke
+import io.github.angusblance.learnjapanese.data.StrokeData
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 import io.github.angusblance.learnjapanese.ui.theme.ZenKaku
+import kotlin.math.hypot
 
 class DrawingState {
   val strokes = mutableStateListOf<List<Offset>>()
@@ -37,46 +48,112 @@ class DrawingState {
   fun extend(p: Offset) { current += p }
   fun end() { if (current.isNotEmpty()) strokes += current.toList(); current.clear() }
   fun clear() { strokes.clear(); current.clear() }
+
+  fun asStrokes(): List<Stroke> = strokes.map { s -> s.map { Pt(it.x, it.y) } }
 }
 
-/** Square writing grid with dashed guides, an optional faint ghost glyph, and the answer overlay. */
+/** How the correct strokes are shown behind or over the user's drawing. */
+enum class GuideMode { NONE, GHOST, ANSWER }
+
+/**
+ * Square writing grid. GHOST shows the correct strokes faintly with numbered start dots and
+ * direction arrows; ANSWER overlays them in green after checking. [strokeColors] tints each
+ * of the user's strokes (e.g. by how well it matched).
+ */
 @Composable
-fun DrawingCanvas(state: DrawingState, glyph: String, showGhost: Boolean, showAnswer: Boolean, enabled: Boolean, modifier: Modifier = Modifier) {
+fun DrawingCanvas(
+  state: DrawingState,
+  reference: List<Stroke>,
+  guide: GuideMode,
+  enabled: Boolean,
+  modifier: Modifier = Modifier,
+  strokeColors: List<Color>? = null,
+  ghostColor: Color = Garden.Sand,
+) {
   val shape = RoundedCornerShape(24.dp)
-  BoxWithConstraints(modifier.clip(shape).background(Garden.Rice).border(2.dp, Garden.Sand, shape)) {
-    val glyphSize = with(LocalDensity.current) { (maxWidth * 0.72f).toSp() }
-    val strokeWidth = with(LocalDensity.current) { (maxWidth / 22f).toPx() }
-
-    Canvas(Modifier.fillMaxSize()) {
-      val dash = PathEffect.dashPathEffect(floatArrayOf(14f, 12f))
-      drawLine(Garden.Sand, Offset(size.width / 2, 16f), Offset(size.width / 2, size.height - 16f), 3f, pathEffect = dash)
-      drawLine(Garden.Sand, Offset(16f, size.height / 2), Offset(size.width - 16f, size.height / 2), 3f, pathEffect = dash)
-    }
-    if (showGhost) GlyphLayer(glyph, glyphSize, Garden.Sand.copy(alpha = 0.75f))
-
+  val measurer = rememberTextMeasurer()
+  Box(modifier.clip(shape).background(Garden.Rice).border(2.dp, Garden.Sand, shape).semantics { contentDescription = "Drawing area" }) {
     Canvas(
       Modifier.fillMaxSize().pointerInput(enabled) {
         if (!enabled) return@pointerInput
-        detectDragGestures(
-          onDragStart = { state.start(it) },
-          onDrag = { change, _ -> state.extend(change.position) },
-          onDragEnd = { state.end() },
-          onDragCancel = { state.end() },
-        )
+        // Record from the moment the finger lands (drag detectors skip the first few pixels,
+        // which cuts the start off every stroke and loses dots entirely).
+        awaitEachGesture {
+          val down = awaitFirstDown()
+          state.start(down.position)
+          down.consume()
+          do {
+            val event = awaitPointerEvent()
+            event.changes.forEach { if (it.pressed) { state.extend(it.position); it.consume() } }
+          } while (event.changes.any { it.pressed })
+          state.end()
+        }
       },
     ) {
-      (state.strokes + listOf(state.live)).forEach { pts ->
-        if (pts.size == 1) drawCircle(Garden.Moss, strokeWidth / 2, pts[0])
-        pts.zipWithNext { a, b -> drawLine(Garden.Moss, a, b, strokeWidth, cap = StrokeCap.Round) }
+      val dash = PathEffect.dashPathEffect(floatArrayOf(14f, 12f))
+      drawLine(Garden.Sand, Offset(size.width / 2, 16f), Offset(size.width / 2, size.height - 16f), 3f, pathEffect = dash)
+      drawLine(Garden.Sand, Offset(16f, size.height / 2), Offset(size.width - 16f, size.height / 2), 3f, pathEffect = dash)
+
+      val penWidth = size.width / 22f
+      if (guide == GuideMode.GHOST) drawGuide(reference, ghostColor, penWidth * 1.1f, measurer)
+
+      val userStrokes = state.strokes + listOf(state.live)
+      userStrokes.forEachIndexed { i, pts ->
+        val color = strokeColors?.getOrNull(i) ?: Garden.Moss
+        if (pts.size == 1) drawCircle(color, penWidth / 2, pts[0])
+        if (pts.size > 1) drawPath(polyline(pts), color, style = StrokeStyle(penWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
       }
+
+      if (guide == GuideMode.ANSWER) drawGuide(reference, Garden.Matcha.copy(alpha = 0.45f), penWidth * 0.8f, measurer)
     }
-    if (showAnswer) GlyphLayer(glyph, glyphSize, Garden.Matcha.copy(alpha = 0.45f))
   }
 }
 
-@Composable
-private fun GlyphLayer(glyph: String, size: androidx.compose.ui.unit.TextUnit, color: androidx.compose.ui.graphics.Color) {
-  Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-    Text(glyph, fontSize = size, lineHeight = size, fontFamily = ZenKaku, fontWeight = FontWeight.Normal, color = color, textAlign = TextAlign.Center)
+private fun DrawScope.drawGuide(reference: List<Stroke>, color: Color, width: Float, measurer: TextMeasurer) {
+  val scale = size.width / StrokeData.CANVAS
+  val strokes = reference.map { s -> s.map { Offset(it.x * scale, it.y * scale) } }
+  strokes.forEach { pts ->
+    drawPath(polyline(pts), color, style = StrokeStyle(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
   }
+  // Direction arrows and numbered start dots go on top of every stroke so none get hidden.
+  strokes.forEachIndexed { i, pts ->
+    val start = pts.first()
+    val dir = unit(pts[minOf(3, pts.lastIndex)] - start)
+    val normal = Offset(-dir.y, dir.x)
+    drawArrow(pts, width)
+    drawCircle(Garden.Hojicha, width * 0.42f, start)
+    val label = measurer.measure(
+      "${i + 1}",
+      TextStyle(fontFamily = ZenKaku, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Garden.DarkHojicha),
+    )
+    val at = start - dir * (width * 1.1f) + normal * (width * 0.9f)
+    drawText(label, topLeft = at - Offset(label.size.width / 2f, label.size.height / 2f))
+  }
+}
+
+/** A small chevron part-way along the stroke, pointing the way to draw it. */
+private fun DrawScope.drawArrow(pts: List<Offset>, width: Float) {
+  if (pts.size < 6) return
+  val i = (pts.size * 0.45f).toInt().coerceIn(2, pts.size - 3)
+  val tip = pts[i]
+  val dir = unit(pts[i + 2] - pts[i - 2])
+  if (dir == Offset.Zero) return
+  val normal = Offset(-dir.y, dir.x)
+  val back = tip - dir * (width * 0.9f)
+  val arrow = Path().apply {
+    moveTo((back + normal * (width * 0.6f)).x, (back + normal * (width * 0.6f)).y)
+    lineTo(tip.x, tip.y)
+    lineTo((back - normal * (width * 0.6f)).x, (back - normal * (width * 0.6f)).y)
+  }
+  drawPath(arrow, Garden.Hojicha, style = StrokeStyle(width * 0.28f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+private fun polyline(pts: List<Offset>) = Path().apply {
+  moveTo(pts[0].x, pts[0].y)
+  pts.drop(1).forEach { lineTo(it.x, it.y) }
+}
+
+private fun unit(v: Offset): Offset {
+  val len = hypot(v.x, v.y)
+  return if (len == 0f) Offset.Zero else v / len
 }

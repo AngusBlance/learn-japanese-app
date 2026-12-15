@@ -1,0 +1,11 @@
+Stroke order data in app/src/main/assets/strokes/hiragana.json is derived from KanjiVG.
+
+KanjiVG
+Copyright (C) 2009-2011 Ulrich Apel
+https://kanjivg.tagaini.net  https://github.com/KanjiVG/kanjivg
+
+This work is distributed under the conditions of the Creative Commons
+Attribution-Share Alike 3.0 Licence: https://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: the SVG stroke paths were flattened and resampled to 24 evenly spaced points
+per stroke by tools/kanjivg_to_json.py. The derived file is shared under the same licence.

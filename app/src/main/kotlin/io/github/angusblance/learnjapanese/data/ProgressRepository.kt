@@ -32,8 +32,8 @@ class ProgressRepository(
 
   fun get(char: String): KanaProgress = _progress.value[char] ?: KanaProgress()
 
-  fun record(char: String, skill: Skill, correct: Boolean) {
-    _progress.update { it + (char to (it[char] ?: KanaProgress()).record(skill, correct, clock())) }
+  fun record(char: String, skill: Skill, correct: Boolean, quality: Float? = null) {
+    _progress.update { it + (char to (it[char] ?: KanaProgress()).record(skill, correct, clock(), quality)) }
     save()
   }
 

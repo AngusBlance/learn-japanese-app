@@ -8,9 +8,11 @@ import androidx.lifecycle.ViewModel
 import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.ProgressRepository
+import io.github.angusblance.learnjapanese.data.Scoring
 import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.lesson.Exercise
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
+import io.github.angusblance.learnjapanese.lesson.StrokeMatch
 
 data class Feedback(val correct: Boolean, val title: String, val detail: String? = null)
 
@@ -39,6 +41,9 @@ class LessonViewModel(
   val finished: Boolean get() = index >= exercises.size
 
   fun record(kana: Kana, skill: Skill, correct: Boolean) = repo.record(kana.char, skill, correct)
+
+  fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) =
+    repo.record(kana.char, skill, match.passed, Scoring.drawingTarget(match.score))
 
   fun complete(feedback: Feedback) {
     if (this.feedback != null) return

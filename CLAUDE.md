@@ -46,7 +46,9 @@ Every push to `main` runs `.github/workflows/build.yml`: unit tests → signed r
 Product vision, reference screenshots and the chosen look ("Matcha Garden", direction A) are in `agent-notes/`. Read `agent-notes/README.md` before UI or lesson work.
 
 - `data/`: `Hiragana` table (46 basic kana + gojūon grid), `Skill` enum, `KanaProgress` (a score per skill, and `overall` = weighted average of all skills), `ProgressRepository` (JSON file in app storage, saved after every answer), `Words`, `Speaker` (Japanese TTS).
+- `data/Strokes.kt` + `assets/strokes/hiragana.json`: correct strokes per kana from KanjiVG (CC BY-SA, credit shown in the stats sheet; regenerate with `tools/kanjivg_to_json.py`).
+- `lesson/StrokeMatcher`: scores a drawing 0..1 against the correct strokes (normalise, resample, compare stroke by stroke in order; flags backwards strokes, wrong order, wrong stroke count). Pass = 0.6. Tests in `StrokeMatcherTest`.
 - `lesson/`: `SessionBuilder` (auto pool = weakest started kana + up to 3 new ones in gojūon order; exercises are picked by weakest skill, and skills unlock in order Reading → Recall/Typing → Listening → Tracing → Writing), `Exercise` types, `RomajiInput` (checks as you type).
 - `ui/`: `HomeScreen` (bottom nav; Words/Speaking/Progress are placeholders), `kana/` (grid, choose mode, per-kana stats sheet), `lesson/` (one composable per exercise type, drawing canvas, summary).
 
-UI testing on the emulator: `uiautomator dump` + `adb shell input tap/text` works well for driving lessons.
+UI testing on the emulator: `tools/lesson_bot.py <screenshot dir> [sessions]` plays lessons through the real UI (taps answers, types, draws the correct strokes with touch events) and screenshots each exercise type. It's built on `uiautomator dump` + `adb shell input`. On a cold-booted emulator, dismiss any "System UI isn't responding" dialog first.

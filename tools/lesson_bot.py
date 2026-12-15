@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Plays kana lessons on a running emulator through the real UI, for end-to-end testing.
+
+Usage (with the app open on the Kana tab, Android tools on PATH):
+  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing]
+
+Answers every exercise correctly (except one deliberate typo per typing exercise),
+draws the correct KanjiVG strokes with simulated touches, reveals listening answers
+(it can't hear), and screenshots each exercise type the first time it appears.
+"""
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STROKES = json.loads((ROOT / "app/src/main/assets/strokes/hiragana.json").read_text(encoding="utf-8"))
+KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+ROMAJI = "a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split()
+R = dict(zip(KANA, ROMAJI))
+K = {v: k for k, v in R.items()}
+PROMPTS = ("New kana!", "Which sound is this?", "Which kana is this?", "Which kana did you hear?", "Match the pairs",
+           "Type the romaji", "Type each one in order", "Trace this kana", "Draw it from memory")
+
+
+def adb(*args):
+    return subprocess.run(["adb", "shell", *args], capture_output=True, text=True, timeout=60).stdout
+
+
+def dump():
+    """[(centre, bounds, label)] for every node with text or a content description."""
+    adb("uiautomator", "dump", "/sdcard/ui.xml")
+    xml = adb("cat", "/sdcard/ui.xml")
+    out = []
+    for node in re.findall(r"<node [^>]*>", xml):
+        label = re.search(r' text="([^"]*)"', node).group(1) or re.search(r'content-desc="([^"]*)"', node).group(1)
+        b = list(map(int, re.findall(r"\d+", re.search(r'bounds="([^"]*)"', node).group(1))))
+        if label:
+            out.append((((b[0] + b[2]) // 2, (b[1] + b[3]) // 2), b, label))
+    return out
+
+
+def tap(xy):
+    adb("input", "tap", str(xy[0]), str(xy[1]))
+
+
+def find(els, label):
+    return next((xy for xy, _, t in els if t == label), None)
+
+
+def draw(bounds, char, reverse_first=False):
+    side = bounds[2] - bounds[0]
+    cmds = []
+    for i, flat in enumerate(STROKES[char]):
+        pts = [(bounds[0] + flat[j] * side / 109, bounds[1] + flat[j + 1] * side / 109) for j in range(0, len(flat), 2)]
+        if reverse_first and i == 0:
+            pts.reverse()
+        cmds.append(f"input motionevent DOWN {pts[0][0]:.0f} {pts[0][1]:.0f}")
+        cmds += [f"input motionevent MOVE {x:.0f} {y:.0f}" for x, y in pts[1:]]
+        cmds.append(f"input motionevent UP {pts[-1][0]:.0f} {pts[-1][1]:.0f}")
+    adb(" ; ".join(cmds))
+
+
+def play(shots: Path, sessions: int, reverse_second: bool):
+    seen, drawings, log = set(), 0, []
+
+    def shot(name):
+        subprocess.run(["android", "screen", "capture", "-o", str(shots / f"{name}.png")], capture_output=True, timeout=90)
+
+    tap(find(dump(), "Auto practice"))
+    time.sleep(1.5)
+    for _ in range(sessions * 30):
+        els = dump()
+        labels = [t for _, _, t in els]
+        if "Session done" in labels:
+            shot("summary")
+            log.append("summary")
+            sessions -= 1
+            if sessions == 0:
+                break
+            tap(find(els, "Keep going"))
+            time.sleep(1.5)
+            continue
+        if find(els, "Continue"):
+            tap(find(els, "Continue"))
+            time.sleep(0.8)
+            continue
+        prompt = next((t for t in labels if t in PROMPTS), None)
+        log.append(prompt)
+        if prompt and prompt not in seen:
+            shot("ex-" + re.sub(r"\W+", "-", prompt).strip("-").lower())
+            seen.add(prompt)
+        if prompt in ("New kana!", "Which sound is this?"):
+            big = next(t for xy, _, t in els if t in R and xy[1] < 1500)
+            tap(find(els, R[big]))
+        elif prompt == "Which kana is this?":
+            rom = next(t for xy, _, t in els if t in K and xy[1] < 1400)
+            tap(next(xy for xy, _, t in els if t == K[rom] and xy[1] > 1400))
+        elif prompt == "Which kana did you hear?":
+            tap(find(els, "Show the answer"))
+        elif prompt == "Match the pairs":
+            for xy, _, t in [(xy, b, t) for xy, b, t in els if t in K and xy[0] < 540]:
+                tap(xy)
+                time.sleep(0.2)
+                tap(next(x for x, _, u in els if u == K[t] and x[0] > 540))
+                time.sleep(0.3)
+        elif prompt in ("Type the romaji", "Type each one in order"):
+            chars = [t for xy, _, t in els if t in R and 300 < xy[1] < 1800]
+            adb("input", "text", "x")  # deliberate miss on the first kana
+            time.sleep(0.4)
+            for c in chars[1:]:
+                adb("input", "text", R[c])
+                time.sleep(0.4)
+        elif prompt in ("Trace this kana", "Draw it from memory"):
+            drawings += 1
+            bounds = next(b for _, b, t in els if t == "Drawing area")
+            rom = next(t for xy, _, t in els if t in K and xy[1] < 800)
+            draw(bounds, K[rom], reverse_first=reverse_second and drawings == 2)
+            time.sleep(0.5)
+            tap(find(dump(), "Check"))
+            time.sleep(1)
+            shot(f"draw{drawings}-result")
+        else:
+            shot("unknown")
+            log.append(("unknown screen", labels[:12]))
+            break
+        time.sleep(0.8)
+    print(json.dumps(log, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    play(out, int(sys.argv[2]) if len(sys.argv) > 2 else 1, "--reverse-second-drawing" in sys.argv)

@@ -56,5 +56,5 @@ The eye icon (top right of each prompt) reveals the answer.
 - Owner picked **direction A, Matcha Garden** (light gojūon grid with per-kana progress bars) from the three concepts on the design canvas (claude.ai artifact "Learn Japanese app directions").
 - Built: Kana tab with grid, **Auto practice**, **Choose kana** (tap cells or row letters), and a **per-kana stats sheet** (tap any kana: overall % + each skill's score and right/attempt counts, sound button, "Practice this").
 - Exercise types built: intro (answer shown first time), kana→romaji, romaji→kana, sound→kana, pairs (2 columns), type romaji (single / word with meaning / long run), trace with ghost, draw from memory.
-- Drawing is **self-graded** (the answer is overlaid and you tap Got it / Not quite). No automatic stroke recognition yet.
-- Not done yet: stroke-order arrows on the ghost (needs stroke data, e.g. KanjiVG), katakana, dakuten (が etc.), the Words/Speaking/Progress tabs.
+- Drawing is **scored automatically** by `StrokeMatcher` against KanjiVG stroke data (owner chose this over Google ML Kit, because it also checks stroke order and direction). The ghost shows numbered start dots and direction arrows. The score feeds the Tracing/Writing skills as a sliding value (80%+ match counts as perfect).
+- Not done yet: katakana, dakuten (が etc.), the Words/Speaking/Progress tabs.

@@ -114,6 +114,7 @@ fun KanaScreen(onStartLesson: (List<String>) -> Unit) {
     KanaDetailSheet(
       kana = Hiragana[char],
       progress = progress[char] ?: KanaProgress(),
+      strokes = app.strokes[char],
       speaker = app.speaker,
       onDismiss = { detail = null },
       onPractice = { detail = null; onStartLesson(listOf(char)) },

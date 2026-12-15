@@ -39,10 +39,11 @@ data class KanaProgress(val skills: Map<Skill, SkillStat> = emptyMap()) {
     get() = Skill.entries.sumOf { (it.weight * score(it)).toDouble() }.toFloat() /
       Skill.entries.sumOf { it.weight.toDouble() }.toFloat()
 
-  fun record(skill: Skill, correct: Boolean, now: Long): KanaProgress {
+  /** [quality] (0..1) replaces the plain right/wrong target for graded answers like drawings. */
+  fun record(skill: Skill, correct: Boolean, now: Long, quality: Float? = null): KanaProgress {
     val old = stat(skill)
     val updated = SkillStat(
-      score = Scoring.next(old.score, correct),
+      score = Scoring.next(old.score, quality ?: if (correct) 1f else 0f),
       attempts = old.attempts + 1,
       correct = old.correct + if (correct) 1 else 0,
       lastPracticed = now,
@@ -55,6 +56,12 @@ object Scoring {
   /** How far each answer moves the score towards 1 (right) or 0 (wrong). */
   const val LEARNING_RATE = 0.3f
 
-  fun next(score: Float, correct: Boolean): Float =
-    (score + LEARNING_RATE * ((if (correct) 1f else 0f) - score)).coerceIn(0f, 1f)
+  fun next(score: Float, target: Float): Float =
+    (score + LEARNING_RATE * (target - score)).coerceIn(0f, 1f)
+
+  /**
+   * Turns a drawing's similarity into a learning target. Handwriting rarely matches the reference
+   * exactly, so 80%+ counts as perfect and 30% or less as a miss; in between scales linearly.
+   */
+  fun drawingTarget(similarity: Float): Float = ((similarity - 0.3f) / 0.5f).coerceIn(0f, 1f)
 }
