@@ -6,7 +6,7 @@
 | **Status** | backlog |
 | **Branch** | - |
 | **PR** | - |
-| **Related** | S-006 |
+| **Related** | S-018 (do first: character sets as data), S-006 |
 
 ## Goal
 

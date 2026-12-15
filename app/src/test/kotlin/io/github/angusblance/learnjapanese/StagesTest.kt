@@ -1,6 +1,5 @@
 package io.github.angusblance.learnjapanese
 
-import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.lesson.Exercise
@@ -19,7 +18,7 @@ import org.junit.Test
 class StagesTest {
   private fun lesson(chars: List<String> = emptyList(), listening: Boolean = true): LessonViewModel {
     val repo = ProgressRepository(file = null)
-    return LessonViewModel(repo, chars, LessonOptions(20, stages = true), listening, SessionBuilder(repo::get, listening, Random(4)))
+    return LessonViewModel(repo, chars, LessonOptions(20, stages = true), listening, SessionBuilder(Hiragana, repo::get, listening, Random(4)))
   }
 
   /** Answers the current question as if the user got [correct] items right/wrong, then moves on. */
@@ -64,7 +63,7 @@ class StagesTest {
   }
 
   @Test fun `each stage serves its own kind of question`() {
-    val builder = SessionBuilder({ io.github.angusblance.learnjapanese.data.KanaProgress() }, true, Random(1))
+    val builder = SessionBuilder(Hiragana, { io.github.angusblance.learnjapanese.data.KanaProgress() }, true, Random(1))
     val pool = Hiragana.row(io.github.angusblance.learnjapanese.data.KanaRow.A)
     assertTrue(builder.stageExercise(Stage.PAIRS, pool) is Exercise.Pairs)
     assertTrue((builder.stageExercise(Stage.TRACE, pool) as Exercise.Draw).ghost)

@@ -53,6 +53,14 @@ android {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
   }
+  testOptions {
+    // -Pgolden.update=true rewrites GoldenBehaviourTest's snapshot (review the diff in git);
+    // -Pexport=true rewrites tools/kana_table.json from the app's tables.
+    unitTests.all {
+      it.systemProperty("golden.update", project.findProperty("golden.update") ?: "false")
+      it.systemProperty("export", project.findProperty("export") ?: "false")
+    }
+  }
 }
 
 kotlin {

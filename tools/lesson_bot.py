@@ -2,7 +2,10 @@
 """Plays kana lessons on a running emulator through the real UI, for end-to-end testing.
 
 Usage (with the app open on the Kana tab, Android tools on PATH):
-  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect]
+  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect] [--choose=z,d,ky]
+
+--choose picks whole rows by their row letter (e.g. "z" for ざ…, "ky" for きゃ…) with
+Choose kana instead of starting Auto practice.
 
 Answers every exercise correctly (except one deliberate typo per typing exercise,
 unless --perfect),
@@ -18,10 +21,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STROKES = json.loads((ROOT / "app/src/main/assets/strokes/hiragana.json").read_text(encoding="utf-8"))
-KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
-ROMAJI = "a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split()
-R = dict(zip(KANA, ROMAJI))
-K = {v: k for k, v in R.items()}
+# The app's kana table (written by KanaTableExportTest), so the bot knows every item the app does.
+TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+R = {k["char"]: k["romaji"] for k in TABLE}  # kana -> romaji
+ROMAJI = set(R.values())
+BASE = {k["char"]: k["base"] for k in TABLE}
+
+
+def kana_for(rom, els, drawable=False):
+    """The kana for a romaji prompt. じ/ぢ (and ず/づ) share one; the app then shows "(し + ゛)"."""
+    options = [c for c, r in R.items() if r == rom and (not drawable or c in STROKES)]
+    if len(options) > 1:
+        hint = next((t for _, _, t in els if t.startswith("(") and "゛" in t), "")
+        options = [c for c in options if BASE[c] and BASE[c] in hint] or options
+    return options[0]
 PROMPTS = ("New kana!", "Which sound is this?", "Which kana is this?", "Which kana did you hear?", "Match the pairs",
            "Type the romaji", "Type each one in order", "Trace this kana", "Draw it from memory")
 
@@ -64,14 +77,42 @@ def draw(bounds, char, reverse_first=False):
     adb(" ; ".join(cmds))
 
 
-def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False):
+def choose(rows):
+    """Choose kana mode: tap each row's letter (scrolling down to find it), then Study."""
+    def wait_for(label):
+        for _ in range(20):
+            if any(t.startswith(label) for _, _, t in dump()):
+                return
+            time.sleep(0.5)
+        sys.exit(f"{label!r} never appeared")
+
+    tap(find(dump(), "Choose kana"))
+    wait_for("Pick kana")
+    for label in rows:
+        for _ in range(12):
+            xy = next((xy for xy, _, t in dump() if t == label and xy[0] < 150 and 800 < xy[1] < 2050), None)
+            if xy:
+                tap(xy)
+                break
+            adb("input", "swipe", "540", "1800", "540", "1100", "300")
+            time.sleep(0.6)
+        else:
+            sys.exit(f"row {label!r} not found")
+    time.sleep(1)  # let the list stop scrolling
+    tap(next(xy for xy, _, t in dump() if t.startswith("Study ")))
+    wait_for("Close lesson")
+
+
+def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False, rows=None):
     seen, drawings, log = set(), 0, []
 
     def shot(name):
         subprocess.run(["android", "screen", "capture", "-o", str(shots / f"{name}.png")], capture_output=True, timeout=90)
 
     start = find(dump(), "Auto practice")
-    if start:  # otherwise carry on with the lesson already open
+    if start and rows:
+        choose(rows)
+    elif start:  # otherwise carry on with the lesson already open
         tap(start)
     time.sleep(1.5)
     for _ in range(sessions * 400):  # each exercise takes ~2 steps (answer + Continue)
@@ -99,15 +140,15 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
             big = next(t for xy, _, t in els if t in R and xy[1] < 1500)
             tap(find(els, R[big]))
         elif prompt == "Which kana is this?":
-            rom = next(t for xy, _, t in els if t in K and xy[1] < 1400)
-            tap(next(xy for xy, _, t in els if t == K[rom] and xy[1] > 1400))
+            rom = next(t for xy, _, t in els if t in ROMAJI and xy[1] < 1400)
+            tap(next(xy for xy, _, t in els if R.get(t) == rom and xy[1] > 1400))
         elif prompt == "Which kana did you hear?":
             tap(find(els, "Show the answer"))
         elif prompt == "Match the pairs":
-            for xy, _, t in [(xy, b, t) for xy, b, t in els if t in K and xy[0] < 540]:
+            for xy, _, t in [(xy, b, t) for xy, b, t in els if t in ROMAJI and xy[0] < 540]:
                 tap(xy)
                 time.sleep(0.2)
-                tap(next(x for x, _, u in els if u == K[t] and x[0] > 540))
+                tap(next(x for x, _, u in els if R.get(u) == t and x[0] > 540))
                 time.sleep(0.3)
         elif prompt in ("Type the romaji", "Type each one in order"):
             chars = [t for xy, _, t in els if t in R and 300 < xy[1] < 1800]
@@ -123,8 +164,8 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
         elif prompt in ("Trace this kana", "Draw it from memory"):
             drawings += 1
             bounds = next(b for _, b, t in els if t == "Drawing area")
-            rom = next(t for xy, _, t in els if t in K and xy[1] < 800)
-            draw(bounds, K[rom], reverse_first=reverse_second and drawings == 2)
+            rom = next(t for xy, _, t in els if t in ROMAJI and xy[1] < 800)
+            draw(bounds, kana_for(rom, els, drawable=True), reverse_first=reverse_second and drawings == 2)
             time.sleep(0.5)
             tap(find(dump(), "Check"))
             time.sleep(1)
@@ -141,4 +182,5 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     args = [a for a in sys.argv[2:] if not a.startswith("--")]
-    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv)
+    rows = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--choose=")), None)
+    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv, rows)

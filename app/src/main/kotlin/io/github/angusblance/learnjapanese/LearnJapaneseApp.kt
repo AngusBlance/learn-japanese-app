@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import io.github.angusblance.learnjapanese.data.HandwritingReader
 import io.github.angusblance.learnjapanese.data.ProgressRepository
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
@@ -30,8 +31,11 @@ class LearnJapaneseApp : Application() {
     get() = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("stagesMode", false)
     set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("stagesMode", value).apply()
 
+  /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */
   val strokes: Map<String, List<Stroke>> by lazy {
-    StrokeData.parse(assets.open(StrokeData.ASSET).bufferedReader().use { it.readText() })
+    Scripts.shown.mapNotNull { it.strokeAsset }.fold(emptyMap()) { all, asset ->
+      all + StrokeData.parse(assets.open(asset).bufferedReader().use { it.readText() })
+    }
   }
 }
 

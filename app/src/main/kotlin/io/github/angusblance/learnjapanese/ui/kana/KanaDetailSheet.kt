@@ -73,7 +73,7 @@ fun KanaDetailSheet(
         }
         Column(Modifier.weight(1f)) {
           Text(kana.romaji + kana.alts.joinToString("") { " / $it" }, style = MaterialTheme.typography.headlineMedium)
-          Text("${progress.overall.asPercent()} known", style = MaterialTheme.typography.bodyMedium, color = Garden.MossMuted)
+          Text("${progress.overallFor(kana).asPercent()} known", style = MaterialTheme.typography.bodyMedium, color = Garden.MossMuted)
         }
         if (canSpeak) {
           FilledTonalIconButton(
@@ -83,8 +83,8 @@ fun KanaDetailSheet(
           ) { Icon(painterResource(R.drawable.ic_volume), contentDescription = "Play sound") }
         }
       }
-      ScoreBar(progress.overall, Modifier.fillMaxWidth(), height = 8.dp)
-      Skill.entries.forEach { skill ->
+      ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth(), height = 8.dp)
+      kana.skills.forEach { skill ->
         val stat = progress.stat(skill)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Row(verticalAlignment = Alignment.Bottom) {

@@ -54,6 +54,8 @@ object StrokeMatcher {
   /** Mean stroke-centre error (fraction of character size) at which layout scores 0. */
   private const val LAYOUT_ZERO = 0.3f
   private const val ORDER_MARGIN = 0.12f
+  /** Stroke order is checked for up to this many strokes (5,040 orders); ぎ, ぶ and ぼ have 6. */
+  private const val MAX_ORDER_STROKES = 7
   private const val BACKWARDS_MARGIN = 0.25f
   private const val MIN_STROKE_FOR_DIRECTION = 0.07f
   private const val OFF_BELOW = 0.45f
@@ -79,10 +81,12 @@ object StrokeMatcher {
     for (i in 0 until n) for (j in 0 until n) shape(u[i], r[j]).let { fwd[i][j] = it.first; bwd[i][j] = it.second }
 
     var orderOk = true
-    if (n in 2..5) {
+    if (n in 2..MAX_ORDER_STROKES) {
       val inOrder = (0 until n).map { fwd[it][it] }.average().toFloat()
+      val uc = centres(u)
+      val rc = centres(r)
       val best = permutations(n).maxBy { p ->
-        (0 until n).map { fwd[it][p[it]] }.average() + 0.5 * layout(u, p.map { r[it] })
+        (0 until n).map { fwd[it][p[it]] }.average() + 0.5 * layoutOf(uc, p.map { rc[it] })
       }
       val permShape = (0 until n).map { fwd[it][best[it]] }.average().toFloat()
       if (best != (0 until n).toList() && permShape > inOrder + ORDER_MARGIN) orderOk = false
@@ -151,11 +155,13 @@ object StrokeMatcher {
     return d[n][m] / (n + m)
   }
 
+  private fun centres(strokes: List<Stroke>) = strokes.map { centre(resample(it, POINTS)) }
+
   /** 0..1: do the stroke centres sit in the same places relative to each other? */
-  private fun layout(u: List<Stroke>, r: List<Stroke>): Float {
-    if (u.size <= 1) return 1f
-    val uc = u.map { centre(resample(it, POINTS)) }
-    val rc = r.map { centre(resample(it, POINTS)) }
+  private fun layout(u: List<Stroke>, r: List<Stroke>): Float = layoutOf(centres(u), centres(r))
+
+  private fun layoutOf(uc: List<Pt>, rc: List<Pt>): Float {
+    if (uc.size <= 1) return 1f
     val um = centre(uc); val rm = centre(rc)
     val err = uc.indices.map { i -> hypot((uc[i].x - um.x) - (rc[i].x - rm.x), (uc[i].y - um.y) - (rc[i].y - rm.y)) }.average().toFloat()
     return max(0f, 1 - err / LAYOUT_ZERO)

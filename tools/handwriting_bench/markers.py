@@ -274,10 +274,19 @@ def v2_shape(u, r):
     return max(0.0, 1 - d / 0.55), max(0.0, 1 - v2_dtw(a[::-1], b) / 0.55)
 
 
+V2_MAX_ORDER = 7  # stroke order is checked up to 7 strokes (5040 orders); ぎ/ぶ/ぼ have 6
+
+
+def v2_centres(strokes):
+    return np.array([resample(s, V2_N).mean(0) for s in strokes])
+
+
 def v2_layout(us, rs):
     """0..1: do stroke centres sit in the same places relative to each other?"""
-    uc = np.array([resample(s, V2_N).mean(0) for s in us])
-    rc = np.array([resample(s, V2_N).mean(0) for s in rs])
+    return v2_layout_c(v2_centres(us), v2_centres(rs))
+
+
+def v2_layout_c(uc, rc):
     if len(uc) == 1:
         return 1.0
     err = np.linalg.norm((uc - uc.mean(0)) - (rc - rc.mean(0)), axis=1).mean()
@@ -296,8 +305,9 @@ def ours_v2(strokes, target, reference):
     fwd = np.array([[v2_shape(u, r)[0] for r in rs] for u in us])
     bwd = np.array([[v2_shape(u, r)[1] for r in rs] for u in us])
     in_order = float(np.mean([fwd[i, i] for i in range(n)]))
-    if 2 <= n <= 5:
-        best_perm = max(permutations(range(n)), key=lambda p: np.mean([fwd[i, p[i]] for i in range(n)]) + 0.5 * v2_layout([us[i] for i in range(n)], [rs[p[i]] for i in range(n)]))
+    if 2 <= n <= V2_MAX_ORDER:
+        uc, rc = v2_centres(us), v2_centres(rs)
+        best_perm = max(permutations(range(n)), key=lambda p: np.mean([fwd[i, p[i]] for i in range(n)]) + 0.5 * v2_layout_c(uc, rc[list(p)]))
         perm_shape = float(np.mean([fwd[i, best_perm[i]] for i in range(n)]))
         if list(best_perm) != list(range(n)) and perm_shape > in_order + 0.12:
             out["order_ok"] = False

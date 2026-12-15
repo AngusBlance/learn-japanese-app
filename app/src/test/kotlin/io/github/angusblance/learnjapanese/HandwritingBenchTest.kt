@@ -25,13 +25,13 @@ import org.junit.Test
  */
 class HandwritingBenchTest {
   @Test fun `mark the handwriting bench dataset`() {
-    val datasets = File("../tools/handwriting_bench/data").listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") }
+    val datasets = File("../tools/handwriting_bench/data").listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") || f.name.startsWith("voiced_") }
     assumeTrue("no dataset", !datasets.isNullOrEmpty())
     datasets!!.forEach { mark(it) }
   }
 
   private fun mark(dataset: File) {
-    val ref = StrokeData.parse(File("src/main/assets/${StrokeData.ASSET}").readText())
+    val ref = StrokeData.parse(File("src/main/assets/${Hiragana.strokeAsset!!}").readText())
     val samples = Json.parseToJsonElement(dataset.readText()).jsonObject.getValue("samples").jsonArray
     val out = buildJsonArray {
       samples.forEach { el ->

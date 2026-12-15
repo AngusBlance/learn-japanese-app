@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import io.github.angusblance.learnjapanese.data.Hiragana
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Scoring
@@ -25,17 +25,20 @@ class LessonViewModel(
   chars: List<String>,
   val options: LessonOptions,
   listeningAvailable: Boolean,
-  builder: SessionBuilder = SessionBuilder(repo::get, listeningAvailable),
+  builder: SessionBuilder = SessionBuilder(Scripts[options.script], repo::get, listeningAvailable),
 ) : ViewModel() {
   private val builder = builder
+
+  /** The kana script this lesson is in (hiragana today; katakana with S-005). */
+  val script = Scripts[options.script]
 
   val auto = chars.isEmpty()
   val pool: List<Kana> =
     if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length))
-    else chars.map { Hiragana[it] }
+    else chars.map { script[it] }
 
   /** Stages mode only: the stages to clear, in order, and the points earned in each. */
-  val stages: List<Stage>? = if (options.stages) Stage.forLesson(pool.size, listeningAvailable) else null
+  val stages: List<Stage>? = if (options.stages) Stage.forLesson(pool.size, listeningAvailable, drawable = script.hasStrokes && pool.any { it.drawable }, hasWords = script.words.isNotEmpty()) else null
   val stagePoints = mutableStateListOf<Int>().apply { stages?.forEach { _ -> add(0) } }
   var stageIndex by mutableIntStateOf(0)
     private set
@@ -48,7 +51,7 @@ class LessonViewModel(
   }
 
   /** Overall score for each pool kana when the session started, for the summary screen. */
-  val before: Map<String, Float> = pool.associate { it.char to repo.get(it.char).overall }
+  val before: Map<String, Float> = pool.associate { it.char to repo.get(it.char).overallFor(it) }
 
   var index by mutableIntStateOf(0)
     private set
@@ -102,5 +105,5 @@ class LessonViewModel(
     get() = if (stages == null) index / exercises.size.toFloat()
     else stagePoints.sum() / (stages.size * StagePoints.TARGET).toFloat()
 
-  fun overallNow(char: String): Float = repo.get(char).overall
+  fun overallNow(char: String): Float = repo.get(char).overallFor(script[char])
 }

@@ -17,7 +17,10 @@ import sys
 from pathlib import Path
 
 POINTS = 24
-HIRAGANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+# Single kana that have drawing exercises (basic and が-style), from the app's table
+# (tools/kana_table.json, written by KanaTableExportTest). Combinations like きゃ aren't drawn.
+TABLE = json.loads((Path(__file__).parent / "kana_table.json").read_text(encoding="utf-8"))
+HIRAGANA = "".join(k["char"] for k in TABLE if k["script"] == "hiragana" and k["group"] != "combo")
 
 
 def tokens(d):

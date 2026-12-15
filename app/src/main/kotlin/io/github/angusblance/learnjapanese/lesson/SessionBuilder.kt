@@ -1,33 +1,40 @@
 package io.github.angusblance.learnjapanese.lesson
 
-import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
+import io.github.angusblance.learnjapanese.data.KanaScript
 import io.github.angusblance.learnjapanese.data.Skill
-import io.github.angusblance.learnjapanese.data.Words
 import kotlin.random.Random
 
+/** Builds lessons from [script]'s items (hiragana today; katakana uses the same code). */
 class SessionBuilder(
+  private val script: KanaScript,
   private val progressOf: (String) -> KanaProgress,
   private val listeningAvailable: Boolean,
   private val random: Random = Random.Default,
 ) {
+  private fun known(k: Kana): Float = progressOf(k.char).overallFor(k)
+
+  /** Whether Auto practice may introduce [k]: が once か is known well enough, きゃ once き and や are. */
+  fun unlocked(k: Kana): Boolean = script.prerequisites(k).all { known(it) >= UNLOCK }
+
   /**
    * Automatic mode: the characters you're currently learning that you know least, topped up with
-   * the next new characters in gojūon order (at most [MAX_NEW] per session, a few more in long sessions) and weak reviews.
+   * the next new unlocked characters in table order (basic, then が…ぽ, then きゃ…; at most [MAX_NEW]
+   * per session, a few more in long sessions) and weak reviews.
    */
   fun autoPool(size: Int = TARGET_POOL): List<Kana> {
-    val learning = Hiragana.all
-      .filter { !progressOf(it.char).isNew && progressOf(it.char).overall < KNOWN }
-      .sortedBy { progressOf(it.char).overall }
+    val learning = script.items
+      .filter { !progressOf(it.char).isNew && known(it) < KNOWN }
+      .sortedBy(::known)
       .take(size + 1)
     val newCount = (size - learning.size).coerceIn(0, maxOf(MAX_NEW, size / 2))
-    val fresh = Hiragana.all.filter { progressOf(it.char).isNew }.take(newCount)
+    val fresh = script.items.filter { progressOf(it.char).isNew && unlocked(it) }.take(newCount)
     val pool = learning + fresh
     if (pool.size >= size) return pool
-    val review = Hiragana.all
+    val review = script.items
       .filter { it !in pool && !progressOf(it.char).isNew }
-      .sortedBy { progressOf(it.char).overall }
+      .sortedBy(::known)
       .take(size - pool.size)
     return pool + review
   }
@@ -45,6 +52,7 @@ class SessionBuilder(
 
     var last: Kana? = null
     var slot = 0
+    val drawable = pool.filter { it.drawable }
     while (out.size < length) {
       slot++
       out += when {
@@ -52,8 +60,8 @@ class SessionBuilder(
         slot % 7 == 0 -> if (slot % 14 == 0) longRun(pool) else word(pool)
         // Writing gets its own regular slot so it isn't drowned out by quicker
         // exercises (about 1 in 4 overall): tracing with the ghost until that's solid, then drawing from memory.
-        slot % 3 == 2 -> {
-          val target = weighted(pool.filter { it != last }.ifEmpty { pool }) { 1.1f - drawingScore(it) }
+        slot % 3 == 2 && drawable.isNotEmpty() -> {
+          val target = weighted(drawable.filter { it != last }.ifEmpty { drawable }) { 1.1f - drawingScore(it) }
           last = target
           Exercise.Draw(target, ghost = progressOf(target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
         }
@@ -83,7 +91,9 @@ class SessionBuilder(
       Stage.TRACE -> Skill.DRAW_GUIDED
       Stage.DRAW -> Skill.DRAW
     }
-    val target = weighted(pool.filter { it != lastStageTarget }.ifEmpty { pool }) { 1.1f - progressOf(it.char).score(skill) }
+    // Combinations like きゃ aren't drawn, so the drawing stages only use single kana.
+    val candidates = if (stage == Stage.TRACE || stage == Stage.DRAW) pool.filter { it.drawable }.ifEmpty { pool } else pool
+    val target = weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) { 1.1f - progressOf(it.char).score(skill) }
     lastStageTarget = target
     return when (stage) {
       Stage.KANA_TO_ROMAJI -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
@@ -116,29 +126,36 @@ class SessionBuilder(
   }
 
   private fun pairs(pool: List<Kana>): Exercise.Pairs {
-    val chosen = pool.shuffled(random).sortedBy { progressOf(it.char).overall }.take(5).shuffled(random)
+    // じ and ぢ (and ず/づ) are both read the same, so a pair set never has two with one reading.
+    val chosen = pool.shuffled(random).sortedBy(::known).distinctBy { it.romaji }.take(5).shuffled(random)
     return Exercise.Pairs(chosen, chosen.shuffled(random))
   }
 
   private fun word(pool: List<Kana>): Exercise {
-    val words = Words.usableWith(pool.map { it.char }.toSet())
+    val words = script.words.mapNotNull { w -> script.split(w.kana)?.takeIf { ks -> ks.all { it in pool } }?.let { w to it } }
     if (words.isEmpty()) return longRun(pool, 3)
-    val w = words.random(random)
-    return Exercise.TypeSequence(w.chars.map { Hiragana[it] }, meaning = w.meaning)
+    val (w, chars) = words.random(random)
+    return Exercise.TypeSequence(chars, meaning = w.meaning)
   }
 
   private fun longRun(pool: List<Kana>, size: Int = 8): Exercise =
     Exercise.TypeSequence(List(size) { pickWeak(pool, avoid = null) })
 
-  /** 4 options including [target]: pool characters first, then same-row/column lookalikes. */
+  /**
+   * 4 options including [target]: pool characters first, then look-alikes from the same table
+   * (same row or column, and the plain kana for が-style ones), then the rest of that table.
+   * Never two options with the same reading (じ/ぢ, ず/づ), or the question would have two answers.
+   */
   private fun options(target: Kana, pool: List<Kana>, byRomaji: Boolean): List<Kana> {
-    val fromPool = pool.filter { it != target }.shuffled(random)
-    val nearby = Hiragana.all
-      .filter { it != target && it !in pool && (it.row == target.row || it.column == target.column) }
+    val others = script.items.filter { it != target && it.romaji != target.romaji }
+    val fromPool = pool.filter { it in others }.shuffled(random)
+    val nearby = others
+      .filter { it !in pool && it.group == target.group && (it.row == target.row || it.column == target.column) }
+      .plus(listOfNotNull(script.base(target)))
       .shuffled(random)
-    val rest = Hiragana.all.filter { it != target && it !in pool && it !in nearby }.shuffled(random)
+    val rest = others.filter { it !in pool && it !in nearby }.sortedBy { it.group != target.group }
     val distractors = (fromPool + nearby + rest)
-      .distinctBy { if (byRomaji) it.romaji else it.char }
+      .distinctBy { it.romaji }
       .take(3)
     return (distractors + target).shuffled(random)
   }
@@ -148,7 +165,7 @@ class SessionBuilder(
 
   private fun pickWeak(pool: List<Kana>, avoid: Kana?): Kana {
     val candidates = pool.filter { it != avoid }.ifEmpty { pool }
-    return weighted(candidates) { 1.1f - progressOf(it.char).overall }
+    return weighted(candidates) { 1.1f - known(it) }
   }
 
   private fun <T> weighted(items: List<T>, weight: (T) -> Float): T {
@@ -160,6 +177,8 @@ class SessionBuilder(
 
   companion object {
     const val KNOWN = 0.8f
+    /** How well the base kana must be known before Auto practice brings in が/きゃ-style ones made from it. */
+    const val UNLOCK = 0.6f
     const val MAX_NEW = 3
     const val TARGET_POOL = 5
     const val DEFAULT_LENGTH = 20

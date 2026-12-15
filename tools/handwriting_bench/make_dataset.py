@@ -1,7 +1,9 @@
 """Generate dummy hiragana handwriting for benchmarking drawing markers.
 
-Usage: python tools/handwriting_bench/make_dataset.py [--seed N]
-Writes tools/handwriting_bench/data/dataset.json.
+Usage: python tools/handwriting_bench/make_dataset.py [--seed N] [--voiced]
+Writes tools/handwriting_bench/data/dataset.json (basic 46 kana; other seeds: holdout_seed<N>.json).
+--voiced writes data/voiced_seed<N>.json instead: が…ぽ, where "wrong kana" includes the plain kana
+(か for が: the dakuten left off) and the other mark (ば for ぱ).
 
 Every sample starts from the KanjiVG strokes in app/src/main/assets/strokes/hiragana.json
 (109-unit canvas, y down) and is distorted the way real handwriting differs from it.
@@ -185,9 +187,29 @@ def rounded(strokes):
     return [[[round(x, 2), round(y, 2)] for x, y in s] for s in strokes]
 
 
-def main(seed=7):
+# The app's kana table (tools/kana_table.json, written by KanaTableExportTest).
+TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+BASIC = "".join(k["char"] for k in TABLE if k["group"] == "basic")
+ITEM = {k["char"]: k for k in TABLE}
+
+
+def voiced_lookalikes(kana):
+    """が → か (marks left off), ぎ/ぐ (same row); ぱ → ば (the other mark) and は."""
+    k = ITEM[kana]
+    if k["row"] == "PA":
+        ba = next(o["char"] for o in TABLE if o["row"] == "BA" and o["column"] == k["column"])
+        return ba + k["base"]
+    row = [o["char"] for o in TABLE if o["row"] == k["row"] and o["char"] != kana]
+    return k["base"] + "".join(row)[:2]
+
+
+def main(seed=7, voiced=False):
     rng = random.Random(seed)
-    kvg = load_kanjivg()
+    every = kvg_all = load_kanjivg()
+    # The basic dataset must stay byte-for-byte the same (ML Kit's answers for it are recorded),
+    # so it only ever sees the basic 46, whatever else the stroke asset holds.
+    kvg = {k: v for k, v in every.items() if (k not in BASIC) == voiced}
+    lookalike_pool = every if voiced else kvg
     samples = []
 
     def add(kana, cat, strokes, readable, order_ok=True, dir_ok=True, count_ok=True, drawn=None):
@@ -207,9 +229,12 @@ def main(seed=7):
         for _ in range(4):
             add(kana, "messy", distort(ref, rng, 2), True)
         if n >= 2:
+            # Swapping only the two dakuten ticks isn't counted as wrong order (the app doesn't check it),
+            # so voiced kana always swap at least one stroke of the plain kana. Basic kana: marks = 0, as before.
+            marks = len(ref) - len(kvg_all[ITEM[kana]["base"]]) if voiced else 0
             for _ in range(2):
                 d = distort(ref, rng, 1)
-                i = rng.randrange(n - 1)
+                i = rng.randrange(min(n - 1, n - marks))
                 d[i], d[i + 1] = d[i + 1], d[i]
                 add(kana, "wrong_order", d, True, order_ok=False)
             d = distort(ref, rng, 1)
@@ -223,15 +248,15 @@ def main(seed=7):
         d = distort(ref, rng, 1)
         d.insert(rng.randrange(n + 1), stray(rng))
         add(kana, "extra", d, False, count_ok=False)
-        others = list(LOOKALIKES.get(kana, ""))
-        others = [o for o in others if o in kvg] + rng.sample([k for k in kvg if k != kana], 3)
+        others = list(voiced_lookalikes(kana) if voiced else LOOKALIKES.get(kana, ""))
+        others = [o for o in others if o in lookalike_pool] + rng.sample([k for k in kvg if k != kana], 3)
         for other in others[:3]:
-            add(kana, "wrong_kana", distort(kvg[other], rng, 1), False, drawn=other)
+            add(kana, "wrong_kana", distort(lookalike_pool[other], rng, 1), False, drawn=other)
 
-    for s in json.loads(OWNER.read_text())["samples"]:
+    for s in [] if voiced else json.loads(OWNER.read_text())["samples"]:
         add(s["target"], "owner", [resample([tuple(p) for p in st], max(8, int(length([tuple(p) for p in st]) / 1.8))) for st in s["strokes"]], True)
 
-    out = OUT if seed == 7 else OUT.with_name(f"holdout_seed{seed}.json")
+    out = OUT.with_name(f"voiced_seed{seed}.json") if voiced else OUT if seed == 7 else OUT.with_name(f"holdout_seed{seed}.json")
     out.write_text(json.dumps(dict(seed=seed, canvas=109, samples=samples), ensure_ascii=False, separators=(",", ":")))
     cats = {}
     for s in samples:
@@ -240,4 +265,4 @@ def main(seed=7):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 7)
+    main(int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 7, voiced="--voiced" in sys.argv)

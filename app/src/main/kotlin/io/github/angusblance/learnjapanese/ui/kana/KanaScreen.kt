@@ -36,10 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.angusblance.learnjapanese.app
-import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
+import io.github.angusblance.learnjapanese.data.KanaGroup
+import io.github.angusblance.learnjapanese.data.KanaScript
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.StagePoints
@@ -49,17 +50,18 @@ import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
+/** The grid and lesson buttons for one kana [script]. */
 @Composable
-fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
+fun KanaScreen(script: KanaScript, onStartLesson: (List<String>, LessonOptions) -> Unit) {
   val app = LocalContext.current.app
   var length by rememberSaveable { mutableStateOf(app.sessionLength) }
   var stagesMode by rememberSaveable { mutableStateOf(app.stagesMode) }
-  val options = LessonOptions(length, stagesMode)
+  val options = LessonOptions(length, stagesMode, script.id)
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
   var detail by rememberSaveable { mutableStateOf<String?>(null) }
-  val known = Hiragana.all.map { (progress[it.char] ?: KanaProgress()).overall }.average().toFloat()
+  val known = script.items.map { (progress[it.char] ?: KanaProgress()).overallFor(it) }.average().toFloat()
 
   fun toggle(chars: List<String>) {
     val allIn = chars.all { it in selected }
@@ -70,7 +72,7 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Kana", style = MaterialTheme.typography.headlineLarge)
-        Text("ひらがな", style = MaterialTheme.typography.titleLarge, color = Garden.Matcha, modifier = Modifier.padding(bottom = 4.dp))
+        Text(script.nativeTitle, style = MaterialTheme.typography.titleLarge, color = Garden.Matcha, modifier = Modifier.padding(bottom = 4.dp))
         Spacer(Modifier.weight(1f))
         Text("${known.asPercent()} known", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.padding(bottom = 6.dp))
       }
@@ -79,7 +81,7 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
           SecondaryButton("Cancel", { selecting = false; selected = emptyList() }, Modifier.weight(1f))
           PrimaryButton(
             if (selected.isEmpty()) "Pick kana" else "Study ${selected.size}",
-            { onStartLesson(Hiragana.all.map { it.char }.filter { it in selected }, options); selecting = false; selected = emptyList() },
+            { onStartLesson(script.items.map { it.char }.filter { it in selected }, options); selecting = false; selected = emptyList() },
             Modifier.weight(1f),
             enabled = selected.isNotEmpty(),
           )
@@ -109,16 +111,20 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
       Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Hiragana.grid.forEachIndexed { r, cells ->
-        val row = KanaRow.entries[r]
-        val rowChars = cells.filterNotNull().map { it.char }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-          RowLabel(row, active = selecting, allSelected = rowChars.all { it in selected }) { toggle(rowChars) }
-          cells.forEach { kana ->
-            Box(Modifier.weight(1f)) {
-              if (kana != null) {
-                KanaCell(kana, progress[kana.char] ?: KanaProgress(), isSelected = kana.char in selected, selecting = selecting) {
-                  if (selecting) toggle(listOf(kana.char)) else detail = kana.char
+      KanaGroup.entries.forEach { set ->
+        if (set != KanaGroup.BASIC) {
+          Text(set.title, style = MaterialTheme.typography.titleSmall, color = Garden.Moss, modifier = Modifier.padding(start = 12.dp, top = 14.dp))
+        }
+        script.grid(set).forEach { (row, cells) ->
+          val rowChars = cells.filterNotNull().map { it.char }
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            RowLabel(row, active = selecting, allSelected = rowChars.all { it in selected }) { toggle(rowChars) }
+            cells.forEach { kana ->
+              Box(Modifier.weight(1f)) {
+                if (kana != null) {
+                  KanaCell(kana, progress[kana.char] ?: KanaProgress(), isSelected = kana.char in selected, selecting = selecting) {
+                    if (selecting) toggle(listOf(kana.char)) else detail = kana.char
+                  }
                 }
               }
             }
@@ -130,7 +136,7 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
 
   detail?.let { char ->
     KanaDetailSheet(
-      kana = Hiragana[char],
+      kana = script[char],
       progress = progress[char] ?: KanaProgress(),
       strokes = app.strokes[char],
       speaker = app.speaker,
@@ -164,7 +170,7 @@ private fun RowLabel(row: KanaRow, active: Boolean, allSelected: Boolean, onClic
 private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, selecting: Boolean, onClick: () -> Unit) {
   val shape = RoundedCornerShape(14.dp)
   Column(
-    Modifier.fillMaxWidth().aspectRatio(0.95f).clip(shape)
+    Modifier.fillMaxWidth().aspectRatio(if (kana.group == KanaGroup.COMBO) 1.6f else 0.95f).clip(shape)
       .background(if (isSelected) Garden.MatchaSoft else Garden.Card)
       .border(2.dp, if (isSelected) Garden.Matcha else Color.Transparent, shape)
       .clickable(role = if (selecting) Role.Checkbox else Role.Button, onClick = onClick)
@@ -175,7 +181,7 @@ private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, se
     Text(kana.char, fontSize = 24.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 30.sp)
     Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
     Spacer(Modifier.height(4.dp))
-    ScoreBar(progress.overall, Modifier.fillMaxWidth())
+    ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth())
   }
 }
 

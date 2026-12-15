@@ -1,8 +1,7 @@
 package io.github.angusblance.learnjapanese.data
 
-data class Word(val kana: String, val meaning: String) {
-  val chars: List<String> get() = kana.map { it.toString() }
-}
+/** A word to type. Its kana are found with [KanaScript.split], so combinations like きゃ work too. */
+data class Word(val kana: String, val meaning: String)
 
 /** Everyday words written only with the 46 basic hiragana (no dakuten or small kana). */
 object Words {
@@ -24,7 +23,4 @@ object Words {
     Word("みかん", "mandarin"), Word("せんせい", "teacher"),
     Word("おかあさん", "mother"),
   )
-
-  /** Words whose every character is in [pool]. */
-  fun usableWith(pool: Set<String>): List<Word> = all.filter { w -> w.chars.all { it in pool } }
 }
