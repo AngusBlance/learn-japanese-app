@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog (waiting for the word list) |
+| **Status** | backlog (first words received) |
 | **Branch** | `feat/words-tab` (from `main`) |
 | **PR** | - |
 | **Related** | S-010 (spacing, shared with kana), S-012 (notes and quizzes), S-005/S-006 (katakana, dakuten: many book words need them) |
@@ -19,6 +19,40 @@ Done looks like:
 - Auto practice works on the weakest words.
 - "Choose words" lets you pick a chapter.
 - Lessons and Stages work for words just like for kana.
+
+## First words: greetings (owner's textbook, p. 32)
+
+The owner, 2026-12-16: "This is also the very first words we will add."
+
+| Kana | Book romaji | Meaning |
+|---|---|---|
+| おはよう。 | Ohayoo. | Good morning. |
+| おはよう ございます。 | Ohayoo gozaimasu. | Good morning. (polite) |
+| こんにちは。 | Konnichiwa. | Good afternoon. |
+| こんばんは。 | Konbanwa. | Good evening. |
+| さようなら。 | Sayoonara. | Good-bye. |
+| おやすみ(なさい)。 | Oyasumi (nasai). | Good night. |
+| ありがとう。 | Arigatoo. | Thank you. |
+| ありがとう ございます。 | Arigatoo gozaimasu. | Thank you. (polite) |
+| すみません。 | Sumimasen. | Excuse me.; I'm sorry. |
+| いいえ。 | Iie. | No.; Not at all. |
+| いってきます。 | Itte kimasu. | I'll go and come back. |
+| いってらっしゃい。 | Itterasshai. | Please go and come back. |
+| ただいま。 | Tadaima. | I'm home. |
+| おかえり(なさい)。 | Okaeri (nasai). | Welcome home. |
+| いただきます。 | Itadakimasu. | Thank you for the meal. (before eating) |
+| ごちそうさま(でした)。 | Gochisoosama (deshita). | Thank you for the meal. (after eating) |
+| はじめまして。 | Hajimemashite. | How do you do? |
+| 〜です。 | ... desu. | I am .... |
+| よろしく おねがいします。 | Yoroshiku onegai shimasu. | Nice to meet you. |
+
+Notes for building this set:
+- **The book's note:** the last syllable of こんにちは and こんばんは is written は but read *wa*.
+- **Kana these need:** が/ご/ざ/だ/ば/じ/で, small っ and small ゃ (いってらっしゃい). So S-006 lands first, or these show romaji under kana not learnt yet (question 3).
+- **Long vowels:** the book writes them doubled (*ohayoo*, *arigatoo*, *sayoonara*). Typing should accept *ohayoo*, *ohayou* and *ohayō*.
+- **Optional parts in brackets:** (なさい) and (でした) are optional. Store a short and a long form, and accept either.
+- **No `meaning` gaps:** 〜です is a pattern, not a word. Treat it as a phrase card ("I am …"), or move it to a grammar note (S-012).
+- **What goes in the repo:** only this transcribed list; book scans stay out.
 
 ## Scope
 
@@ -69,14 +103,15 @@ Done looks like:
 
 ## Open questions
 
-1. **Which book, and in what form will the words come?** (a pasted list, a photo of the vocab page, a CSV) *Recommendation:* paste or photo per chapter; I'll transcribe it into the JSON and you check it. (answer: pending)
+1. **Which book, and in what form will the words come?** (answer, 2026-12-16: photos of the textbook pages; greetings first. I transcribe, the owner checks.)
 2. **Kanji: show them, quiz them, or ignore them for now?** *Recommendation:* show kanji beside the kana for reference, but quiz only kana/romaji/meaning until kanji is its own story. (answer: pending)
 3. **Words with kana you haven't learnt** (katakana, が, きゃ): hide them, or allow them with the reading shown? *Recommendation:* allow them, with romaji shown under unknown kana. Hiding would gut the book list until S-005/S-006 are done. (answer: pending)
 4. **Keep the current 57 starter words?** *Recommendation:* keep them as a "Starter" set under the book chapters. (answer: pending)
 
 ## Checklist
 
-- [ ] Owner sends the first chapter(s) of words; open questions answered
+- [x] Owner sends the first words (greetings, 2026-12-16)
+- [ ] Owner checks the transcription above; open questions 2-4 answered
 - [ ] Generalise progress from kana to items (kana + words) with a saved-file migration; existing kana progress loads unchanged (unit test with an old file)
 - [ ] Word list asset + importer script; first chapter imported and checked by the owner
 - [ ] Word skills and exercises: word→meaning, meaning→word, type the romaji, sound→word
@@ -97,3 +132,4 @@ Done looks like:
 ## Context log
 
 - 2026-12-15: Rewritten from the backlog stub after the owner described it: words come from a beginner book they're using, practised in every direction with the same scoring as the kana. Waiting for the word list.
+- 2026-12-16: Owner sent the greetings page as the very first words. Transcribed above (19 phrases). Most need dakuten or small kana, which ties this to S-006.

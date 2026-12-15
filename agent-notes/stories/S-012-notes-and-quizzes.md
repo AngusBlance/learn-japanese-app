@@ -6,7 +6,7 @@
 | **Status** | backlog |
 | **Branch** | `feat/notes` (from `main`) |
 | **PR** | - |
-| **Related** | S-007 (words), S-010 (spacing) |
+| **Related** | S-007 (words), S-010 (spacing), S-016 (hiragana theory: first content) |
 
 ## Goal
 

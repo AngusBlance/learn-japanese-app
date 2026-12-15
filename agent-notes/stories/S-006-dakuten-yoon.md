@@ -13,7 +13,7 @@
 As a learner, I want to learn every hiragana sound from my book, not just the basic 46, so that I can read real words.
 
 Done looks like this:
-- The Kana screen shows the full set from the owner's textbook (`images/17-book-dakuten-handakuten.png`, `images/18-book-yoon-sokuon.png`): the basic 46, then 25 voiced/p-sounds, then 33 combinations.
+- The Kana screen shows the full set from the owner's textbook (pp. 21-23, transcribed below; scans aren't kept in the repo): the basic 46, then 25 voiced/p-sounds, then 33 combinations.
 - Each new item has the same per-skill stats, exercises and Stages support as the basic kana.
 - Small っ and long vowels are taught too.
 
@@ -51,7 +51,7 @@ The book marks ぢ and づ: they sound the same as じ and ず.
 
 **4. Double consonants: small っ.** It doubles the next consonant: かった *katta* (won) vs かた *kata* (shoulder); さっか *sakka*, はっぱ *happa*, ざっし *zasshi*. A double *n* is written ん + an n-kana: さんねん *sannen*, あんない *annai*.
 
-**5. Long vowels.** The same vowel twice is held about twice as long, and that can change the word. (The page is cut off here; ask for the next page.)
+**5. Pronunciation theory** (long vowels, how ん sounds, dropped vowels, pitch accent): see S-016. These are explanations rather than new characters.
 
 ## Scope
 
@@ -84,7 +84,7 @@ The book marks ぢ and づ: they sound the same as じ and ず.
 1. **Unlock after the basic 46, or available any time?** *Recommendation:* show them on the grid any time; Auto practice brings each in once its base kana is ≥ 60% (が after か, きゃ after き and や). (answer: pending)
 2. **Romaji for ぢ/づ and the y-sounds?** *Recommendation:* show the book's spelling (ji, zu, sha, cha, ja) and also accept the others when typing (di/du, sya/sha, tya/cya, zya/jya). (answer: pending)
 3. **Drawing yōon?** *Recommendation:* drawing exercises only for single kana (including が…ぽ, judged with the dakuten as extra strokes); yōon are practised by reading, listening and typing. (answer: pending)
-4. **Small っ and long vowels as grid items or in words?** *Recommendation:* not grid tiles; teach them through short words (かった/かた, おばさん/おばあさん) in a "special sounds" stage, which ties into S-007 Words. (answer: pending)
+4. **Small っ and long vowels as grid items or in words?** *Recommendation:* not grid tiles. Teach them in S-016's theory notes and quizzes and through short word pairs (かった/かた, おばさん/おばあさん). (answer: pending)
 
 ## Checklist
 
@@ -94,7 +94,7 @@ The book marks ぢ and づ: they sound the same as じ and ず.
 - [ ] Grid: sections under the basic table, as in the book; per-item stats sheet works for pairs
 - [ ] Session building and Stages include the new items, following the unlock rule
 - [ ] Extend the handwriting bench to voiced kana; drawing marking stays fair (regression test)
-- [ ] Small っ / long vowels, per question 4
+- [ ] Small っ / long vowels, per question 4 (with S-016)
 - [ ] Bot plays sessions with the new items on the emulator; screenshots of the grid and each exercise type
 
 ### Sign-off (every story; do not remove)
@@ -110,4 +110,5 @@ The book marks ぢ and づ: they sound the same as じ and ず.
 ## Context log
 
 - 2026-12-15: Stub written while setting up stories.
-- 2026-12-16: Owner sent two textbook pages ("These should complete hiragana"): diacritics, contracted sounds, small っ, ん + n, long vowels. Story fleshed out from them; the pages are saved as `images/17-…` and `images/18-…`.
+- 2026-12-16: Owner sent two textbook pages ("These should complete hiragana"): diacritics, contracted sounds, small っ, ん + n, long vowels. Story fleshed out from them; the tables are transcribed here.
+- 2026-12-16: Owner sent page 23 (long vowels, ん, dropped vowels, pitch accent) and asked for the theory as its own story: S-016. The book scans were removed from `images/`; the transcription above is enough, and only the transcribed content stays in the repo.
