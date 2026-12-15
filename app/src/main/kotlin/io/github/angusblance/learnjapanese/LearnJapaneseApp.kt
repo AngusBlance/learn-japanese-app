@@ -2,6 +2,7 @@ package io.github.angusblance.learnjapanese
 
 import android.app.Application
 import android.content.Context
+import io.github.angusblance.learnjapanese.data.HandwritingReader
 import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
@@ -12,6 +13,13 @@ import java.io.File
 class LearnJapaneseApp : Application() {
   val progress: ProgressRepository by lazy { ProgressRepository(File(filesDir, "kana-progress.json")) }
   val speaker: Speaker by lazy { Speaker(this) }
+  /** ML Kit handwriting reader for drawing exercises; its model starts downloading at launch. */
+  val handwriting: HandwritingReader by lazy { HandwritingReader() }
+
+  override fun onCreate() {
+    super.onCreate()
+    handwriting.prepare()
+  }
   /** How many questions a session has, chosen on the Kana screen. */
   var sessionLength: Int
     get() = getSharedPreferences("settings", MODE_PRIVATE).getInt("sessionLength", SessionBuilder.DEFAULT_LENGTH)

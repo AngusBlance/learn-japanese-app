@@ -1,0 +1,79 @@
+package io.github.angusblance.learnjapanese
+
+import io.github.angusblance.learnjapanese.data.Pt
+import io.github.angusblance.learnjapanese.data.Stroke
+import io.github.angusblance.learnjapanese.data.StrokeData
+import io.github.angusblance.learnjapanese.lesson.DrawingJudge
+import io.github.angusblance.learnjapanese.lesson.StrokeMatch
+import io.github.angusblance.learnjapanese.lesson.StrokeMatcher
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Guards drawing marking against the handwriting bench (tools/handwriting_bench): ~1,000 dummy
+ * drawings in 9 categories plus the owner's real drawings, with ML Kit's answers recorded from the
+ * emulator (recorded_mlkit_seed7.json), so the whole DrawingJudge runs on the JVM.
+ * Thresholds sit a little under what was measured on 2026-12-15; see agent-notes/research/handwriting-marking.md.
+ */
+class HandwritingRegressionTest {
+  private val ref = StrokeData.parse(File("src/main/assets/${StrokeData.ASSET}").readText())
+  private val data = File("../tools/handwriting_bench/data")
+
+  private fun strokes(e: JsonElement): List<Stroke> =
+    e.jsonArray.map { s -> s.jsonArray.map { p -> p.jsonArray.let { Pt(it[0].jsonPrimitive.float, it[1].jsonPrimitive.float) } } }
+
+  private class Sample(val id: String, val target: String, val category: String, val strokes: List<Stroke>, val shouldPass: Boolean)
+
+  private val samples by lazy {
+    Json.parseToJsonElement(data.resolve("dataset.json").readText()).jsonObject.getValue("samples").jsonArray.map {
+      val o = it.jsonObject
+      Sample(
+        o.getValue("id").jsonPrimitive.content, o.getValue("target").jsonPrimitive.content, o.getValue("category").jsonPrimitive.content,
+        strokes(o.getValue("strokes")), o.getValue("expect").jsonObject.getValue("should_pass").jsonPrimitive.boolean,
+      )
+    }
+  }
+  private val mlkit by lazy {
+    Json.parseToJsonElement(data.resolve("recorded_mlkit_seed7.json").readText()).jsonArray.associate {
+      it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject.getValue("candidates").jsonArray.map { c -> c.jsonPrimitive.content }
+    }
+  }
+
+  private fun rates(judge: (Sample) -> StrokeMatch): Pair<Float, Float> {
+    val good = samples.filter { it.category in setOf("clean", "natural") }
+    val bad = samples.filter { !it.shouldPass && it.category != "messy" }
+    return good.count { judge(it).passed } / good.size.toFloat() to bad.count { !judge(it).passed } / bad.size.toFloat()
+  }
+
+  @Test fun `the owner's real drawings pass (they scored 4-35 percent before)`() {
+    Json.parseToJsonElement(data.resolve("owner_samples.json").readText()).jsonObject.getValue("samples").jsonArray.forEach {
+      val o = it.jsonObject
+      val target = o.getValue("target").jsonPrimitive.content
+      val shape = StrokeMatcher.match(strokes(o.getValue("strokes")), ref.getValue(target))
+      val read = o.getValue("mlkit_candidates").jsonArray.map { c -> c.jsonPrimitive.content }
+      val judged = DrawingJudge.judge(shape, target, read)
+      assertTrue("$target: structure ${shape.issues}", shape.structureOk)
+      assertTrue("$target: ${judged.score} ${judged.issues}", judged.passed)
+    }
+  }
+
+  @Test fun `with ML Kit, good drawings pass and bad ones fail`() {
+    val (accept, reject) = rates { DrawingJudge.judge(StrokeMatcher.match(it.strokes, ref.getValue(it.target)), it.target, mlkit.getValue(it.id)) }
+    assertTrue("accepted $accept of good drawings", accept >= 0.94f)   // measured 0.96
+    assertTrue("rejected $reject of bad drawings", reject >= 0.97f)    // measured 0.99
+  }
+
+  @Test fun `without ML Kit (model not downloaded yet), the stroke matcher alone is still fair`() {
+    val (accept, reject) = rates { DrawingJudge.judge(StrokeMatcher.match(it.strokes, ref.getValue(it.target)), it.target, null) }
+    assertTrue("accepted $accept of good drawings", accept >= 0.97f)   // measured 1.00
+    assertTrue("rejected $reject of bad drawings", reject >= 0.90f)    // measured 0.93-0.94 (look-alike kana get through)
+  }
+}

@@ -5,131 +5,184 @@ import io.github.angusblance.learnjapanese.data.Stroke
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 data class StrokeMatch(
-  /** 0..1 similarity to the correct character. */
+  /** 0..1 how closely the drawing matches the correct character. */
   val score: Float,
-  /** Score of each correct stroke, in stroke order (0 if it was missing). */
+  /** Shape score of each correct stroke, in stroke order (0 if it was missing). */
   val strokeScores: List<Float>,
   /** Plain-language problems, e.g. "Stroke 2 is drawn backwards". */
   val issues: List<String>,
+  val countOk: Boolean = true,
+  val orderOk: Boolean = true,
+  val directionOk: Boolean = true,
 ) {
   val passed: Boolean get() = score >= StrokeMatcher.PASS
+  /** Right number of strokes, in the right order and direction. */
+  val structureOk: Boolean get() = countOk && orderOk && directionOk
 }
 
 /**
- * Scores a drawn character against the correct strokes, without ML.
+ * Scores a drawn character against the correct (KanjiVG) strokes, without ML. Version 2.
  *
- * Both drawings are centred and scaled to the same size (so position and size on the grid don't
- * matter, but the strokes' layout relative to each other does). Each stroke is resampled to evenly
- * spaced points and compared point by point with the stroke at the same position in stroke order.
- * Comparing in order means drawing direction and stroke order count. Overall score blends the
- * average stroke with the worst one, so one badly wrong stroke can't hide behind good ones.
+ * Real handwriting differs from KanjiVG mostly in proportions and layout (a compact き, a long
+ * tail on い), not in what each stroke looks like. So each stroke's **shape** is compared on its
+ * own scale (centred and scaled by its own size, matched with dynamic time warping so speed and
+ * point spacing don't matter), and the **layout** (where stroke centres sit relative to each other)
+ * is checked separately and leniently. Score = 65% shape + 35% layout.
  *
- * Constants were tuned on simulated handwriting (the correct strokes with random skew, scaling and
- * wobble): careful drawings pass ~98%, sloppy ones ~50%, and no drawing of a different kana passes.
+ * Stroke order and direction are only flagged when they're clearly wrong: another order must fit
+ * clearly better, or a stroke must match clearly better reversed. Any count/order/direction problem
+ * caps the score just under a pass.
+ *
+ * Weakness (measured in tools/handwriting_bench): it's lenient on look-alike kana (ね/れ/わ, る/ろ,
+ * し/く), because a stroke's own-scale shape hides small endings like a loop. In the app,
+ * [DrawingJudge] pairs it with ML Kit, which reads the character, to close that gap.
+ * The Python twin used by the bench is `ours_v2` in tools/handwriting_bench/markers.py; keep them in step.
  */
 object StrokeMatcher {
   const val PASS = 0.6f
   /** Highest score for a wrong stroke count, direction or order: always just under a pass. */
-  private const val STRUCTURE_CAP = 0.55f
-  /** Average point distance (as a fraction of character size) at which a stroke scores 0. */
-  private const val ZERO_AT = 0.25f
-  private const val POINTS = 24
+  const val STRUCTURE_CAP = 0.55f
+  private const val POINTS = 32
+  private const val BAND = 6
+  /** Smallest stroke radius (fraction of character size) used for scaling, so dots don't blow up. */
+  private const val RADIUS_FLOOR = 0.06f
+  /** Mean DTW distance (in stroke radii) at which a stroke's shape scores 0. */
+  private const val SHAPE_ZERO = 0.55f
+  /** Mean stroke-centre error (fraction of character size) at which layout scores 0. */
+  private const val LAYOUT_ZERO = 0.3f
+  private const val ORDER_MARGIN = 0.12f
+  private const val BACKWARDS_MARGIN = 0.25f
+  private const val MIN_STROKE_FOR_DIRECTION = 0.07f
+  private const val OFF_BELOW = 0.45f
 
   fun match(user: List<Stroke>, reference: List<Stroke>): StrokeMatch {
-    val drawn = user.filter { it.isNotEmpty() }
-    if (drawn.isEmpty()) return StrokeMatch(0f, reference.map { 0f }, listOf("Nothing drawn"))
-    val u = normalize(drawn).map { resample(it) }
-    val r = normalize(reference).map { resample(it) }
-    return if (u.size == r.size) sameCount(u, r) else differentCount(u, r)
-  }
+    val u = charNorm(user.filter { it.isNotEmpty() })
+    val r = charNorm(reference)
+    if (u.isEmpty()) return StrokeMatch(0f, List(r.size) { 0f }, listOf("Nothing drawn yet"), countOk = false)
 
-  private fun sameCount(u: List<Stroke>, r: List<Stroke>): StrokeMatch {
+    if (u.size != r.size) {
+      val sims = r.map { ref -> u.maxOf { s -> shape(s, ref).let { max(it.first, it.second) } } }
+      return StrokeMatch(
+        score = min(0.5f, 0.8f * sims.sum() / max(u.size, r.size)),
+        strokeScores = sims,
+        issues = listOf("This kana has ${r.size} stroke${if (r.size == 1) "" else "s"}, you drew ${u.size}"),
+        countOk = false,
+      )
+    }
+
+    val n = r.size
+    val fwd = Array(n) { FloatArray(n) }
+    val bwd = Array(n) { FloatArray(n) }
+    for (i in 0 until n) for (j in 0 until n) shape(u[i], r[j]).let { fwd[i][j] = it.first; bwd[i][j] = it.second }
+
+    var orderOk = true
+    if (n in 2..5) {
+      val inOrder = (0 until n).map { fwd[it][it] }.average().toFloat()
+      val best = permutations(n).maxBy { p ->
+        (0 until n).map { fwd[it][p[it]] }.average() + 0.5 * layout(u, p.map { r[it] })
+      }
+      val permShape = (0 until n).map { fwd[it][best[it]] }.average().toFloat()
+      if (best != (0 until n).toList() && permShape > inOrder + ORDER_MARGIN) orderOk = false
+    }
+
     val issues = mutableListOf<String>()
-    var scores = u.indices.map { i ->
-      val forward = sim(distance(u[i], r[i]))
-      val backward = sim(distance(u[i].reversed(), r[i]))
-      if (backward - forward > 0.25f) {
+    var directionOk = true
+    for (i in 0 until n) {
+      if (bwd[i][i] > fwd[i][i] + BACKWARDS_MARGIN && length(u[i]) > MIN_STROKE_FOR_DIRECTION) {
+        directionOk = false
         issues += "Stroke ${i + 1} is drawn backwards"
-        backward * 0.5f
-      } else {
-        forward
       }
     }
+    if (!orderOk) issues.add(0, "Right shape, but the strokes are in the wrong order")
 
-    if (u.size in 2..5) {
-      val best = bestOrder(u, r)
-      if (best.average() - scores.average() > 0.2f) {
-        issues.clear()
-        issues += "Right shape, but the strokes are in the wrong order"
-        scores = best.map { it * 0.7f }
-      }
-    }
-    scores.forEachIndexed { i, s ->
-      if (s < 0.4f && issues.none { it.startsWith("Stroke ${i + 1} ") } && issues.none { "order" in it }) {
-        issues += "Stroke ${i + 1} is off"
-      }
-    }
-    var score = 0.6f * scores.average().toFloat() + 0.4f * scores.min()
-    // A good-looking character with a backwards stroke or the wrong order is still a miss.
-    if (issues.any { "backwards" in it || "order" in it }) score = min(score, STRUCTURE_CAP)
-    return StrokeMatch(score, scores, issues)
+    val perStroke = (0 until n).map { fwd[it][it] }
+    if (orderOk && directionOk) perStroke.forEachIndexed { i, s -> if (s < OFF_BELOW) issues += "Stroke ${i + 1} is off" }
+    val raw = 0.65f * perStroke.average().toFloat() + 0.35f * layout(u, r)
+    return StrokeMatch(
+      score = if (orderOk && directionOk) raw else min(raw, STRUCTURE_CAP),
+      strokeScores = perStroke,
+      issues = issues,
+      orderOk = orderOk,
+      directionOk = directionOk,
+    )
   }
 
-  private fun differentCount(u: List<Stroke>, r: List<Stroke>): StrokeMatch {
-    val used = mutableSetOf<Int>()
-    val scores = r.map { ref ->
-      val best = u.indices.filter { it !in used }.maxByOrNull { sim(distance(u[it], ref)) }
-      if (best == null) 0f else { used += best; sim(distance(u[best], ref)) }
-    }
-    val score = min(scores.sum() / max(u.size, r.size) * 0.8f, STRUCTURE_CAP)
-    val plural = if (r.size == 1) "stroke" else "strokes"
-    return StrokeMatch(score, scores, listOf("This kana has ${r.size} $plural, you drew ${u.size}"))
-  }
-
-  /** Per-stroke scores under the best pairing of drawn strokes to correct strokes. */
-  private fun bestOrder(u: List<Stroke>, r: List<Stroke>): List<Float> =
-    permutations(u.indices.toList())
-      .map { perm -> r.indices.map { i -> sim(distance(u[perm[i]], r[i])) } }
-      .maxBy { it.sum() }
-
-  private fun permutations(items: List<Int>): List<List<Int>> =
-    if (items.size <= 1) listOf(items)
-    else items.flatMap { first -> permutations(items - first).map { listOf(first) + it } }
-
-  private fun sim(d: Float) = (1f - d / ZERO_AT).coerceIn(0f, 1f)
-
-  private fun distance(a: Stroke, b: Stroke): Float =
-    a.indices.map { hypot(a[it].x - b[it].x, a[it].y - b[it].y) }.average().toFloat()
-
-  /** Centre the whole character on (0,0) and scale its larger side to 1. */
-  fun normalize(strokes: List<Stroke>): List<Stroke> {
+  /** Centre the whole character on its bounding box and scale its longer side to 1. */
+  private fun charNorm(strokes: List<Stroke>): List<Stroke> {
     val all = strokes.flatten()
+    if (all.isEmpty()) return emptyList()
     val minX = all.minOf { it.x }; val maxX = all.maxOf { it.x }
     val minY = all.minOf { it.y }; val maxY = all.maxOf { it.y }
+    val size = max(max(maxX - minX, maxY - minY), 1e-6f)
     val cx = (minX + maxX) / 2; val cy = (minY + maxY) / 2
-    val scale = max(max(maxX - minX, maxY - minY), 1e-3f)
-    return strokes.map { s -> s.map { Pt((it.x - cx) / scale, (it.y - cy) / scale) } }
+    return strokes.map { s -> s.map { Pt((it.x - cx) / size, (it.y - cy) / size) } }
   }
 
-  /** [POINTS] points evenly spaced along the stroke's length. */
-  fun resample(stroke: Stroke, n: Int = POINTS): Stroke {
-    if (stroke.size == 1) return List(n) { stroke[0] }
-    val seg = stroke.zipWithNext { a, b -> hypot(b.x - a.x, b.y - a.y) }
-    val total = seg.sum()
-    if (total == 0f) return List(n) { stroke[0] }
-    val out = mutableListOf(stroke.first())
-    var acc = 0f
-    var i = 0
-    for (k in 1 until n - 1) {
-      val target = total * k / (n - 1)
-      while (i < seg.size - 1 && acc + seg[i] < target) { acc += seg[i]; i++ }
-      val t = if (seg[i] > 0f) min(1f, (target - acc) / seg[i]) else 0f
-      val a = stroke[i]; val b = stroke[i + 1]
-      out += Pt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+  /** Forward and backward shape similarity (0..1) of one drawn stroke against one correct stroke. */
+  private fun shape(user: Stroke, ref: Stroke): Pair<Float, Float> {
+    val a = strokeNorm(user)
+    val b = strokeNorm(ref)
+    val f = max(0f, 1 - dtw(a, b) / SHAPE_ZERO)
+    val back = max(0f, 1 - dtw(a.asReversed(), b) / SHAPE_ZERO)
+    return f to back
+  }
+
+  private fun strokeNorm(s: Stroke): List<Pt> {
+    val p = resample(s, POINTS)
+    val cx = p.map { it.x }.average().toFloat()
+    val cy = p.map { it.y }.average().toFloat()
+    val r = max(sqrt(p.map { (it.x - cx) * (it.x - cx) + (it.y - cy) * (it.y - cy) }.average()).toFloat(), RADIUS_FLOOR)
+    return p.map { Pt((it.x - cx) / r, (it.y - cy) / r) }
+  }
+
+  private fun dtw(a: List<Pt>, b: List<Pt>): Float {
+    val n = a.size; val m = b.size
+    val d = Array(n + 1) { FloatArray(m + 1) { Float.POSITIVE_INFINITY } }
+    d[0][0] = 0f
+    for (i in 1..n) {
+      for (j in max(1, i - BAND)..min(m, i + BAND)) {
+        val c = hypot(a[i - 1].x - b[j - 1].x, a[i - 1].y - b[j - 1].y)
+        d[i][j] = c + min(d[i - 1][j], min(d[i][j - 1], d[i - 1][j - 1]))
+      }
     }
-    out += stroke.last()
-    return out
+    return d[n][m] / (n + m)
+  }
+
+  /** 0..1: do the stroke centres sit in the same places relative to each other? */
+  private fun layout(u: List<Stroke>, r: List<Stroke>): Float {
+    if (u.size <= 1) return 1f
+    val uc = u.map { centre(resample(it, POINTS)) }
+    val rc = r.map { centre(resample(it, POINTS)) }
+    val um = centre(uc); val rm = centre(rc)
+    val err = uc.indices.map { i -> hypot((uc[i].x - um.x) - (rc[i].x - rm.x), (uc[i].y - um.y) - (rc[i].y - rm.y)) }.average().toFloat()
+    return max(0f, 1 - err / LAYOUT_ZERO)
+  }
+
+  private fun centre(p: List<Pt>) = Pt(p.map { it.x }.average().toFloat(), p.map { it.y }.average().toFloat())
+
+  private fun length(s: Stroke) = s.zipWithNext { a, b -> hypot(b.x - a.x, b.y - a.y) }.sum()
+
+  fun resample(s: Stroke, n: Int): List<Pt> {
+    if (s.size < 2) return List(n) { s.firstOrNull() ?: Pt(0f, 0f) }
+    val cum = FloatArray(s.size)
+    for (i in 1 until s.size) cum[i] = cum[i - 1] + hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y)
+    val total = cum.last()
+    if (total == 0f) return List(n) { s[0] }
+    var k = 1
+    return List(n) { idx ->
+      val t = total * idx / (n - 1)
+      while (k < s.size - 1 && cum[k] < t) k++
+      val seg = cum[k] - cum[k - 1]
+      val f = if (seg == 0f) 0f else ((t - cum[k - 1]) / seg).coerceIn(0f, 1f)
+      Pt(s[k - 1].x + f * (s[k].x - s[k - 1].x), s[k - 1].y + f * (s[k].y - s[k - 1].y))
+    }
+  }
+
+  private fun permutations(n: Int): List<List<Int>> {
+    if (n == 1) return listOf(listOf(0))
+    return permutations(n - 1).flatMap { p -> (0..p.size).map { i -> p.toMutableList().apply { add(i, n - 1) } } }
   }
 }
