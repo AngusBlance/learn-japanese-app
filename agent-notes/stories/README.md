@@ -1,0 +1,18 @@
+# Stories
+
+One file per feature: goal, scope, context, open questions, a checklist, and a context log any session can resume from. The workflow is the `story` skill (`~/.claude/skills/story/SKILL.md`). In this repo, stories live here and are committed, so cloud sessions see them too. Copy [template.md](template.md) for new ones. IDs count up and are never reused.
+
+**Sign-off gate:** a story's branch merges into `main` only after the owner has tried the PR's preview APK and said so in their own words. `main` is what's on their phone. See the `ship-release` skill.
+
+| ID | Title | Status | Branch / PR |
+|---|---|---|---|
+| [S-001](S-001-kana-trainer.md) | Hiragana trainer: grid, per-skill progress, lessons | merged (before stories) | `da917fc` |
+| [S-002](S-002-drawing-scoring.md) | Score drawings against KanjiVG stroke order | merged (before stories) | `3186bea` |
+| [S-003](S-003-writing-and-length.md) | Regular writing practice + session length picker | merged (before stories) | `ccad512` |
+| [S-004](S-004-stages-mode.md) | Stages mode | in progress | `feat/stages-mode` |
+| [S-005](S-005-katakana.md) | Katakana | backlog | - |
+| [S-006](S-006-dakuten-yoon.md) | Dakuten, handakuten and yōon (が, ぱ, きゃ) | backlog | - |
+| [S-007](S-007-words-tab.md) | Words tab | backlog | - |
+| [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
+| [S-009](S-009-progress-tab.md) | Progress tab | backlog | - |
+| [S-010](S-010-daily-review.md) | Daily review and spaced repetition | backlog | - |

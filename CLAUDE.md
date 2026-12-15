@@ -41,9 +41,15 @@ See `.claude/skills/android-cli/SKILL.md` for the full `android` CLI (UI inspect
 
 Every push to `main` runs `.github/workflows/build.yml`: unit tests → signed release APK → GitHub Release `v0.1.<run>` with the APK attached. The owner installs it from the repo's Releases page on their phone. `versionCode` = CI run number, so each build installs as an update. Never change the signing key, or the installed app can't be updated.
 
+PRs build a signed **preview pre-release** `v0.1.<run>-pr<N>` the owner can install to try a change. **Work goes on a branch + PR, and merges to `main` only after the owner signs off** (see the `ship-release` and `story` skills). Docs-only changes (`agent-notes/`, `*.md`, `.claude/`) skip CI.
+
+## Agent notes, stories and skills
+
+Start every task with `agent-notes/README.md`: it explains the layout (vision, decisions log, glossary, reference images, **stories** with checklists and context logs, skills). Feature work has a story in `agent-notes/stories/`. Keep it updated as you go. Project skills live in `.claude/skills/`: `emulator-test`, `ship-release`, `add-exercise`, `android-cli`.
+
 ## App structure
 
-Product vision, reference screenshots and the chosen look ("Matcha Garden", direction A) are in `agent-notes/`. Read `agent-notes/README.md` before UI or lesson work.
+Product vision, reference screenshots and the chosen look ("Matcha Garden", direction A) are in `agent-notes/vision.md` and `agent-notes/images/`.
 
 - `data/`: `Hiragana` table (46 basic kana + gojūon grid), `Skill` enum, `KanaProgress` (a score per skill, and `overall` = weighted average of all skills), `ProgressRepository` (JSON file in app storage, saved after every answer), `Words`, `Speaker` (Japanese TTS).
 - `data/Strokes.kt` + `assets/strokes/hiragana.json`: correct strokes per kana from KanjiVG (CC BY-SA, credit shown in the stats sheet; regenerate with `tools/kanjivg_to_json.py`).
@@ -51,4 +57,4 @@ Product vision, reference screenshots and the chosen look ("Matcha Garden", dire
 - `lesson/`: `SessionBuilder` (auto pool = weakest started kana + up to 3 new ones in gojūon order (5 in 50-question sessions); every 3rd slot is a drawing (traced with the ghost until Tracing ≥ 50%, then from memory), other slots pick by weakest skill, unlocking Reading → Recall/Typing → Listening; session length 10/20/30/50 is chosen on the Kana screen and saved in SharedPreferences), `Exercise` types, `RomajiInput` (checks as you type).
 - `ui/`: `HomeScreen` (bottom nav; Words/Speaking/Progress are placeholders), `kana/` (grid, choose mode, per-kana stats sheet), `lesson/` (one composable per exercise type, drawing canvas, summary).
 
-UI testing on the emulator: `tools/lesson_bot.py <screenshot dir> [sessions]` plays lessons through the real UI (taps answers, types, draws the correct strokes with touch events) and screenshots each exercise type. It's built on `uiautomator dump` + `adb shell input`. On a cold-booted emulator, dismiss any "System UI isn't responding" dialog first.
+UI testing on the emulator: `tools/lesson_bot.py <screenshot dir> [sessions]` plays lessons through the real UI (`--perfect` for no deliberate typos, needed to clear typing stages; it can't hear, so disable TTS with `adb shell pm disable-user --user 0 com.google.android.tts` to test Stages end to end) (taps answers, types, draws the correct strokes with touch events) and screenshots each exercise type. It's built on `uiautomator dump` + `adb shell input`. On a cold-booted emulator, dismiss any "System UI isn't responding" dialog first.

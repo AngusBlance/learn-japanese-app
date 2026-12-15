@@ -1,60 +1,44 @@
-# Product vision & design notes
+# Agent notes
 
-Written from the owner's brief (2026-12-15). Reference images are in `images/`. Read this before building UI or lesson features.
+Working notes for coding agents (and the owner) on the Learn Japanese Android app. `CLAUDE.md` at the repo root is loaded every session and covers the toolchain, commands and code layout. This folder holds everything else: what the app is for, what's been decided, and what's being worked on.
 
-## Vibe
+## Start here
 
-`images/01-vibe-matcha-garden.png` is the target feel: **"Matcha Garden"**. Soft, airy and unhurried. Rounded cards, gentle greens, plenty of space. A five-minute daily habit rather than a grind. Calm, low pressure.
+1. Read `CLAUDE.md` (it's already in your context).
+2. Skim [vision.md](vision.md) for what the owner wants and how it should feel.
+3. Open [stories/README.md](stories/README.md) and find the story for your task. If there isn't one, write one from [stories/template.md](stories/template.md) before writing code (except for tiny fixes). If a story is `in progress`, read its whole file and context log before touching anything.
+4. Use the skills in [skills/](skills/) for the how-to.
 
-| Token | Hex |
+## Layout
+
+| Path | What it is | When to update it |
+|---|---|---|
+| [vision.md](vision.md) | The owner's product brief: vibe and palette, app structure, exercise types (mapped to reference images), knowledge model, study modes | Only when the owner changes what they want. Don't "fix" it to match the code |
+| [decisions.md](decisions.md) | Dated log of product and technical decisions, each with why | Whenever the owner decides something, or you make a call a later session might second-guess |
+| [glossary.md](glossary.md) | Japanese terms (gojūon, dakuten…) and the app's own terms (skill, pool, intro, ghost, Stages) | When a new term shows up in code or conversation |
+| [images/](images/) | The owner's reference screenshots, `01`–`10`, named by what they show. `01` is the target vibe | When the owner sends new references; number them on |
+| [stories/](stories/) | One file per feature: goal, scope, open questions, checklist, context log. `README.md` is the index | Constantly while working: tick boxes when verified, append to the context log, keep the status current |
+| [skills/](skills/) | Link to `.claude/skills/`: step-by-step skills Claude Code loads automatically (see below) | When you learn a procedure a future session would otherwise rediscover the hard way |
+
+Outside this folder:
+- `tools/` has scripts agents use: `lesson_bot.py` plays lessons on the emulator, and `kanjivg_to_json.py` regenerates the stroke data.
+- `licenses/` holds third-party credits.
+
+## Skills
+
+| Skill | Use it for |
 |---|---|
-| Rice (background) | `#F6F4EC` |
-| Matcha (accent) | `#6E8B3D` |
-| Moss (text, primary buttons) | `#2F3B24` |
-| Sand (secondary surfaces, chips) | `#DCD3BF` |
-| Hojicha (warm accent) | `#9A6B43` |
+| `emulator-test` | Boot the emulator, install, play lessons with the bot, read screenshots. Needed for any UI or lesson change |
+| `ship-release` | Branch, PR, preview APK, the owner's sign-off, merging, and checking the release on GitHub |
+| `add-exercise` | Adding or changing an exercise type, skill or stage without missing a layer |
+| `android-cli` | Full reference for the `android` command (emulator, screen, UI inspection, SDK, docs) |
+| `story` (owner's global skill) | How stories are written and worked, and the sign-off gate |
 
-Type: **Zen Kaku Gothic New**, bold for display, regular for body.
+## Ground rules
 
-## App structure
-
-- Bottom navigation bar with sections: **Kana, Words, Speaking**, etc.
-- **Only Kana is being built for now.** The other tabs are placeholders.
-- Kana overview inspiration: `images/02-hiragana-grid-inspiration.png`. It's a gojūon grid (5 columns: a/i/u/e/o), and each cell shows the kana, its romaji and a small progress bar. Empty cells are left where the gojūon has gaps (ya/yu/yo, wa/wo).
-
-## Lesson exercise types (in rough order of difficulty)
-
-1. **Kana → romaji, multiple choice** (`03`). Show a kana and pick from 4 romaji. The first time a character appears, the answer is shown.
-2. **Romaji → kana, multiple choice** (`04`). The reverse.
-3. **Pairs** (`05`). Match romaji to kana. The owner wants it **Duolingo-style: just 2 columns** (left romaji, right kana), not two grids.
-4. **Write the romaji** (`06`). Show a kana and type the answer.
-5. **Write a word** (`07`). The same as 4, but with a short word (いいえ) and its meaning shown.
-6. **Write a long string** (`08`). A long run of kana, typed through in order with the current one highlighted.
-7. **Sound → kana** (`09`). Play audio and pick the kana from 4.
-8. **Draw** (`10`). Draw the kana on a grid canvas, first with a **ghost stroke** hint (stroke order arrows), then **with no ghost hint**.
-
-The eye icon (top right of each prompt) reveals the answer.
-
-## Knowledge model
-
-- Each character has a **percent-known score**.
-- The score is made up of **separate per-skill scores**, one per direction of recall. For example:
-  - see kana → produce romaji (recognition/reading)
-  - see romaji → pick kana (recall)
-  - hear sound → pick kana (listening)
-  - write/type the romaji
-  - draw the kana (with and without the ghost hint)
-- The overall score combines these skill scores.
-
-## Study modes
-
-- **Automatic mode**: picks the characters you know least, so you work on weaknesses.
-- **Manual selection**: choose exactly what to study, e.g. the vowel row (a i u e o) or the ka row (ka ki ku ke ko). Selecting by row (and probably by individual character) is needed.
-
-## Decisions & status (2026-12-15)
-
-- Owner picked **direction A, Matcha Garden** (light gojūon grid with per-kana progress bars) from the three concepts on the design canvas (claude.ai artifact "Learn Japanese app directions").
-- Built: Kana tab with grid, **Auto practice**, **Choose kana** (tap cells or row letters), and a **per-kana stats sheet** (tap any kana: overall % + each skill's score and right/attempt counts, sound button, "Practice this").
-- Exercise types built: intro (answer shown first time), kana→romaji, romaji→kana, sound→kana, pairs (2 columns), type romaji (single / word with meaning / long run), trace with ghost, draw from memory.
-- Drawing is **scored automatically** by `StrokeMatcher` against KanjiVG stroke data (owner chose this over Google ML Kit, because it also checks stroke order and direction). The ghost shows numbered start dots and direction arrows. The score feeds the Tracing/Writing skills as a sliding value (80%+ match counts as perfect).
-- Not done yet: katakana, dakuten (が etc.), the Words/Speaking/Progress tabs.
+- **The owner signs off before anything merges to `main`.** `main` builds the release they install on their phone. A PR builds a preview APK for them to try first.
+- **Test like a user.** Run the unit tests, then use the app on the emulator and look at the screenshots. Say plainly what you verified and what you didn't.
+- **Commits look like the owner's.** Use Conventional Commits, with no `Co-Authored-By: Claude` or `Claude-Session:` lines.
+- **Big tooling goes on `/data`**, never the main drive.
+- **Never change the signing key or the app id.** Updates would break and the owner would lose their progress.
+- The owner writes casually and quickly. Read for intent, and ask only when a decision is really theirs. Record their answers in the story or in `decisions.md`.

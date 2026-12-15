@@ -1,0 +1,23 @@
+---
+name: add-exercise
+description: Add or change a lesson exercise type, a skill, or a Stages stage in the Learn Japanese app, keeping scoring, session building, Stages mode, UI and tests in step. Use for any new kind of question or change to how answers are scored.
+---
+
+# Adding or changing an exercise
+
+An exercise type touches several layers. Walk through them in order so nothing is left behind.
+
+1. **Model**: `lesson/Exercise.kt` has the sealed `Exercise` types. Add a case, or reuse one (a "type the word" question is a `TypeSequence` with a `meaning`).
+2. **Skill**: each answer is recorded against a `Skill` (`data/Progress.kt`). Reuse a skill if the exercise tests the same way of knowing a kana. A new skill needs a label, a description and a weight in `overall`, plus a row in the kana stats sheet (that one is automatic, it lists `Skill.entries`).
+3. **Mixed mode**: `SessionBuilder.build` decides how often it appears. Pairs and words/long runs have fixed slots, drawing gets every 3rd slot, and the rest go through `single()`, weighted by weakest skill. Gate new kinds behind a skill threshold so beginners aren't swamped.
+4. **Stages mode** (S-004; on `feat/stages-mode` until merged): add a `Stage` in `lesson/Stages.kt` in difficulty order, map it in `SessionBuilder.stageExercise`, and exclude it in `Stage.forLesson` when it can't work (needs several kana, needs a voice).
+5. **UI**: write a composable in `ui/lesson/` taking `(exercise, answered, record, complete)` and add it to the `when` in `LessonScreen`. Call `record(kana, skill, correct)` once per scored item (this also scores Stage points). Call `complete(Feedback(...))` once at the end.
+6. **Look**: Matcha Garden tokens are in `ui/theme/Theme.kt` (`Garden.*`), and the buttons are in `ui/Components.kt`. Big kana use `ZenKaku`. See `agent-notes/vision.md` for which reference image each exercise follows.
+7. **Tests**: add to `LearningLogicTest` (mixed sessions) and `StagesTest` (stages). Then play it on the emulator (`emulator-test` skill), and update `tools/lesson_bot.py` if the bot can't answer it yet.
+8. **Notes**: add a line to `agent-notes/decisions.md` if the owner decided something, and to `CLAUDE.md` if the layout changed.
+
+Scoring rules worth keeping:
+- A skill score moves 30% toward 1 or 0 per answer.
+- Intros (first sight) aren't scored.
+- Revealing the answer with the eye counts as wrong.
+- Drawings record `StrokeMatch.passed` with a sliding target from `Scoring.drawingTarget`.

@@ -2,9 +2,10 @@
 """Plays kana lessons on a running emulator through the real UI, for end-to-end testing.
 
 Usage (with the app open on the Kana tab, Android tools on PATH):
-  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing]
+  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect]
 
-Answers every exercise correctly (except one deliberate typo per typing exercise),
+Answers every exercise correctly (except one deliberate typo per typing exercise,
+unless --perfect),
 draws the correct KanjiVG strokes with simulated touches, reveals listening answers
 (it can't hear), and screenshots each exercise type the first time it appears.
 """
@@ -63,7 +64,7 @@ def draw(bounds, char, reverse_first=False):
     adb(" ; ".join(cmds))
 
 
-def play(shots: Path, sessions: int, reverse_second: bool):
+def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False):
     seen, drawings, log = set(), 0, []
 
     def shot(name):
@@ -73,7 +74,7 @@ def play(shots: Path, sessions: int, reverse_second: bool):
     if start:  # otherwise carry on with the lesson already open
         tap(start)
     time.sleep(1.5)
-    for _ in range(sessions * 150):  # each exercise takes ~2 steps (answer + Continue)
+    for _ in range(sessions * 400):  # each exercise takes ~2 steps (answer + Continue)
         els = dump()
         labels = [t for _, _, t in els]
         if "Session done" in labels:
@@ -110,9 +111,10 @@ def play(shots: Path, sessions: int, reverse_second: bool):
                 time.sleep(0.3)
         elif prompt in ("Type the romaji", "Type each one in order"):
             chars = [t for xy, _, t in els if t in R and 300 < xy[1] < 1800]
-            adb("input", "text", "x")  # deliberate miss on the first kana
-            time.sleep(0.4)
-            for c in chars[1:]:
+            if not perfect:
+                adb("input", "text", "x")  # deliberate miss on the first kana
+                time.sleep(0.4)
+            for c in (chars if perfect else chars[1:]):
                 adb("input", "text", R[c])
                 time.sleep(0.4)
         elif prompt in ("Trace this kana", "Draw it from memory"):
@@ -135,4 +137,5 @@ def play(shots: Path, sessions: int, reverse_second: bool):
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    play(out, int(sys.argv[2]) if len(sys.argv) > 2 else 1, "--reverse-second-drawing" in sys.argv)
+    args = [a for a in sys.argv[2:] if not a.startswith("--")]
+    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv)

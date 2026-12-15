@@ -3,7 +3,9 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['agent-notes/**', '**.md', '.claude/**', 'tools/**']
   pull_request:
+    paths-ignore: ['agent-notes/**', '**.md', '.claude/**', 'tools/**']
   workflow_dispatch:
 
 permissions:
@@ -14,7 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_CODE: ${{ github.run_number }}
-      VERSION_NAME: 0.1.${{ github.run_number }}
+      # PR builds get a "-pr<N>" suffix and are published as pre-releases for the owner to try.
+      VERSION_NAME: 0.1.${{ github.run_number }}${{ github.event_name == 'pull_request' && format('-pr{0}', github.event.number) || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,7 +35,6 @@ jobs:
         run: ./gradlew testDebugUnitTest --console=plain
 
       - name: Build signed release APK
-        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -43,6 +45,18 @@ jobs:
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           ./gradlew assembleRelease --console=plain
           cp app/build/outputs/apk/release/app-release.apk "learn-japanese-$VERSION_NAME.apk"
+
+      - name: Publish preview pre-release (PR)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          gh release create "v$VERSION_NAME" "learn-japanese-$VERSION_NAME.apk" \
+            --target "${{ github.event.pull_request.head.sha }}" \
+            --title "Preview $VERSION_NAME" \
+            --notes "Preview of PR #${{ github.event.number }}: $PR_TITLE. Installs over the current app and keeps your progress." \
+            --prerelease --latest=false
 
       - name: Publish GitHub release
         if: github.event_name != 'pull_request'
