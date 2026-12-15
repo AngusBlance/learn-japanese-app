@@ -74,5 +74,5 @@ One box per bug. Tick it only when it's fixed and verified (test + emulator, and
 
 ## Context log
 
-- 2026-12-15: Added the drawing-strictness bug from four of the owner's screenshots (こ 24%, き 6%, け 35%, い 4%, all readable).
 - 2026-12-15: Opened with the owner's typing bug (screenshot from their phone, v0.1.6, Stages → Type words). Split out of the first S-013 draft at the owner's request, so this one only collects bugs.
+- 2026-12-15: Added the drawing-strictness bug from four of the owner's screenshots (こ 24%, き 6%, け 35%, い 4%, all readable).
