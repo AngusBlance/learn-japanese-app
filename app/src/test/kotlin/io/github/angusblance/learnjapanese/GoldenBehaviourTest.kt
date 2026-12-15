@@ -5,7 +5,14 @@ import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaSet
 import io.github.angusblance.learnjapanese.data.SkillStat
+import io.github.angusblance.learnjapanese.data.ProgressRepository
+import io.github.angusblance.learnjapanese.data.Skill
+import io.github.angusblance.learnjapanese.lesson.ChoiceMode
+import io.github.angusblance.learnjapanese.lesson.DrawingJudge
 import io.github.angusblance.learnjapanese.lesson.Exercise
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
+import io.github.angusblance.learnjapanese.ui.lesson.Feedback
+import io.github.angusblance.learnjapanese.ui.lesson.LessonViewModel
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.Stage
 import java.io.File
@@ -46,6 +53,12 @@ class GoldenBehaviourTest {
     KanaSet.entries.forEach { g ->
       appendLine("grid $g: " + Hiragana.grid(g).joinToString(" | ") { (row, cells) -> "${row.name}:" + cells.joinToString("") { it?.char ?: "・" } })
     }
+    Hiragana.all.forEach { k ->
+      appendLine("item ${k.char} ${k.romaji} alts=${k.alts} ${k.row.name}/${k.column} drawable=${k.drawable} skills=${k.skills.size} needs=${Hiragana.prerequisites(k).joinToString(",") { it.char }} base=${Hiragana.unvoiced(k)?.char}")
+    }
+    listOf(listOf("H", "け"), listOf("s", "5"), listOf("ね", "れ"), listOf("ヘ", "へ"), listOf("口", "ろ"), listOf("ぱ"), listOf("きゃ", "き")).forEach {
+      appendLine("topKana $it -> ${DrawingJudge.topKana(it)}")
+    }
     val learners = listOf("new" to { _: String -> KanaProgress() }) +
       listOf(10, 46, 71, 104).flatMap { upTo -> (1..3).map { s -> "learner$s/$upTo" to learner(s * 31 + upTo, upTo) } }
     learners.forEach { (name, p) ->
@@ -70,6 +83,34 @@ class GoldenBehaviourTest {
         }
       }
     }
+    listOf("auto" to emptyList(), "mixed" to listOf("か", "が", "きゃ", "し", "じゃ")).forEach { (name, chars) ->
+      appendLine("stages $name"); append(stagesRun(chars, listening = true))
+    }
+  }
+
+  /** A whole Stages lesson through the view model, answering right/wrong in a fixed pattern. */
+  private fun stagesRun(chars: List<String>, listening: Boolean): String = buildString {
+    val repo = ProgressRepository(file = null)
+    val vm = LessonViewModel(repo, chars, LessonOptions(20, stages = true), listening, SessionBuilder(repo::get, listening, Random(9)))
+    var n = 0
+    while (!vm.finished && n < 400) {
+      val ex = vm.current!!
+      val right = n % 7 != 3
+      when (ex) {
+        is Exercise.Choice -> if (!ex.intro) vm.record(ex.target, ex.mode.skill(), right)
+        is Exercise.Pairs -> ex.kana.forEach { vm.record(it, Skill.RECOGNIZE, right) }
+        is Exercise.TypeSequence -> ex.chars.forEach { vm.record(it, Skill.TYPE, right) }
+        is Exercise.Draw -> vm.record(ex.target, if (ex.ghost) Skill.DRAW_GUIDED else Skill.DRAW, right)
+      }
+      appendLine("  ${vm.stage} ${describe(ex)} ${vm.stagePoints.toList()}")
+      vm.complete(Feedback(right, "")); vm.next(); n++
+    }
+  }
+
+  private fun ChoiceMode.skill() = when (this) {
+    ChoiceMode.KANA_TO_ROMAJI -> Skill.RECOGNIZE
+    ChoiceMode.ROMAJI_TO_KANA -> Skill.RECALL
+    ChoiceMode.SOUND_TO_KANA -> Skill.LISTEN
   }
 
   /** "かがきゃ" → か, が, きゃ (a small ゃゅょ joins the kana before it). */
