@@ -1,0 +1,42 @@
+# Learn Japanese (Android)
+
+Native Android app for learning Japanese. Kotlin + Jetpack Compose (Material 3, Navigation 3), single `app` module.
+
+## Toolchain (all on the /data drive; main drive is nearly full)
+
+Env vars are set in `~/.zshrc`. Run `source ~/.zshrc` first in non-interactive shells.
+
+| What | Where |
+|---|---|
+| JDK 21 (Temurin) | `/data/android-dev/jdk` (`JAVA_HOME`) |
+| Android SDK | `/data/android-dev/sdk` (`ANDROID_HOME`) |
+| Emulators (AVDs) | `/data/android-dev/avd` (`~/.android/avd` symlinks here) |
+| Gradle cache | `/data/android-dev/gradle-home` (`GRADLE_USER_HOME`) |
+| Release keystore + passwords | `/data/android-dev/keys/` (never commit; mirrored in GitHub secrets) |
+
+Versions: AGP 9.5.3, Gradle 9.9.4, Kotlin 2.3.20, compileSdk/targetSdk 37, minSdk 24.
+SDK package names use the new form, e.g. `platforms/android-37.0` (not `android-37`).
+
+Do not install anything onto the main drive (`/`). Put new tooling under `/data/android-dev`.
+
+## Commands
+
+```sh
+./gradlew assembleDebug                 # debug APK -> app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest             # JVM unit tests
+./gradlew connectedDebugAndroidTest     # instrumented tests (needs emulator running)
+
+android emulator start --headless medium_phone   # boot emulator (~2 min cold)
+android run --apks=app/build/outputs/apk/debug/app-debug.apk
+android screen capture -o <file>.png    # screenshot (use this, `adb exec-out screencap` can hang)
+android emulator stop medium_phone
+
+# Local signed release build
+set -a; source /data/android-dev/keys/signing.env; set +a; ./gradlew assembleRelease
+```
+
+See `.claude/skills/android-cli/SKILL.md` for the full `android` CLI (UI inspection, input, Compose previews, docs search).
+
+## Shipping to the phone
+
+Every push to `main` runs `.github/workflows/build.yml`: unit tests → signed release APK → GitHub Release `v0.1.<run>` with the APK attached. The owner installs it from the repo's Releases page on their phone. `versionCode` = CI run number, so each build installs as an update. Never change the signing key, or the installed app can't be updated.
