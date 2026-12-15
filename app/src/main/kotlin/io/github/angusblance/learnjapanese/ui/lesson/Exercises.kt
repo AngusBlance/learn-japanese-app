@@ -37,6 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -250,7 +255,11 @@ fun PairsExercise(ex: Exercise.Pairs, record: Record, complete: Complete) {
 @Composable
 fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, complete: Complete) {
   var pos by remember { mutableIntStateOf(0) }
-  var text by remember { mutableStateOf("") }
+  // Everything typed so far stays in the field; only the part after [consumed] is checked and shown.
+  // Clearing the field from code after each kana put Gboard out of step with it, so a repeated
+  // letter (あ あ, おおい) was swallowed until you tapped the box again.
+  var field by remember { mutableStateOf(TextFieldValue("")) }
+  var consumed by remember { mutableIntStateOf(0) }
   val results = remember { mutableStateListOf<Boolean>() }
   var lastMiss by remember { mutableStateOf<Kana?>(null) }
   val focus = remember { FocusRequester() }
@@ -261,7 +270,7 @@ fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, c
     record(kana, Skill.TYPE, correct)
     results += correct
     lastMiss = if (correct) null else kana
-    text = ""
+    consumed = field.text.length
     pos++
     if (pos == ex.chars.size) {
       val misses = ex.chars.filterIndexed { i, _ -> !results[i] }.distinct()
@@ -303,16 +312,20 @@ fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, c
       }
     }
     OutlinedTextField(
-      value = text,
+      value = field,
       onValueChange = { v ->
         if (answered || pos >= ex.chars.size) return@OutlinedTextField
-        text = v.filter { it.isLetter() }.lowercase()
-        when (RomajiInput.check(text, ex.chars[pos])) {
+        field = v.copy(selection = TextRange(v.text.length))
+        if (v.text.length < consumed) consumed = v.text.length // backspaced into already-checked letters
+        val typed = v.text.substring(consumed).filter { it.isLetter() }.lowercase()
+        if (typed.isEmpty()) return@OutlinedTextField
+        when (RomajiInput.check(typed, ex.chars[pos])) {
           TypedResult.CORRECT -> advance(true)
           TypedResult.WRONG -> advance(false)
           TypedResult.INCOMPLETE -> Unit
         }
       },
+      visualTransformation = { text -> hideChecked(text, consumed) },
       enabled = !answered,
       singleLine = true,
       placeholder = { Text("romaji…", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
@@ -326,4 +339,14 @@ fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, c
       modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
   }
+}
+
+/** Shows only what's been typed since the last checked kana; the field keeps the rest. */
+private fun hideChecked(text: AnnotatedString, consumed: Int): TransformedText {
+  val start = consumed.coerceIn(0, text.length)
+  val shown = text.subSequence(start, text.length)
+  return TransformedText(shown, object : OffsetMapping {
+    override fun originalToTransformed(offset: Int) = (offset - start).coerceIn(0, shown.length)
+    override fun transformedToOriginal(offset: Int) = (offset + start).coerceIn(start, text.length)
+  })
 }
