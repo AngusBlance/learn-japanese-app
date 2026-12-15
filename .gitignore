@@ -21,3 +21,4 @@ signing.env
 
 # Python
 __pycache__/
+.kotlin/

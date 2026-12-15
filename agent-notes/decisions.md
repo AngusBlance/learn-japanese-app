@@ -19,3 +19,5 @@ Product and technical decisions, newest last, each with why. Add one whenever th
 | 2026-12-15 | Words come from the beginner book the owner is using, practised in every direction with the same per-skill scoring as kana | Owner's request (S-007) |
 | 2026-12-15 | Notes with attached quizzes, reviewed on the same schedule as kana and words | Owner's request (S-012) |
 | 2026-12-15 | Cloud sync, if ever: the owner's own gus-server over Tailscale (no accounts, no Firebase); parked for now | Owner wants everything saved on their server "if anything", but not now (S-011) |
+| 2026-12-15 | Drawings pass when ML Kit reads them as the kana **and** our stroke matcher (v2) finds the right stroke count, order and direction; v2 alone until ML Kit's model downloads | Compared 7 markers on dummy + real handwriting (`agent-notes/research/handwriting-marking.md`); the owner suggested using both |
+| 2026-12-15 | Ship Google ML Kit Digital Ink in the app (~20 MB Japanese model downloaded once at launch) | Only tool that read all of the owner's real drawings; on-device and free |
