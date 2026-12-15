@@ -140,3 +140,18 @@ The refactor must leave them byte-for-byte identical. They then stay as regressi
 - **Changing session randomness by accident.** The golden tests catch it.
 - **Wrong katakana via the offset.** The 104 table items all map inside the block (small ャュョ included). Tests check every derived katakana against a literal list.
 - **Missing stroke data.** A script without stroke data mustn't offer drawing. `Kana.drawable` also checks that the script has strokes, or the UI hides that script until it does.
+
+## Review and outcome (2026-12-15)
+
+An agent reviewed this design: **approve with changes**. All changes were taken:
+
+1. Spellings live in each cell ("ぢ ji|di"), not in a romaji-keyed map.
+2. Rows list every cell with explicit gaps ("・"); combinations are their own rows; the prerequisites of a combination come from its characters (き + small ゃ → き, や).
+3. `LessonOptions.script` carries the script id; there's no cross-script lookup in production code.
+4. ML Kit readings only count within the target's script, so へ read as katakana ヘ is skipped. For voiced kana, the plain kana counts too (bench: good 95.6% / bad 97.3%).
+5. Words are split against the script, longest match first (きゃく → きゃ, く).
+6. Golden tests kept item order and random draws identical: the snapshot passed unchanged.
+7. The tools table is exported by a test, which fails when it's stale (no Gradle flag).
+
+As built, see `data/Kana.kt`. The risk about `drawable` was handled with `script.hasStrokes`. Lessons only offer drawing when the script has strokes, and `ScriptsTest` checks every drawable item of every shown script has stroke data.
+

@@ -85,17 +85,17 @@ Done looks like this:
 
 ## Open questions
 
-1. **Kana tab: switch between ひらがな/カタカナ at the top, or a separate tab?** *Recommendation:* a toggle at the top of the Kana tab; the bottom bar stays the same. (answer: pending)
-2. **Refactor before katakana, or while adding it?** *Recommendation:* refactor first, in its own PR with no behaviour change, then katakana is small and easy to review. (answer: pending)
+1. **Kana tab: switch between ひらがな/カタカナ at the top, or a separate tab?** *Recommendation:* a toggle at the top of the Kana tab; the bottom bar stays the same. (answer, 2026-12-15: "implement it at the same time" as complete hiragana; the toggle is for S-005)
+2. **Refactor before katakana, or while adding it?** *Recommendation:* refactor first, in its own PR with no behaviour change, then katakana is small and easy to review. (answer, 2026-12-15: "implement it at the same time" as complete hiragana; the toggle is for S-005)
 
 ## Checklist
 
-- [ ] Agree the open questions
-- [ ] Golden tests first: fixed-seed sessions, Stages sequences and the grid for hiragana, so the refactor provably changes nothing
-- [ ] `Script` + shared romaji table; hiragana built from it; callers take a Script
-- [ ] Export the tables for the Python tools; remove their copies (bot, converter, bench)
-- [ ] Line count before and after, and an estimate for katakana (target: under ~60 lines of Kotlin plus data and tests)
-- [ ] Docs: CLAUDE.md app structure, the `add-exercise` skill
+- [x] Agree the open questions
+- [x] Golden tests first: fixed-seed sessions, Stages sequences and the grid for hiragana, so the refactor provably changes nothing
+- [x] `Script` + shared romaji table; hiragana built from it; callers take a Script
+- [x] Export the tables for the Python tools; remove their copies (bot, converter, bench)
+- [x] Line count before and after, and an estimate for katakana (target: under ~60 lines of Kotlin plus data and tests)
+- [x] Docs: CLAUDE.md app structure, the `add-exercise` skill
 
 ### Sign-off (every story; do not remove)
 
@@ -110,3 +110,9 @@ Done looks like this:
 ## Context log
 
 - 2026-12-16: Story written at the owner's request, with an audit of the code while complete hiragana (S-006) was being built. The hiragana work already moved to one `Kana` model with tables and per-item skills. The remaining coupling is the global `Hiragana` object and the kana tables copied into four Python tools.
+- 2026-12-15: Design written (`agent-notes/research/character-sets-design.md`), reviewed by an agent ("approve with changes": per-cell spellings, explicit gaps, script id in `LessonOptions`, readings judged within the target's script, exported table checked by a test). All of it was taken.
+  - Built: `KanaRow` (one line per row of the shared table), `KanaScript` (items, grid, base, prerequisites, split), and `Scripts` (hiragana shown; katakana defined and tested, with no strokes yet).
+  - Callers take a script: SessionBuilder, LessonViewModel, KanaScreen and DrawingJudge. There's no global `Hiragana` in the app; tests have a shorthand.
+  - The golden snapshot (`GoldenBehaviourTest`, 2,810 lines of lessons, Stages runs, grids and rules) was unchanged by the refactor.
+  - `tools/kana_table.json` is written by `KanaTableExportTest`, which fails if the committed copy is stale. The bot, the KanjiVG converter and the bench read it, and their outputs are byte-identical.
+  - Lines: the whole app went 2,337 → 2,503, with complete hiragana included. The kana tables are now 153 lines in `Kana.kt`. **Katakana from here** = its stroke asset (`kanjivg_to_json.py` with katakana chars), `strokeAsset`/word list in `Scripts.katakana`, adding it to `Scripts.shown`, and a script toggle on the Kana tab (~20 lines). Progress is keyed by character, so katakana's is separate automatically.
