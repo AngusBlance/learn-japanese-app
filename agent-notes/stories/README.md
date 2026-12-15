@@ -18,4 +18,5 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | backlog | - |
 | [S-011](S-011-server-sync.md) | Sync progress to gus-server | backlog (parked) | - |
 | [S-012](S-012-notes-and-quizzes.md) | Notes with quizzes | backlog | - |
-| [S-013](S-013-cleanup.md) | Cleanup: repeated-letter typing bug, listen-and-type stage | backlog | - |
+| [S-013](S-013-bug-fixes.md) | Bug fixes (running list, add new bugs here) | backlog | - |
+| [S-014](S-014-listen-and-type.md) | Listen-and-type stage | backlog | - |

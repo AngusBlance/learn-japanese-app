@@ -1,29 +1,28 @@
-# S-013: Cleanup and small improvements
+# S-013: Bug fixes
 
 | | |
 |---|---|
 | **Platform** | Android |
 | **Status** | backlog |
-| **Branch** | `fix/cleanup` (from `main`) |
+| **Branch** | `fix/bug-fixes` (from `main`); a new branch per batch once one merges |
 | **PR** | - |
-| **Related** | S-004 (Stages) |
+| **Related** | S-004 (Stages), S-014 |
 
 ## Goal
 
-A running list of small bugs and polish the owner finds while using the app, fixed together in one pass. Add new items to the checklist as they come up. Anything big gets its own story instead.
+A running list of bugs the owner finds while using the app, fixed in batches. **Add every new bug here** (with the owner's words, a screenshot in `images/` if there is one, and the likely cause) instead of opening a story per bug. Bigger changes get their own story.
 
 ## Scope
 
 **May change:**
-- `ui/lesson/` (exercises)
-- `lesson/` (sessions, stages)
+- whatever each bug needs inside `app/`
 - `tools/lesson_bot.py`
 - tests
 - docs
 
-**Must not change:** saved progress format, signing.
+**Must not change:** saved progress format, signing. Say in the PR what each fix touched.
 
-## Context
+## Bugs
 
 - **Repeated letters while typing** (owner, 2026-12-15, screenshot `images/11-bug-repeated-letter-typing.png`):
   - In typing exercises, when two kana in a row start with the same letter (おおい, あ あ), the owner types `a`, then has to tap the input box again before the next `a` registers. Typing `aa` straight through doesn't work.
@@ -31,22 +30,13 @@ A running list of small bugs and polish the owner finds while using the app, fix
   - Code: `TypeExercise` in `ui/lesson/Exercises.kt`. The `OutlinedTextField` takes a plain `String`, and `advance()` clears `text` to `""` after each kana. `keyboardType = Password`.
   - Likely cause: the keyboard (Gboard) still thinks the field holds the old text, so resetting the value from code knocks its input state out of sync and the repeated key is swallowed.
   - Likely fix: drive the field with `TextFieldValue` (or the newer `TextFieldState`), and set the selection to the end when clearing. Maybe switch to `KeyboardType.Ascii`. Check on the emulator with the bot typing `aa` at full speed, and ideally on the owner's phone (Gboard).
-- **New stage: listen and type** (owner, 2026-12-15):
-  - Play a kana's sound and type its romaji, no options shown. It's harder than sound → kana multiple choice, because you have to produce the answer.
-  - Fits after "Sound → kana" in the Stages order (`lesson/Stages.kt`), and can be scored on the Listening skill (or a new one; see the `add-exercise` skill).
-  - Skipped when the phone has no Japanese voice, like the other listening stage.
-  - Could reuse `TypeExercise` with the kana hidden and a play button instead.
 - **Long runs feel harsh in Stages** (seen while testing): every kana in a run is ±, so one slip costs 15 against +5 per kana. Check with the owner whether this is fine once the typing bug is fixed (the bug made slips much more common).
-
-## Open questions
-
-1. **Listen-and-type: show which kana it was after answering, and play the sound again on demand?** *Recommendation:* yes to both: a replay button, and reveal the kana in the feedback. (answer: pending)
 
 ## Checklist
 
-- [ ] Fix repeated letters in typing exercises (`TextFieldValue` with explicit selection); unit-test the input logic; bot types `aa` at full speed and passes on the emulator
-- [ ] Teach `lesson_bot.py` the listen-and-type stage (it can't hear, so it reads the target from the UI tree or reveals)
-- [ ] Add the "Listen and type" stage after "Sound → kana" (and as an occasional Mixed exercise once Listening is unlocked)
+One box per bug. Tick it only when it's fixed and verified (test + emulator, and on the owner's phone if it's device-specific).
+
+- [ ] Repeated letters in typing exercises (`TextFieldValue` with explicit selection); unit-test the input logic; bot types `aa` at full speed and passes on the emulator
 - [ ] Ask the owner whether long runs still feel harsh after the typing fix
 
 ### Sign-off (every story; do not remove)
@@ -61,4 +51,4 @@ A running list of small bugs and polish the owner finds while using the app, fix
 
 ## Context log
 
-- 2026-12-15: Story opened with the owner's typing bug (screenshot from their phone, v0.1.6, Stages → Type words) and their idea for a listen-and-type stage.
+- 2026-12-15: Opened with the owner's typing bug (screenshot from their phone, v0.1.6, Stages → Type words). Split out of the first S-013 draft at the owner's request, so this one only collects bugs.
