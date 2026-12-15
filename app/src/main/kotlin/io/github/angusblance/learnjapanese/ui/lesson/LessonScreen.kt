@@ -38,9 +38,9 @@ import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 @Composable
-fun LessonScreen(chars: List<String>, onClose: () -> Unit, onRestart: () -> Unit) {
+fun LessonScreen(chars: List<String>, length: Int, onClose: () -> Unit, onRestart: () -> Unit) {
   val app = LocalContext.current.app
-  val vm = viewModel { LessonViewModel(app.progress, chars, app.speaker.available.value) }
+  val vm = viewModel { LessonViewModel(app.progress, chars, length, app.speaker.available.value) }
 
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

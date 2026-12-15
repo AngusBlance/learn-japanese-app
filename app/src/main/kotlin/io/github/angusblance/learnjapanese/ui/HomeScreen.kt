@@ -29,7 +29,7 @@ enum class Tab(val glyph: String, val label: String) {
 }
 
 @Composable
-fun HomeScreen(onStartLesson: (List<String>) -> Unit) {
+fun HomeScreen(onStartLesson: (List<String>, Int) -> Unit) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   Scaffold(
     containerColor = Garden.Rice,

@@ -110,4 +110,25 @@ class LearningLogicTest {
     assertEquals(1, reloaded.get("あ").stat(Skill.TYPE).correct)
     dir.deleteRecursively()
   }
+
+  @Test fun `a brand new learner traces in their very first session`() {
+    val builder = SessionBuilder({ KanaProgress() }, listeningAvailable = false, Random(5))
+    val session = builder.build(builder.autoPool())
+    val draws = session.filterIsInstance<Exercise.Draw>()
+    assertTrue("got ${draws.size} drawings", draws.size >= 3)
+    assertTrue("starts with the ghost guide", draws.all { it.ghost })
+  }
+
+  @Test fun `drawing from memory takes over once tracing is solid`() {
+    val strong = KanaProgress().let { p -> (1..10).fold(p) { acc, _ -> acc.record(Skill.DRAW_GUIDED, true, 0) } }
+    val session = SessionBuilder({ strong }, false, Random(5)).build(Hiragana.row(io.github.angusblance.learnjapanese.data.KanaRow.A))
+    assertTrue(session.filterIsInstance<Exercise.Draw>().none { it.ghost })
+  }
+
+  @Test fun `sessions have exactly the chosen number of questions`() {
+    SessionBuilder.LENGTHS.forEach { n ->
+      val builder = SessionBuilder({ KanaProgress() }, true, Random(n))
+      assertEquals(n, builder.build(builder.autoPool(SessionBuilder.poolSizeFor(n)), n).size)
+    }
+  }
 }

@@ -17,7 +17,7 @@ import kotlinx.serialization.Serializable
  * A study session. Empty [chars] means automatic mode (the app picks your weakest kana).
  * [session] keeps each run distinct so "Keep going" gets a fresh ViewModel.
  */
-@Serializable data class Lesson(val chars: List<String>, val session: Long = System.nanoTime()) : NavKey
+@Serializable data class Lesson(val chars: List<String>, val length: Int, val session: Long = System.nanoTime()) : NavKey
 
 @Composable
 fun MainNavigation() {
@@ -27,12 +27,13 @@ fun MainNavigation() {
     onBack = { backStack.removeLastOrNull() },
     entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
     entryProvider = entryProvider {
-      entry<Home> { HomeScreen(onStartLesson = { backStack.add(Lesson(it)) }) }
+      entry<Home> { HomeScreen(onStartLesson = { chars, length -> backStack.add(Lesson(chars, length)) }) }
       entry<Lesson> { key ->
         LessonScreen(
           chars = key.chars,
+          length = key.length,
           onClose = { backStack.removeLastOrNull() },
-          onRestart = { backStack.removeLastOrNull(); backStack.add(Lesson(key.chars)) },
+          onRestart = { backStack.removeLastOrNull(); backStack.add(Lesson(key.chars, key.length)) },
         )
       }
     },

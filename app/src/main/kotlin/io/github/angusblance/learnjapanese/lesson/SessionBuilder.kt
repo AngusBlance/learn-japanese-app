@@ -14,25 +14,26 @@ class SessionBuilder(
 ) {
   /**
    * Automatic mode: the characters you're currently learning that you know least, topped up with
-   * the next new characters in gojūon order (at most [MAX_NEW] per session) and weak reviews.
+   * the next new characters in gojūon order (at most [MAX_NEW] per session, a few more in long sessions) and weak reviews.
    */
-  fun autoPool(): List<Kana> {
+  fun autoPool(size: Int = TARGET_POOL): List<Kana> {
     val learning = Hiragana.all
       .filter { !progressOf(it.char).isNew && progressOf(it.char).overall < KNOWN }
       .sortedBy { progressOf(it.char).overall }
-      .take(6)
-    val newCount = (TARGET_POOL - learning.size).coerceIn(0, MAX_NEW)
+      .take(size + 1)
+    val newCount = (size - learning.size).coerceIn(0, maxOf(MAX_NEW, size / 2))
     val fresh = Hiragana.all.filter { progressOf(it.char).isNew }.take(newCount)
     val pool = learning + fresh
-    if (pool.size >= TARGET_POOL) return pool
+    if (pool.size >= size) return pool
     val review = Hiragana.all
       .filter { it !in pool && !progressOf(it.char).isNew }
       .sortedBy { progressOf(it.char).overall }
-      .take(TARGET_POOL - pool.size)
+      .take(size - pool.size)
     return pool + review
   }
 
-  fun build(pool: List<Kana>, length: Int = 15): List<Exercise> {
+  /** Builds exactly [length] exercises (new-kana introductions count towards it). */
+  fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> {
     require(pool.isNotEmpty())
     val out = mutableListOf<Exercise>()
     val introduced = mutableSetOf<String>()
@@ -44,11 +45,18 @@ class SessionBuilder(
 
     var last: Kana? = null
     var slot = 0
-    while (out.size < length + introduced.size) {
+    while (out.size < length) {
       slot++
       out += when {
         slot % 5 == 0 && pool.size >= 3 -> pairs(pool)
         slot % 7 == 0 -> if (slot % 14 == 0) longRun(pool) else word(pool)
+        // Writing gets its own regular slot so it isn't drowned out by quicker
+        // exercises (about 1 in 4 overall): tracing with the ghost until that's solid, then drawing from memory.
+        slot % 3 == 2 -> {
+          val target = weighted(pool.filter { it != last }.ifEmpty { pool }) { 1.1f - drawingScore(it) }
+          last = target
+          Exercise.Draw(target, ghost = progressOf(target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
+        }
         else -> {
           val target = pickWeak(pool, avoid = last)
           last = target
@@ -65,8 +73,6 @@ class SessionBuilder(
       add(Skill.RECOGNIZE)
       if (justIntroduced || p.score(Skill.RECOGNIZE) >= 0.3f) { add(Skill.RECALL); add(Skill.TYPE) }
       if (listeningAvailable && p.score(Skill.RECOGNIZE) >= 0.5f) add(Skill.LISTEN)
-      if (p.score(Skill.RECALL) >= 0.4f) add(Skill.DRAW_GUIDED)
-      if (p.score(Skill.DRAW_GUIDED) >= 0.5f) add(Skill.DRAW)
     }
     val skill = weighted(unlocked) { (1.05f - p.score(it)) * it.weight }
     return when (skill) {
@@ -74,8 +80,7 @@ class SessionBuilder(
       Skill.RECALL -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.ROMAJI_TO_KANA)
       Skill.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
       Skill.TYPE -> Exercise.TypeSequence(listOf(target))
-      Skill.DRAW_GUIDED -> Exercise.Draw(target, ghost = true)
-      Skill.DRAW -> Exercise.Draw(target, ghost = false)
+      Skill.DRAW_GUIDED, Skill.DRAW -> Exercise.Draw(target, ghost = p.score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
     }
   }
 
@@ -107,6 +112,9 @@ class SessionBuilder(
     return (distractors + target).shuffled(random)
   }
 
+  private fun drawingScore(k: Kana): Float =
+    progressOf(k.char).let { (it.score(Skill.DRAW_GUIDED) + it.score(Skill.DRAW)) / 2 }
+
   private fun pickWeak(pool: List<Kana>, avoid: Kana?): Kana {
     val candidates = pool.filter { it != avoid }.ifEmpty { pool }
     return weighted(candidates) { 1.1f - progressOf(it.char).overall }
@@ -123,5 +131,12 @@ class SessionBuilder(
     const val KNOWN = 0.8f
     const val MAX_NEW = 3
     const val TARGET_POOL = 5
+    const val DEFAULT_LENGTH = 20
+    val LENGTHS = listOf(10, 20, 30, 50)
+    /** Tracing score at which the ghost guide is dropped and you draw from memory. */
+    const val GHOST_UNTIL = 0.5f
+
+    /** Longer sessions spread over a few more kana so they don't get repetitive. */
+    fun poolSizeFor(length: Int) = (length / 5).coerceIn(TARGET_POOL, 10)
   }
 }

@@ -39,6 +39,7 @@ import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
+import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
@@ -46,8 +47,9 @@ import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 @Composable
-fun KanaScreen(onStartLesson: (List<String>) -> Unit) {
+fun KanaScreen(onStartLesson: (List<String>, Int) -> Unit) {
   val app = LocalContext.current.app
+  var length by rememberSaveable { mutableStateOf(app.sessionLength) }
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -72,7 +74,7 @@ fun KanaScreen(onStartLesson: (List<String>) -> Unit) {
           SecondaryButton("Cancel", { selecting = false; selected = emptyList() }, Modifier.weight(1f))
           PrimaryButton(
             if (selected.isEmpty()) "Pick kana" else "Study ${selected.size}",
-            { onStartLesson(Hiragana.all.map { it.char }.filter { it in selected }); selecting = false; selected = emptyList() },
+            { onStartLesson(Hiragana.all.map { it.char }.filter { it in selected }, length); selecting = false; selected = emptyList() },
             Modifier.weight(1f),
             enabled = selected.isNotEmpty(),
           )
@@ -80,11 +82,12 @@ fun KanaScreen(onStartLesson: (List<String>) -> Unit) {
         Text("Tap kana, or a row letter to take the whole row", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
       } else {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          PrimaryButton("Auto practice", { onStartLesson(emptyList()) }, Modifier.weight(1f))
+          PrimaryButton("Auto practice", { onStartLesson(emptyList(), length) }, Modifier.weight(1f))
           SecondaryButton("Choose kana", { selecting = true }, Modifier.weight(1f))
         }
         Text("Auto works on what you know least. Tap any kana for its stats.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
       }
+      LengthPicker(length) { length = it; app.sessionLength = it }
     }
 
     Column(
@@ -117,7 +120,7 @@ fun KanaScreen(onStartLesson: (List<String>) -> Unit) {
       strokes = app.strokes[char],
       speaker = app.speaker,
       onDismiss = { detail = null },
-      onPractice = { detail = null; onStartLesson(listOf(char)) },
+      onPractice = { detail = null; onStartLesson(listOf(char), length) },
     )
   }
 }
@@ -158,5 +161,23 @@ private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, se
     Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
     Spacer(Modifier.height(4.dp))
     ScoreBar(progress.overall, Modifier.fillMaxWidth())
+  }
+}
+
+@Composable
+private fun LengthPicker(selected: Int, onSelect: (Int) -> Unit) {
+  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text("Questions", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.weight(1f))
+    SessionBuilder.LENGTHS.forEach { n ->
+      val on = n == selected
+      Box(
+        Modifier.height(36.dp).width(48.dp).clip(RoundedCornerShape(18.dp))
+          .background(if (on) Garden.Moss else Garden.Card)
+          .clickable(role = Role.RadioButton) { onSelect(n) },
+        contentAlignment = Alignment.Center,
+      ) {
+        Text("$n", style = MaterialTheme.typography.labelLarge, color = if (on) Garden.Rice else Garden.Moss)
+      }
+    }
   }
 }

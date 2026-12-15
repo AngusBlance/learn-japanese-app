@@ -6,11 +6,17 @@ import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
+import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import java.io.File
 
 class LearnJapaneseApp : Application() {
   val progress: ProgressRepository by lazy { ProgressRepository(File(filesDir, "kana-progress.json")) }
   val speaker: Speaker by lazy { Speaker(this) }
+  /** How many questions a session has, chosen on the Kana screen. */
+  var sessionLength: Int
+    get() = getSharedPreferences("settings", MODE_PRIVATE).getInt("sessionLength", SessionBuilder.DEFAULT_LENGTH)
+    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit().putInt("sessionLength", value).apply()
+
   val strokes: Map<String, List<Stroke>> by lazy {
     StrokeData.parse(assets.open(StrokeData.ASSET).bufferedReader().use { it.readText() })
   }

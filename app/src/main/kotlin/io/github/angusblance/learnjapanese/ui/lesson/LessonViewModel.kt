@@ -19,13 +19,14 @@ data class Feedback(val correct: Boolean, val title: String, val detail: String?
 class LessonViewModel(
   private val repo: ProgressRepository,
   chars: List<String>,
+  length: Int,
   listeningAvailable: Boolean,
 ) : ViewModel() {
   private val builder = SessionBuilder(repo::get, listeningAvailable)
 
   val auto = chars.isEmpty()
-  val pool: List<Kana> = if (auto) builder.autoPool() else chars.map { Hiragana[it] }
-  val exercises: List<Exercise> = builder.build(pool)
+  val pool: List<Kana> = if (auto) builder.autoPool(SessionBuilder.poolSizeFor(length)) else chars.map { Hiragana[it] }
+  val exercises: List<Exercise> = builder.build(pool, length)
 
   /** Overall score for each pool kana when the session started, for the summary screen. */
   val before: Map<String, Float> = pool.associate { it.char to repo.get(it.char).overall }

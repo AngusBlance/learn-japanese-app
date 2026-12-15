@@ -69,9 +69,11 @@ def play(shots: Path, sessions: int, reverse_second: bool):
     def shot(name):
         subprocess.run(["android", "screen", "capture", "-o", str(shots / f"{name}.png")], capture_output=True, timeout=90)
 
-    tap(find(dump(), "Auto practice"))
+    start = find(dump(), "Auto practice")
+    if start:  # otherwise carry on with the lesson already open
+        tap(start)
     time.sleep(1.5)
-    for _ in range(sessions * 80):  # each exercise takes ~2 steps (answer + Continue)
+    for _ in range(sessions * 150):  # each exercise takes ~2 steps (answer + Continue)
         els = dump()
         labels = [t for _, _, t in els]
         if "Session done" in labels:
