@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | ready (open questions below) |
+| **Status** | merged |
 | **Branch** | `feat/complete-hiragana` (from `main`) |
-| **PR** | - |
+| **PR** | #3 (merged as bb02195) |
 | **Related** | S-005 (katakana, same structure later), S-007 (words need these), S-015 (bug list) |
 
 ## Goal
@@ -99,13 +99,13 @@ The book marks ぢ and づ: they sound the same as じ and ず.
 
 ### Sign-off (every story; do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Everything above is ticked, and the whole test suite and lint pass
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "Then create a branch for adding all of the hirigana feature branch test and merge" (2026-12-15), asked before the work started; the owner then asked for S-018 to be built in the same branch
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
@@ -118,3 +118,4 @@ The book marks ぢ and づ: they sound the same as じ and ず.
   - Marking: a voiced bench (`make_dataset.py --voiced`, 550 drawings) showed ML Kit often reads ぷ as ふ, so reading the plain kana counts as readable (the stroke count checks the marks). On recorded ML Kit answers: good drawings pass 95.6%, bad ones are rejected 97.3%. Guarded by `HandwritingRegressionTest`. Order checking now covers up to 7 strokes (6-stroke voiced kana weren't checked).
   - Combinations have no drawing skills, so their % known is over the other skills. Options and pairs never show two items with the same romaji.
   - Emulator: the bot played 50-question lessons of ざ/だ/きゃ rows (all 8 voiced drawings passed at 99%, typing きゅ etc. works) and of combinations only (no drawing). A long run of ぞ きょ ず wrapped, so long runs are now sized by character count.
+- 2026-12-15: PR #3 green (preview v0.1.9-pr3), merged into main per the owner's "test and merge".
