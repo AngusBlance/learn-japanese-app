@@ -12,7 +12,7 @@
 
 As a learner, I want the app to *feel* alive: a little celebration when I get something right, a satisfying moment when I finish a lesson or clear a stage, and a response to everything I touch, so practice feels rewarding and the app feels polished.
 
-The owner, 2026-12-16: "Add an animation story for adding animations for getting something correct completing a test and such, maybe think about animations for anything we touch too."
+The owner, 2026-12-15: "Add an animation story for adding animations for getting something correct completing a test and such, maybe think about animations for anything we touch too."
 
 Done looks like:
 - Right and wrong answers, clearing a stage, finishing a lesson and levelling up a kana each have their own short animation.
@@ -98,4 +98,4 @@ Done looks like:
 
 ## Context log
 
-- 2026-12-16: Story written at the owner's request, while S-006/S-018 were being built.
+- 2026-12-15: Story written at the owner's request, while S-006/S-018 were being built.
