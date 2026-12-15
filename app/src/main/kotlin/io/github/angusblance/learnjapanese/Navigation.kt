@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.angusblance.learnjapanese.ui.HomeScreen
 import io.github.angusblance.learnjapanese.ui.lesson.LessonScreen
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import kotlinx.serialization.Serializable
 
 @Serializable data object Home : NavKey
@@ -17,7 +18,7 @@ import kotlinx.serialization.Serializable
  * A study session. Empty [chars] means automatic mode (the app picks your weakest kana).
  * [session] keeps each run distinct so "Keep going" gets a fresh ViewModel.
  */
-@Serializable data class Lesson(val chars: List<String>, val length: Int, val session: Long = System.nanoTime()) : NavKey
+@Serializable data class Lesson(val chars: List<String>, val options: LessonOptions, val session: Long = System.nanoTime()) : NavKey
 
 @Composable
 fun MainNavigation() {
@@ -27,13 +28,13 @@ fun MainNavigation() {
     onBack = { backStack.removeLastOrNull() },
     entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
     entryProvider = entryProvider {
-      entry<Home> { HomeScreen(onStartLesson = { chars, length -> backStack.add(Lesson(chars, length)) }) }
+      entry<Home> { HomeScreen(onStartLesson = { chars, options -> backStack.add(Lesson(chars, options)) }) }
       entry<Lesson> { key ->
         LessonScreen(
           chars = key.chars,
-          length = key.length,
+          options = key.options,
           onClose = { backStack.removeLastOrNull() },
-          onRestart = { backStack.removeLastOrNull(); backStack.add(Lesson(key.chars, key.length)) },
+          onRestart = { backStack.removeLastOrNull(); backStack.add(Lesson(key.chars, key.options)) },
         )
       }
     },

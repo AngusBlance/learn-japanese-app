@@ -1,0 +1,44 @@
+package io.github.angusblance.learnjapanese.lesson
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Stages mode: one stage per question type, in order of difficulty. Each stage needs
+ * [StagePoints.TARGET] points; every answered item scores +[StagePoints.RIGHT] or
+ * −[StagePoints.WRONG] (never below 0). The lesson ends when every stage is cleared.
+ */
+enum class Stage(val title: String) {
+  KANA_TO_ROMAJI("Kana → romaji"),
+  ROMAJI_TO_KANA("Romaji → kana"),
+  PAIRS("Pairs"),
+  TYPE("Type the romaji"),
+  WORDS("Type words"),
+  LONG_RUN("Type long runs"),
+  LISTEN("Sound → kana"),
+  TRACE("Trace"),
+  DRAW("Draw from memory");
+
+  companion object {
+    /** Pairs, words and long runs need several kana; listening needs a Japanese voice. */
+    fun forLesson(poolSize: Int, listeningAvailable: Boolean): List<Stage> = entries.filter {
+      when (it) {
+        PAIRS, WORDS, LONG_RUN -> poolSize >= 2
+        LISTEN -> listeningAvailable
+        else -> true
+      }
+    }
+  }
+}
+
+object StagePoints {
+  const val TARGET = 100
+  const val RIGHT = 5
+  const val WRONG = 15
+
+  fun apply(points: Int, correct: Boolean): Int =
+    if (correct) minOf(TARGET, points + RIGHT) else maxOf(0, points - WRONG)
+}
+
+/** How a lesson runs: a fixed number of mixed questions, or stages until all are cleared. */
+@Serializable
+data class LessonOptions(val length: Int, val stages: Boolean)

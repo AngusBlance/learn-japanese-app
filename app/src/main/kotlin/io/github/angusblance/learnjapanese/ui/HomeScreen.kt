@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
@@ -29,7 +30,7 @@ enum class Tab(val glyph: String, val label: String) {
 }
 
 @Composable
-fun HomeScreen(onStartLesson: (List<String>, Int) -> Unit) {
+fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   Scaffold(
     containerColor = Garden.Rice,

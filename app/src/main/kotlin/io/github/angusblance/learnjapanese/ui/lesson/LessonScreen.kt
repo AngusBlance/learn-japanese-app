@@ -31,6 +31,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.angusblance.learnjapanese.R
 import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.lesson.Exercise
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
+import io.github.angusblance.learnjapanese.lesson.StagePoints
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
@@ -38,16 +40,19 @@ import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 @Composable
-fun LessonScreen(chars: List<String>, length: Int, onClose: () -> Unit, onRestart: () -> Unit) {
+fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Unit, onRestart: () -> Unit) {
   val app = LocalContext.current.app
-  val vm = viewModel { LessonViewModel(app.progress, chars, length, app.speaker.available.value) }
+  val vm = viewModel { LessonViewModel(app.progress, chars, options, app.speaker.available.value) }
 
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close lesson", tint = Garden.MossMuted) }
-      ScoreBar(vm.index / vm.exercises.size.toFloat(), Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
-      Text("${minOf(vm.index + 1, vm.exercises.size)} / ${vm.exercises.size}", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
+      ScoreBar(vm.progress, Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
+      val counter = vm.stages?.let { "Stage ${minOf(vm.stageIndex + 1, it.size)} / ${it.size}" }
+        ?: "${minOf(vm.index + 1, vm.exercises.size)} / ${vm.exercises.size}"
+      Text(counter, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
     }
+    vm.stage?.takeIf { !vm.finished }?.let { StageHeader(it.title, vm.stagePoints[vm.stageIndex]) }
 
     if (vm.finished) {
       Summary(vm, onClose, onRestart)
@@ -105,6 +110,9 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
     ) {
       Text("Session done", style = MaterialTheme.typography.headlineMedium)
       Text("${vm.correctCount} of ${vm.exercises.size} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
+      vm.stages?.let {
+        Text("All ${it.size} stages cleared", style = MaterialTheme.typography.titleSmall, color = Garden.DarkMatcha)
+      }
       vm.pool.forEach { kana ->
         val before = vm.before[kana.char] ?: 0f
         val now = vm.overallNow(kana.char)
@@ -127,5 +135,20 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
       SecondaryButton("Done", onClose, Modifier.weight(1f))
       PrimaryButton("Keep going", onRestart, Modifier.weight(1f))
     }
+  }
+}
+
+@Composable
+private fun StageHeader(title: String, points: Int) {
+  Column(Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.Bottom) {
+      Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+      Text(
+        "$points / ${StagePoints.TARGET} pts · +${StagePoints.RIGHT} right, −${StagePoints.WRONG} wrong",
+        style = MaterialTheme.typography.labelSmall,
+        color = Garden.MossMuted,
+      )
+    }
+    ScoreBar(points / StagePoints.TARGET.toFloat(), Modifier.fillMaxWidth(), height = 6.dp, color = Garden.Hojicha)
   }
 }

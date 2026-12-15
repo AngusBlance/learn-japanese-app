@@ -9,7 +9,7 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-001](S-001-kana-trainer.md) | Hiragana trainer: grid, per-skill progress, lessons | merged (before stories) | `da917fc` |
 | [S-002](S-002-drawing-scoring.md) | Score drawings against KanjiVG stroke order | merged (before stories) | `3186bea` |
 | [S-003](S-003-writing-and-length.md) | Regular writing practice + session length picker | merged (before stories) | `ccad512` |
-| [S-004](S-004-stages-mode.md) | Stages mode | in progress | `feat/stages-mode` |
+| [S-004](S-004-stages-mode.md) | Stages mode | merged | `feat/stages-mode` |
 | [S-005](S-005-katakana.md) | Katakana | backlog | - |
 | [S-006](S-006-dakuten-yoon.md) | Dakuten, handakuten and yōon (が, ぱ, きゃ) | backlog | - |
 | [S-007](S-007-words-tab.md) | Words tab | backlog | - |

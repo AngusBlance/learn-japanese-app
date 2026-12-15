@@ -67,6 +67,37 @@ class SessionBuilder(
     return out
   }
 
+  /** Introductions (answer shown first) for every kana in [pool] that hasn't been practised yet. */
+  fun intros(pool: List<Kana>): List<Exercise> = pool.filter { progressOf(it.char).isNew }
+    .map { Exercise.Choice(it, options(it, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI, intro = true) }
+
+  private var lastStageTarget: Kana? = null
+
+  /** The next question for a stage in Stages mode, aimed at the pool kana weakest in that skill. */
+  fun stageExercise(stage: Stage, pool: List<Kana>): Exercise {
+    val skill = when (stage) {
+      Stage.KANA_TO_ROMAJI, Stage.PAIRS -> Skill.RECOGNIZE
+      Stage.ROMAJI_TO_KANA -> Skill.RECALL
+      Stage.TYPE, Stage.WORDS, Stage.LONG_RUN -> Skill.TYPE
+      Stage.LISTEN -> Skill.LISTEN
+      Stage.TRACE -> Skill.DRAW_GUIDED
+      Stage.DRAW -> Skill.DRAW
+    }
+    val target = weighted(pool.filter { it != lastStageTarget }.ifEmpty { pool }) { 1.1f - progressOf(it.char).score(skill) }
+    lastStageTarget = target
+    return when (stage) {
+      Stage.KANA_TO_ROMAJI -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
+      Stage.ROMAJI_TO_KANA -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.ROMAJI_TO_KANA)
+      Stage.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
+      Stage.PAIRS -> pairs(pool)
+      Stage.TYPE -> Exercise.TypeSequence(listOf(target))
+      Stage.WORDS -> word(pool)
+      Stage.LONG_RUN -> longRun(pool)
+      Stage.TRACE -> Exercise.Draw(target, ghost = true)
+      Stage.DRAW -> Exercise.Draw(target, ghost = false)
+    }
+  }
+
   private fun single(target: Kana, pool: List<Kana>, justIntroduced: Boolean): Exercise {
     val p = progressOf(target.char)
     val unlocked = buildList {
