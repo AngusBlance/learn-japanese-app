@@ -290,7 +290,7 @@ fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, c
       onReveal = if (answered) null else ({ advance(false) }),
     )
     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-      val big = ex.chars.size <= 3
+      val big = ex.chars.sumOf { it.char.length } <= 3 // by characters: きゃ is as wide as two kana
       FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ex.chars.forEachIndexed { i, k ->
           val color = when {
