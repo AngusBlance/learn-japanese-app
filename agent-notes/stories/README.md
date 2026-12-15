@@ -22,3 +22,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-014](S-014-listen-and-type.md) | Listen-and-type stage | backlog | - |
 | [S-015](S-015-bug-fixes-2.md) | Bug fixes, round 2 (running list, add new bugs here) | backlog | - |
 | [S-016](S-016-hiragana-theory.md) | Hiragana theory lessons: small っ, long vowels, ん, dropped vowels, pitch | backlog | - |
+| [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall) | backlog | - |
