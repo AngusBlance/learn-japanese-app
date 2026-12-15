@@ -1,6 +1,6 @@
 package io.github.angusblance.learnjapanese
 
-import io.github.angusblance.learnjapanese.data.Hiragana
+import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Skill
@@ -24,8 +24,8 @@ import org.junit.Test
 class LearningLogicTest {
   @Test fun `hiragana table has the 46 basic kana in a 5-wide grid`() {
     assertEquals(46, Hiragana.basic.size)
-    assertEquals(104, Hiragana.all.map { it.char }.toSet().size)
-    assertTrue(Hiragana.grid.all { it.size == 5 })
+    assertEquals(104, Hiragana.items.map { it.char }.toSet().size)
+    assertTrue(Hiragana.grid(KanaGroup.BASIC).all { it.second.size == 5 })
     assertEquals("shi", Hiragana["し"].romaji)
   }
 
@@ -59,23 +59,23 @@ class LearningLogicTest {
   }
 
   @Test fun `auto mode starts with the first new kana and keeps sessions small`() {
-    val builder = SessionBuilder({ KanaProgress() }, listeningAvailable = false, Random(1))
+    val builder = SessionBuilder(Hiragana, { KanaProgress() }, listeningAvailable = false, Random(1))
     val pool = builder.autoPool()
     assertEquals(listOf("あ", "い", "う"), pool.map { it.char })
   }
 
   @Test fun `auto mode targets the weakest kana you've started`() {
     val repo = ProgressRepository(file = null)
-    Hiragana.all.take(10).forEach { k -> repeat(10) { Skill.entries.forEach { s -> repo.record(k.char, s, true) } } }
+    Hiragana.items.take(10).forEach { k -> repeat(10) { Skill.entries.forEach { s -> repo.record(k.char, s, true) } } }
     repo.record("か", Skill.RECOGNIZE, false)
     repeat(10) { Skill.entries.forEach { s -> repo.record("か", s, false) } }
-    val pool = SessionBuilder(repo::get, false, Random(1)).autoPool()
+    val pool = SessionBuilder(Hiragana, repo::get, false, Random(1)).autoPool()
     assertEquals("か", pool.first().char)
     assertTrue("adds new kana in order", pool.any { it.char == "さ" })
   }
 
   @Test fun `sessions introduce new kana first and only use kana from the pool as targets`() {
-    val builder = SessionBuilder({ KanaProgress() }, listeningAvailable = false, Random(7))
+    val builder = SessionBuilder(Hiragana, { KanaProgress() }, listeningAvailable = false, Random(7))
     val pool = Hiragana.row(io.github.angusblance.learnjapanese.data.KanaRow.KA)
     val session = builder.build(pool)
     assertTrue(session.take(5).all { it is Exercise.Choice && it.intro })
@@ -89,14 +89,13 @@ class LearningLogicTest {
   }
 
   @Test fun `single-kana sessions still build`() {
-    val session = SessionBuilder({ KanaProgress() }, false, Random(3)).build(listOf(Hiragana["ぬ"]))
+    val session = SessionBuilder(Hiragana, { KanaProgress() }, false, Random(3)).build(listOf(Hiragana["ぬ"]))
     assertTrue(session.isNotEmpty())
     assertFalse(session.any { it is Exercise.Pairs })
   }
 
   @Test fun `word list only uses basic hiragana`() {
-    val all = Hiragana.basic.map { it.char }.toSet()
-    Words.all.forEach { w -> assertTrue(w.kana, w.chars.all { it in all }) }
+    Words.all.forEach { w -> assertTrue(w.kana, Hiragana.split(w.kana)?.all { it.group == KanaGroup.BASIC } == true) }
   }
 
   @OptIn(ExperimentalCoroutinesApi::class)
@@ -112,7 +111,7 @@ class LearningLogicTest {
   }
 
   @Test fun `a brand new learner traces in their very first session`() {
-    val builder = SessionBuilder({ KanaProgress() }, listeningAvailable = false, Random(5))
+    val builder = SessionBuilder(Hiragana, { KanaProgress() }, listeningAvailable = false, Random(5))
     val session = builder.build(builder.autoPool())
     val draws = session.filterIsInstance<Exercise.Draw>()
     assertTrue("got ${draws.size} drawings", draws.size >= 3)
@@ -121,13 +120,13 @@ class LearningLogicTest {
 
   @Test fun `drawing from memory takes over once tracing is solid`() {
     val strong = KanaProgress().let { p -> (1..10).fold(p) { acc, _ -> acc.record(Skill.DRAW_GUIDED, true, 0) } }
-    val session = SessionBuilder({ strong }, false, Random(5)).build(Hiragana.row(io.github.angusblance.learnjapanese.data.KanaRow.A))
+    val session = SessionBuilder(Hiragana, { strong }, false, Random(5)).build(Hiragana.row(io.github.angusblance.learnjapanese.data.KanaRow.A))
     assertTrue(session.filterIsInstance<Exercise.Draw>().none { it.ghost })
   }
 
   @Test fun `sessions have exactly the chosen number of questions`() {
     SessionBuilder.LENGTHS.forEach { n ->
-      val builder = SessionBuilder({ KanaProgress() }, true, Random(n))
+      val builder = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(n))
       assertEquals(n, builder.build(builder.autoPool(SessionBuilder.poolSizeFor(n)), n).size)
     }
   }

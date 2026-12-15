@@ -1,6 +1,5 @@
 package io.github.angusblance.learnjapanese
 
-import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaGroup
@@ -42,7 +41,7 @@ class GoldenBehaviourTest {
   /** A made-up but repeatable learner: some kana new, others with mixed skill scores. */
   private fun learner(seed: Int, upTo: Int): (String) -> KanaProgress {
     val r = Random(seed)
-    val map = Hiragana.all.take(upTo).associate { k ->
+    val map = Hiragana.items.take(upTo).associate { k ->
       k.char to if (r.nextFloat() < 0.15f) KanaProgress()
       else KanaProgress(k.skills.associateWith { SkillStat((r.nextFloat() * 100).toInt() / 100f, 3, 2) })
     }
@@ -53,16 +52,16 @@ class GoldenBehaviourTest {
     KanaGroup.entries.forEach { g ->
       appendLine("grid $g: " + Hiragana.grid(g).joinToString(" | ") { (row, cells) -> "${row.name}:" + cells.joinToString("") { it?.char ?: "・" } })
     }
-    Hiragana.all.forEach { k ->
-      appendLine("item ${k.char} ${k.romaji} alts=${k.alts} ${k.row.name}/${k.column} drawable=${k.drawable} skills=${k.skills.size} needs=${Hiragana.prerequisites(k).joinToString(",") { it.char }} base=${Hiragana.unvoiced(k)?.char}")
+    Hiragana.items.forEach { k ->
+      appendLine("item ${k.char} ${k.romaji} alts=${k.alts} ${k.row.name}/${k.column} drawable=${k.drawable} skills=${k.skills.size} needs=${Hiragana.prerequisites(k).joinToString(",") { it.char }} base=${Hiragana.base(k)?.char}")
     }
     listOf(listOf("H", "け"), listOf("s", "5"), listOf("ね", "れ"), listOf("ヘ", "へ"), listOf("口", "ろ"), listOf("ぱ"), listOf("きゃ", "き")).forEach {
-      appendLine("topKana $it -> ${DrawingJudge.topKana(it)}")
+      appendLine("topKana $it -> ${DrawingJudge.topKana(it, Hiragana)}")
     }
     val learners = listOf("new" to { _: String -> KanaProgress() }) +
       listOf(10, 46, 71, 104).flatMap { upTo -> (1..3).map { s -> "learner$s/$upTo" to learner(s * 31 + upTo, upTo) } }
     learners.forEach { (name, p) ->
-      val b = SessionBuilder(p, listeningAvailable = true, random = Random(name.hashCode()))
+      val b = SessionBuilder(Hiragana, p, listeningAvailable = true, random = Random(name.hashCode()))
       appendLine("auto $name: " + b.autoPool(5).joinToString(",") { it.char } + " / " + b.autoPool(10).joinToString(",") { it.char })
     }
     val pools = listOf(
@@ -72,11 +71,11 @@ class GoldenBehaviourTest {
       listOf(true, false).forEach { listening ->
         (1..3).forEach { seed ->
           listOf(10, 50).forEach { length ->
-            val b = SessionBuilder(learner(seed, 104), listening, Random(seed))
+            val b = SessionBuilder(Hiragana, learner(seed, 104), listening, Random(seed))
             appendLine("session $name l=$listening s=$seed n=$length")
             b.build(pool, length).forEach { appendLine("  " + describe(it)) }
           }
-          val b = SessionBuilder(learner(seed, 104), listening, Random(seed + 100))
+          val b = SessionBuilder(Hiragana, learner(seed, 104), listening, Random(seed + 100))
           Stage.forLesson(pool.size, listening, drawable = pool.any { it.drawable }).forEach { st ->
             appendLine("stage $name l=$listening s=$seed $st: " + (1..4).joinToString(" ; ") { describe(b.stageExercise(st, pool)) })
           }
@@ -91,7 +90,7 @@ class GoldenBehaviourTest {
   /** A whole Stages lesson through the view model, answering right/wrong in a fixed pattern. */
   private fun stagesRun(chars: List<String>, listening: Boolean): String = buildString {
     val repo = ProgressRepository(file = null)
-    val vm = LessonViewModel(repo, chars, LessonOptions(20, stages = true), listening, SessionBuilder(repo::get, listening, Random(9)))
+    val vm = LessonViewModel(repo, chars, LessonOptions(20, stages = true), listening, SessionBuilder(Hiragana, repo::get, listening, Random(9)))
     var n = 0
     while (!vm.finished && n < 400) {
       val ex = vm.current!!

@@ -1,6 +1,8 @@
 package io.github.angusblance.learnjapanese.lesson
 
-import io.github.angusblance.learnjapanese.data.Hiragana
+import io.github.angusblance.learnjapanese.data.Kana
+import io.github.angusblance.learnjapanese.data.KanaScript
+import io.github.angusblance.learnjapanese.data.Scripts
 import kotlin.math.max
 import kotlin.math.min
 
@@ -8,30 +10,37 @@ import kotlin.math.min
  * Decides whether a drawing passes, combining two markers (chosen by comparing seven of them on
  * ~2,000 dummy drawings plus the owner's real ones; see agent-notes/research/handwriting-marking.md):
  *
- * - **Readable?** ML Kit's best hiragana guess must be the target kana. It reads real handwriting
- *   far better than any stroke matcher and never mistakes look-alikes, but ignores order/direction.
+ * - **Readable?** ML Kit's best guess among the target's script must be the target kana. It reads
+ *   real handwriting far better than any stroke matcher and never mistakes look-alikes, but ignores
+ *   order/direction. For が-style kana, reading the plain kana (か) also counts: ML Kit often misses
+ *   the small marks, and StrokeMatcher's stroke count already checks they were drawn.
  * - **Written right?** [StrokeMatcher] must find the right stroke count, order and direction.
  *
  * When ML Kit isn't available yet (model still downloading), StrokeMatcher's own pass mark decides.
  * The score shown is StrokeMatcher's, nudged to sit on the right side of the pass mark.
  */
 object DrawingJudge {
-  private val singles = Hiragana.all.filter { it.drawable }.map { it.char }.toSet()
-
-  /** First guess that is a single hiragana (basic or が-style), or null if none. */
-  fun topKana(candidates: List<String>): String? = candidates.firstOrNull { it in singles }
+  /**
+   * First guess that is a single kana of [script] (basic or が-style), or null if none. Only the
+   * target's own script counts, so へ read as katakana ヘ is skipped, not "looks more like ヘ".
+   */
+  fun topKana(candidates: List<String>, script: KanaScript): String? {
+    val singles = script.items.filter { it.drawable }.map { it.char }.toSet()
+    return candidates.firstOrNull { it in singles }
+  }
 
   /** [candidates]: ML Kit's guesses, best first, or null if ML Kit wasn't available. */
-  fun judge(match: StrokeMatch, target: String, candidates: List<String>?): StrokeMatch {
+  fun judge(match: StrokeMatch, target: Kana, candidates: List<String>?): StrokeMatch {
+    val script = Scripts[target.script]
     val issues = match.issues.toMutableList()
     val readable = if (candidates == null) {
       match.score >= StrokeMatcher.PASS
     } else {
-      val read = topKana(candidates)
+      val read = topKana(candidates, script)
       when {
-        read == target -> true
-        read != null -> { issues.add(0, "This looks more like $read"); false }
-        else -> { issues.add(0, "This is hard to read"); false }
+        read == null -> { issues.add(0, "This is hard to read"); false }
+        read == target.char || read == script.base(target)?.char -> true
+        else -> { issues.add(0, "This looks more like $read"); false }
       }
     }
     val passed = readable && match.structureOk

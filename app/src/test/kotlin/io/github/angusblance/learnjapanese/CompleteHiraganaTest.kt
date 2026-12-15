@@ -1,6 +1,5 @@
 package io.github.angusblance.learnjapanese
 
-import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.Skill
@@ -21,7 +20,7 @@ import org.junit.Test
 
 /** Dakuten/handakuten (が…ぽ) and combinations (きゃ…ぴょ), as in the owner's textbook (S-006). */
 class CompleteHiraganaTest {
-  private val ref = StrokeData.parse(File("src/main/assets/${StrokeData.ASSET}").readText())
+  private val ref = StrokeData.parse(File("src/main/assets/${Hiragana.strokeAsset!!}").readText())
 
   private fun progress(vararg known: Pair<String, Float>): (String) -> KanaProgress {
     val map = known.toMap()
@@ -31,9 +30,9 @@ class CompleteHiraganaTest {
   }
 
   @Test fun `the table matches the book - 46 basic, 25 voiced, 33 combinations`() {
-    assertEquals(46, Hiragana.all.count { it.group == KanaGroup.BASIC })
-    assertEquals(25, Hiragana.all.count { it.group == KanaGroup.VOICED })
-    assertEquals(33, Hiragana.all.count { it.group == KanaGroup.COMBO })
+    assertEquals(46, Hiragana.items.count { it.group == KanaGroup.BASIC })
+    assertEquals(25, Hiragana.items.count { it.group == KanaGroup.VOICED })
+    assertEquals(33, Hiragana.items.count { it.group == KanaGroup.COMBO })
     assertTrue(Hiragana.grid(KanaGroup.VOICED).all { it.second.size == 5 && it.second.all { k -> k != null } })
     assertTrue(Hiragana.grid(KanaGroup.COMBO).all { it.second.size == 3 && it.second.all { k -> k != null } })
     // The book's spellings.
@@ -49,8 +48,8 @@ class CompleteHiraganaTest {
   }
 
   @Test fun `voiced kana are drawn as the plain kana plus the marks`() {
-    Hiragana.all.filter { it.group == KanaGroup.VOICED }.forEach { k ->
-      val base = Hiragana.unvoiced(k)!!
+    Hiragana.items.filter { it.group == KanaGroup.VOICED }.forEach { k ->
+      val base = Hiragana.base(k)!!
       val marks = if (k.romaji.startsWith("p")) 1 else 2
       assertEquals(k.char, ref.getValue(base.char).size + marks, ref.getValue(k.char).size)
     }
@@ -72,7 +71,7 @@ class CompleteHiraganaTest {
 
   @Test fun `auto practice only brings in が once か is known, and きゃ once き and や are`() {
     val allBasicStarted = Hiragana.basic.map { it.char to 0.3f }.toTypedArray()
-    fun fresh(p: (String) -> KanaProgress) = SessionBuilder(p, listeningAvailable = true, Random(1)).let { b -> Hiragana.all.filter { p(it.char).isNew && b.unlocked(it) } }
+    fun fresh(p: (String) -> KanaProgress) = SessionBuilder(Hiragana, p, listeningAvailable = true, Random(1)).let { b -> Hiragana.items.filter { p(it.char).isNew && b.unlocked(it) } }
 
     assertTrue(fresh(progress(*allBasicStarted)).isEmpty())
     val kaKnown = progress(*allBasicStarted, "か" to 0.7f)
@@ -80,28 +79,28 @@ class CompleteHiraganaTest {
     val kiYaKnown = progress(*allBasicStarted, "き" to 0.7f, "や" to 0.7f)
     assertEquals(listOf("ぎ", "きゃ"), fresh(kiYaKnown).map { it.char })
     // A brand-new learner still starts at あ.
-    assertEquals("あ", SessionBuilder({ KanaProgress() }, true, Random(1)).autoPool().first().char)
+    assertEquals("あ", SessionBuilder(Hiragana, { KanaProgress() }, true, Random(1)).autoPool().first().char)
   }
 
   @Test fun `combinations are never drawn, in mixed sessions or stages`() {
-    val combos = Hiragana.all.filter { it.group == KanaGroup.COMBO }.take(5)
-    val b = SessionBuilder(progress(*combos.map { it.char to 0.5f }.toTypedArray()), true, Random(3))
+    val combos = Hiragana.items.filter { it.group == KanaGroup.COMBO }.take(5)
+    val b = SessionBuilder(Hiragana, progress(*combos.map { it.char to 0.5f }.toTypedArray()), true, Random(3))
     val session = b.build(combos, 50)
     assertEquals(50, session.size)
     assertTrue(session.none { it is Exercise.Draw })
     assertEquals(emptyList<Stage>(), Stage.forLesson(5, true, drawable = false).filter { it == Stage.TRACE || it == Stage.DRAW })
 
     val mixed = combos + Hiragana["が"]
-    val draws = SessionBuilder(progress(), true, Random(4)).build(mixed, 50).filterIsInstance<Exercise.Draw>()
+    val draws = SessionBuilder(Hiragana, progress(), true, Random(4)).build(mixed, 50).filterIsInstance<Exercise.Draw>()
     assertTrue(draws.isNotEmpty() && draws.all { it.target.drawable })
-    val stageDraw = SessionBuilder(progress(), true, Random(5)).stageExercise(Stage.DRAW, mixed)
+    val stageDraw = SessionBuilder(Hiragana, progress(), true, Random(5)).stageExercise(Stage.DRAW, mixed)
     assertEquals("が", (stageDraw as Exercise.Draw).target.char)
   }
 
   @Test fun `questions never offer two answers that sound the same (じ ぢ, ず づ)`() {
     val pool = listOf("じ", "ぢ", "ず", "づ", "ざ").map { Hiragana[it] }
     repeat(20) { seed ->
-      val session = SessionBuilder(progress(*pool.map { it.char to 0.5f }.toTypedArray()), true, Random(seed)).build(pool, 50)
+      val session = SessionBuilder(Hiragana, progress(*pool.map { it.char to 0.5f }.toTypedArray()), true, Random(seed)).build(pool, 50)
       session.filterIsInstance<Exercise.Choice>().forEach { ex ->
         assertEquals(ex.options.toString(), ex.options.size, ex.options.map { it.romaji }.toSet().size)
         assertTrue(ex.target in ex.options)
@@ -113,8 +112,8 @@ class CompleteHiraganaTest {
   }
 
   @Test fun `a lesson of only combinations still builds every question type it can`() {
-    val pool = Hiragana.all.filter { it.group == KanaGroup.COMBO }.shuffled(Random(2)).take(6)
-    val b = SessionBuilder({ KanaProgress() }, true, Random(2))
+    val pool = Hiragana.items.filter { it.group == KanaGroup.COMBO }.shuffled(Random(2)).take(6)
+    val b = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(2))
     Stage.forLesson(pool.size, true, drawable = false).forEach { stage ->
       val ex = b.stageExercise(stage, pool)
       assertFalse(stage.name, ex is Exercise.Draw)

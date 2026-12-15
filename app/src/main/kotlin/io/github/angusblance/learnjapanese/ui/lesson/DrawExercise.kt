@@ -59,7 +59,7 @@ fun DrawExercise(
       val shape = StrokeMatcher.match(strokes, reference)
       // ML Kit reads it (is it legible as this kana?); StrokeMatcher checks count, order and direction.
       val read = reader.read(strokes, canvas.strokeTimes(), canvasPx, canvasPx)
-      val match = DrawingJudge.judge(shape, ex.target.char, read)
+      val match = DrawingJudge.judge(shape, ex.target, read)
       result = match
       checking = false
       recordDrawing(ex.target, skill, match)

@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
 import io.github.angusblance.learnjapanese.ui.theme.Garden
@@ -54,7 +55,7 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
   ) { padding ->
     Box(Modifier.padding(padding)) {
       when (tab) {
-        Tab.KANA -> KanaScreen(onStartLesson)
+        Tab.KANA -> KanaScreen(Scripts.shown.first(), onStartLesson)
         Tab.WORDS -> Placeholder("言葉", "Words", "Vocabulary built from the kana you know.")
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
         Tab.PROGRESS -> Placeholder("庭", "Progress", "Your streaks and how your garden is growing.")

@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese.lesson
 
+import io.github.angusblance.learnjapanese.data.ScriptId
 import kotlinx.serialization.Serializable
 
 /**
@@ -20,12 +21,14 @@ enum class Stage(val title: String) {
 
   companion object {
     /**
-     * Pairs, words and long runs need several kana; listening needs a Japanese voice; tracing and
-     * drawing need at least one single kana (combinations like きゃ aren't drawn).
+     * Pairs, words and long runs need several kana; words need a word list; listening needs a
+     * Japanese voice; tracing and drawing need at least one single kana with stroke data
+     * (combinations like きゃ aren't drawn).
      */
-    fun forLesson(poolSize: Int, listeningAvailable: Boolean, drawable: Boolean = true): List<Stage> = entries.filter {
+    fun forLesson(poolSize: Int, listeningAvailable: Boolean, drawable: Boolean = true, hasWords: Boolean = true): List<Stage> = entries.filter {
       when (it) {
-        PAIRS, WORDS, LONG_RUN -> poolSize >= 2
+        PAIRS, LONG_RUN -> poolSize >= 2
+        WORDS -> poolSize >= 2 && hasWords
         LISTEN -> listeningAvailable
         TRACE, DRAW -> drawable
         else -> true
@@ -43,6 +46,6 @@ object StagePoints {
     if (correct) minOf(TARGET, points + RIGHT) else maxOf(0, points - WRONG)
 }
 
-/** How a lesson runs: a fixed number of mixed questions, or stages until all are cleared. */
+/** How a lesson runs: a fixed number of mixed questions, or stages until all are cleared, in [script]. */
 @Serializable
-data class LessonOptions(val length: Int, val stages: Boolean)
+data class LessonOptions(val length: Int, val stages: Boolean, val script: ScriptId = ScriptId.HIRAGANA)
