@@ -56,7 +56,7 @@ A running list of bugs the owner finds while using the app, fixed in batches. **
 
 One box per bug. Tick it only when it's fixed and verified (test + emulator, and on the owner's phone if it's device-specific).
 
-- [ ] Repeated letters in typing exercises: the field is never cleared from code any more (only the unchecked part is checked and shown). Bot reproduces the bug before and passes after, on the emulator
+- [x] Repeated letters in typing exercises: the field is never cleared from code any more (only the unchecked part is checked and shown). Bot reproduces the bug before (8-kana runs of あ/い with perfect typing scored 3, 4, 6 of 8) and passes after (8 of 8 every time), on the emulator
 - [x] Compare marking tools on dummy handwriting (owner asked, 2026-12-15): `tools/handwriting_bench/`, findings in `agent-notes/research/handwriting-marking.md`
 - [x] Rework `StrokeMatcher` (v2): per-stroke shape on its own scale (DTW) + lenient layout, no worst-stroke veto, order/direction only when clearly wrong. Kotlin matches the Python twin on all 983 bench drawings
 - [x] Add the ML Kit readability check (owner: "maybe use both of the tools"): `DrawingJudge` = ML Kit reads it as the kana AND v2 stroke checks pass; v2 alone until the model downloads
