@@ -34,13 +34,13 @@ class StrokeMatcherTest {
   }
 
   @Test fun `stroke data covers every hiragana`() {
-    Hiragana.all.forEach { assertTrue(it.char, ref[it.char].orEmpty().isNotEmpty()) }
+    Hiragana.all.filter { it.drawable }.forEach { assertTrue(it.char, ref[it.char].orEmpty().isNotEmpty()) }
     assertEquals(3, ref.getValue("あ").size)
     assertEquals(1, ref.getValue("し").size)
   }
 
   @Test fun `the correct strokes score 100 percent`() {
-    Hiragana.all.forEach { k ->
+    Hiragana.all.filter { it.drawable }.forEach { k ->
       val m = StrokeMatcher.match(ref.getValue(k.char), ref.getValue(k.char))
       assertEquals(k.char, 1f, m.score, 0.001f)
       assertTrue(m.issues.isEmpty())
@@ -48,7 +48,7 @@ class StrokeMatcherTest {
   }
 
   @Test fun `careful handwriting passes, wherever and however big it is drawn`() {
-    val scores = Hiragana.all.flatMap { k -> (1..4).map { StrokeMatcher.match(handwritten(ref.getValue(k.char), it), ref.getValue(k.char)).score } }
+    val scores = Hiragana.all.filter { it.drawable }.flatMap { k -> (1..4).map { StrokeMatcher.match(handwritten(ref.getValue(k.char), it), ref.getValue(k.char)).score } }
     assertTrue("pass rate ${scores.count { it >= StrokeMatcher.PASS }} / ${scores.size}", scores.count { it >= StrokeMatcher.PASS } >= scores.size * 0.95)
   }
 
@@ -56,7 +56,8 @@ class StrokeMatcherTest {
     // StrokeMatcher alone lets ~3.8% through: look-alikes (ね/れ/わ, る/ろ) and simple one-stroke kana
     // (く/し/ん/て), where there's no layout to compare. In the app DrawingJudge also asks ML Kit to
     // read the drawing, which catches those (DrawingJudgeTest, HandwritingRegressionTest). Don't let it get worse.
-    val pairs = Hiragana.all.flatMap { a -> Hiragana.all.filter { it != a }.map { b -> a to b } }
+    // Measured on the basic 46; が-style kana are covered by CompleteHiraganaTest.
+    val pairs = Hiragana.basic.flatMap { a -> Hiragana.basic.filter { it != a }.map { b -> a to b } }
     val passed = pairs.filter { (a, b) -> StrokeMatcher.match(ref.getValue(b.char), ref.getValue(a.char)).passed }
     assertTrue("${passed.size} / ${pairs.size} passed: ${passed.take(20)}", passed.size <= pairs.size * 0.04)
   }

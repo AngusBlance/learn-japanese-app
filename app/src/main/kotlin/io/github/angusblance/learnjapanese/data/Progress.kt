@@ -35,9 +35,14 @@ data class KanaProgress(val skills: Map<Skill, SkillStat> = emptyMap()) {
   val isNew: Boolean get() = attempts == 0
 
   /** Weighted average across every skill, 0..1. Skills never practised count as 0. */
-  val overall: Float
-    get() = Skill.entries.sumOf { (it.weight * score(it)).toDouble() }.toFloat() /
-      Skill.entries.sumOf { it.weight.toDouble() }.toFloat()
+  val overall: Float get() = overall(Skill.entries)
+
+  /** Weighted average across [skills] only (combinations like きゃ have no writing skills). */
+  fun overall(skills: Collection<Skill>): Float =
+    skills.sumOf { (it.weight * score(it)).toDouble() }.toFloat() / skills.sumOf { it.weight.toDouble() }.toFloat()
+
+  /** "% known" for [kana]: the weighted average of the skills it has. */
+  fun overallFor(kana: Kana): Float = overall(kana.skills)
 
   /** [quality] (0..1) replaces the plain right/wrong target for graded answers like drawings. */
   fun record(skill: Skill, correct: Boolean, now: Long, quality: Float? = null): KanaProgress {

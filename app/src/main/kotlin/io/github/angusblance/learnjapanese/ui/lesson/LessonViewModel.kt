@@ -35,7 +35,7 @@ class LessonViewModel(
     else chars.map { Hiragana[it] }
 
   /** Stages mode only: the stages to clear, in order, and the points earned in each. */
-  val stages: List<Stage>? = if (options.stages) Stage.forLesson(pool.size, listeningAvailable) else null
+  val stages: List<Stage>? = if (options.stages) Stage.forLesson(pool.size, listeningAvailable, drawable = pool.any { it.drawable }) else null
   val stagePoints = mutableStateListOf<Int>().apply { stages?.forEach { _ -> add(0) } }
   var stageIndex by mutableIntStateOf(0)
     private set
@@ -48,7 +48,7 @@ class LessonViewModel(
   }
 
   /** Overall score for each pool kana when the session started, for the summary screen. */
-  val before: Map<String, Float> = pool.associate { it.char to repo.get(it.char).overall }
+  val before: Map<String, Float> = pool.associate { it.char to repo.get(it.char).overallFor(it) }
 
   var index by mutableIntStateOf(0)
     private set
@@ -102,5 +102,5 @@ class LessonViewModel(
     get() = if (stages == null) index / exercises.size.toFloat()
     else stagePoints.sum() / (stages.size * StagePoints.TARGET).toFloat()
 
-  fun overallNow(char: String): Float = repo.get(char).overall
+  fun overallNow(char: String): Float = repo.get(char).overallFor(Hiragana[char])
 }

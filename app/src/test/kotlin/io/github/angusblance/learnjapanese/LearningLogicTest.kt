@@ -23,8 +23,8 @@ import org.junit.Test
 
 class LearningLogicTest {
   @Test fun `hiragana table has the 46 basic kana in a 5-wide grid`() {
-    assertEquals(46, Hiragana.all.size)
-    assertEquals(46, Hiragana.all.map { it.char }.toSet().size)
+    assertEquals(46, Hiragana.basic.size)
+    assertEquals(104, Hiragana.all.map { it.char }.toSet().size)
     assertTrue(Hiragana.grid.all { it.size == 5 })
     assertEquals("shi", Hiragana["し"].romaji)
   }
@@ -95,7 +95,7 @@ class LearningLogicTest {
   }
 
   @Test fun `word list only uses basic hiragana`() {
-    val all = Hiragana.all.map { it.char }.toSet()
+    val all = Hiragana.basic.map { it.char }.toSet()
     Words.all.forEach { w -> assertTrue(w.kana, w.chars.all { it in all }) }
   }
 

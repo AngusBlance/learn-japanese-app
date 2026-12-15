@@ -16,10 +16,10 @@ import kotlin.math.min
  * The score shown is StrokeMatcher's, nudged to sit on the right side of the pass mark.
  */
 object DrawingJudge {
-  private val basic = Hiragana.all.map { it.char }.toSet()
+  private val singles = Hiragana.all.filter { it.drawable }.map { it.char }.toSet()
 
-  /** First guess that is one of the 46 basic hiragana, or null if none. */
-  fun topKana(candidates: List<String>): String? = candidates.firstOrNull { it in basic }
+  /** First guess that is a single hiragana (basic or が-style), or null if none. */
+  fun topKana(candidates: List<String>): String? = candidates.firstOrNull { it in singles }
 
   /** [candidates]: ML Kit's guesses, best first, or null if ML Kit wasn't available. */
   fun judge(match: StrokeMatch, target: String, candidates: List<String>?): StrokeMatch {

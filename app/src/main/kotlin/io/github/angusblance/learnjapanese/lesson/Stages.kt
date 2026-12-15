@@ -19,11 +19,15 @@ enum class Stage(val title: String) {
   DRAW("Draw from memory");
 
   companion object {
-    /** Pairs, words and long runs need several kana; listening needs a Japanese voice. */
-    fun forLesson(poolSize: Int, listeningAvailable: Boolean): List<Stage> = entries.filter {
+    /**
+     * Pairs, words and long runs need several kana; listening needs a Japanese voice; tracing and
+     * drawing need at least one single kana (combinations like きゃ aren't drawn).
+     */
+    fun forLesson(poolSize: Int, listeningAvailable: Boolean, drawable: Boolean = true): List<Stage> = entries.filter {
       when (it) {
         PAIRS, WORDS, LONG_RUN -> poolSize >= 2
         LISTEN -> listeningAvailable
+        TRACE, DRAW -> drawable
         else -> true
       }
     }

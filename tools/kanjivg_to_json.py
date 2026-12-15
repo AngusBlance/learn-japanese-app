@@ -17,7 +17,12 @@ import sys
 from pathlib import Path
 
 POINTS = 24
-HIRAGANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+# Single kana that have drawing exercises: the basic 46, then dakuten/handakuten (が…ぽ).
+# Combinations like きゃ are two characters and aren't drawn.
+HIRAGANA = (
+    "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+    "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
+)
 
 
 def tokens(d):

@@ -40,6 +40,7 @@ import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
+import io.github.angusblance.learnjapanese.data.KanaSet
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.StagePoints
@@ -59,7 +60,7 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
   var detail by rememberSaveable { mutableStateOf<String?>(null) }
-  val known = Hiragana.all.map { (progress[it.char] ?: KanaProgress()).overall }.average().toFloat()
+  val known = Hiragana.all.map { (progress[it.char] ?: KanaProgress()).overallFor(it) }.average().toFloat()
 
   fun toggle(chars: List<String>) {
     val allIn = chars.all { it in selected }
@@ -109,16 +110,20 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
       Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Hiragana.grid.forEachIndexed { r, cells ->
-        val row = KanaRow.entries[r]
-        val rowChars = cells.filterNotNull().map { it.char }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-          RowLabel(row, active = selecting, allSelected = rowChars.all { it in selected }) { toggle(rowChars) }
-          cells.forEach { kana ->
-            Box(Modifier.weight(1f)) {
-              if (kana != null) {
-                KanaCell(kana, progress[kana.char] ?: KanaProgress(), isSelected = kana.char in selected, selecting = selecting) {
-                  if (selecting) toggle(listOf(kana.char)) else detail = kana.char
+      KanaSet.entries.forEach { set ->
+        if (set != KanaSet.BASIC) {
+          Text(set.title, style = MaterialTheme.typography.titleSmall, color = Garden.Moss, modifier = Modifier.padding(start = 12.dp, top = 14.dp))
+        }
+        Hiragana.grid(set).forEach { (row, cells) ->
+          val rowChars = cells.filterNotNull().map { it.char }
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            RowLabel(row, active = selecting, allSelected = rowChars.all { it in selected }) { toggle(rowChars) }
+            cells.forEach { kana ->
+              Box(Modifier.weight(1f)) {
+                if (kana != null) {
+                  KanaCell(kana, progress[kana.char] ?: KanaProgress(), isSelected = kana.char in selected, selecting = selecting) {
+                    if (selecting) toggle(listOf(kana.char)) else detail = kana.char
+                  }
                 }
               }
             }
@@ -164,7 +169,7 @@ private fun RowLabel(row: KanaRow, active: Boolean, allSelected: Boolean, onClic
 private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, selecting: Boolean, onClick: () -> Unit) {
   val shape = RoundedCornerShape(14.dp)
   Column(
-    Modifier.fillMaxWidth().aspectRatio(0.95f).clip(shape)
+    Modifier.fillMaxWidth().aspectRatio(if (kana.set == KanaSet.COMBO) 1.6f else 0.95f).clip(shape)
       .background(if (isSelected) Garden.MatchaSoft else Garden.Card)
       .border(2.dp, if (isSelected) Garden.Matcha else Color.Transparent, shape)
       .clickable(role = if (selecting) Role.Checkbox else Role.Button, onClick = onClick)
@@ -175,7 +180,7 @@ private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, se
     Text(kana.char, fontSize = 24.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 30.sp)
     Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
     Spacer(Modifier.height(4.dp))
-    ScoreBar(progress.overall, Modifier.fillMaxWidth())
+    ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth())
   }
 }
 

@@ -25,7 +25,7 @@ import org.junit.Test
  */
 class HandwritingBenchTest {
   @Test fun `mark the handwriting bench dataset`() {
-    val datasets = File("../tools/handwriting_bench/data").listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") }
+    val datasets = File("../tools/handwriting_bench/data").listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") || f.name.startsWith("voiced_") }
     assumeTrue("no dataset", !datasets.isNullOrEmpty())
     datasets!!.forEach { mark(it) }
   }
