@@ -149,10 +149,10 @@ class SessionBuilder(
     val others = Hiragana.all.filter { it != target && it.romaji != target.romaji }
     val fromPool = pool.filter { it in others }.shuffled(random)
     val nearby = others
-      .filter { it !in pool && it.set == target.set && (it.row == target.row || it.column == target.column) }
+      .filter { it !in pool && it.group == target.group && (it.row == target.row || it.column == target.column) }
       .plus(listOfNotNull(Hiragana.unvoiced(target)))
       .shuffled(random)
-    val rest = others.filter { it !in pool && it !in nearby }.sortedBy { it.set != target.set }
+    val rest = others.filter { it !in pool && it !in nearby }.sortedBy { it.group != target.group }
     val distractors = (fromPool + nearby + rest)
       .distinctBy { it.romaji }
       .take(3)

@@ -40,7 +40,7 @@ import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
-import io.github.angusblance.learnjapanese.data.KanaSet
+import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.StagePoints
@@ -110,8 +110,8 @@ fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
       Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      KanaSet.entries.forEach { set ->
-        if (set != KanaSet.BASIC) {
+      KanaGroup.entries.forEach { set ->
+        if (set != KanaGroup.BASIC) {
           Text(set.title, style = MaterialTheme.typography.titleSmall, color = Garden.Moss, modifier = Modifier.padding(start = 12.dp, top = 14.dp))
         }
         Hiragana.grid(set).forEach { (row, cells) ->
@@ -169,7 +169,7 @@ private fun RowLabel(row: KanaRow, active: Boolean, allSelected: Boolean, onClic
 private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, selecting: Boolean, onClick: () -> Unit) {
   val shape = RoundedCornerShape(14.dp)
   Column(
-    Modifier.fillMaxWidth().aspectRatio(if (kana.set == KanaSet.COMBO) 1.6f else 0.95f).clip(shape)
+    Modifier.fillMaxWidth().aspectRatio(if (kana.group == KanaGroup.COMBO) 1.6f else 0.95f).clip(shape)
       .background(if (isSelected) Garden.MatchaSoft else Garden.Card)
       .border(2.dp, if (isSelected) Garden.Matcha else Color.Transparent, shape)
       .clickable(role = if (selecting) Role.Checkbox else Role.Button, onClick = onClick)

@@ -3,7 +3,7 @@ package io.github.angusblance.learnjapanese
 import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
-import io.github.angusblance.learnjapanese.data.KanaSet
+import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.SkillStat
 import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Skill
@@ -50,7 +50,7 @@ class GoldenBehaviourTest {
   }
 
   private fun snapshot(): String = buildString {
-    KanaSet.entries.forEach { g ->
+    KanaGroup.entries.forEach { g ->
       appendLine("grid $g: " + Hiragana.grid(g).joinToString(" | ") { (row, cells) -> "${row.name}:" + cells.joinToString("") { it?.char ?: "・" } })
     }
     Hiragana.all.forEach { k ->

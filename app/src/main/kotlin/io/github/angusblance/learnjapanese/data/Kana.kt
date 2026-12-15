@@ -1,7 +1,7 @@
 package io.github.angusblance.learnjapanese.data
 
 /** Which table a kana belongs to, in the order they're learnt. */
-enum class KanaSet(val title: String) {
+enum class KanaGroup(val title: String) {
   BASIC("Basic"),
   VOICED("Dakuten ゛ and handakuten ゜"),
   COMBO("Combinations"),
@@ -19,22 +19,22 @@ data class Kana(
   val column: Int,
   val alts: List<String> = emptyList(),
 ) {
-  val set: KanaSet get() = row.set
+  val group: KanaGroup get() = row.group
   val accepted: List<String> get() = listOf(romaji) + alts
 
   /** Combinations are two characters and have no drawing exercises. */
-  val drawable: Boolean get() = set != KanaSet.COMBO
+  val drawable: Boolean get() = group != KanaGroup.COMBO
 
   /** The skills that make up this item's "% known". */
   val skills: List<Skill> get() = if (drawable) Skill.entries else Skill.entries - setOf(Skill.DRAW_GUIDED, Skill.DRAW)
 }
 
-enum class KanaRow(val label: String, val set: KanaSet = KanaSet.BASIC) {
+enum class KanaRow(val label: String, val group: KanaGroup = KanaGroup.BASIC) {
   A("a"), KA("ka"), SA("sa"), TA("ta"), NA("na"), HA("ha"), MA("ma"), YA("ya"), RA("ra"), WA("wa"), N("n"),
-  GA("g", KanaSet.VOICED), ZA("z", KanaSet.VOICED), DA("d", KanaSet.VOICED), BA("b", KanaSet.VOICED), PA("p", KanaSet.VOICED),
-  KYA("ky", KanaSet.COMBO), SHA("sh", KanaSet.COMBO), CHA("ch", KanaSet.COMBO), NYA("ny", KanaSet.COMBO),
-  HYA("hy", KanaSet.COMBO), MYA("my", KanaSet.COMBO), RYA("ry", KanaSet.COMBO),
-  GYA("gy", KanaSet.COMBO), JA("j", KanaSet.COMBO), BYA("by", KanaSet.COMBO), PYA("py", KanaSet.COMBO),
+  GA("g", KanaGroup.VOICED), ZA("z", KanaGroup.VOICED), DA("d", KanaGroup.VOICED), BA("b", KanaGroup.VOICED), PA("p", KanaGroup.VOICED),
+  KYA("ky", KanaGroup.COMBO), SHA("sh", KanaGroup.COMBO), CHA("ch", KanaGroup.COMBO), NYA("ny", KanaGroup.COMBO),
+  HYA("hy", KanaGroup.COMBO), MYA("my", KanaGroup.COMBO), RYA("ry", KanaGroup.COMBO),
+  GYA("gy", KanaGroup.COMBO), JA("j", KanaGroup.COMBO), BYA("by", KanaGroup.COMBO), PYA("py", KanaGroup.COMBO),
 }
 
 object Hiragana {
@@ -86,7 +86,7 @@ object Hiragana {
     addAll(combo(KanaRow.PYA, "ぴ", "pya pyu pyo"))
   }.map { k -> alts[k.char]?.let { k.copy(alts = it) } ?: k }
 
-  val basic: List<Kana> = all.filter { it.set == KanaSet.BASIC }
+  val basic: List<Kana> = all.filter { it.group == KanaGroup.BASIC }
 
   private val byChar = all.associateBy { it.char }
 
@@ -94,24 +94,24 @@ object Hiragana {
 
   fun row(row: KanaRow): List<Kana> = all.filter { it.row == row }
 
-  /** The table for [set]: one list per row (5 columns, or 3 for combinations), null where the table has a gap. */
-  fun grid(set: KanaSet): List<Pair<KanaRow, List<Kana?>>> = KanaRow.entries.filter { it.set == set }.map { r ->
+  /** The table for [group]: one list per row (5 columns, or 3 for combinations), null where the table has a gap. */
+  fun grid(group: KanaGroup): List<Pair<KanaRow, List<Kana?>>> = KanaRow.entries.filter { it.group == group }.map { r ->
     val inRow = row(r)
-    r to (0 until if (set == KanaSet.COMBO) 3 else 5).map { col -> inRow.firstOrNull { it.column == col } }
+    r to (0 until if (group == KanaGroup.COMBO) 3 else 5).map { col -> inRow.firstOrNull { it.column == col } }
   }
 
   /** Basic gojūon grid (kept for callers that only show the 46). */
-  val grid: List<List<Kana?>> = grid(KanaSet.BASIC).map { it.second }
+  val grid: List<List<Kana?>> = grid(KanaGroup.BASIC).map { it.second }
 
   /** The plain kana a voiced kana is made from: が → か, ぱ → は. */
-  fun unvoiced(k: Kana): Kana? = if (k.set != KanaSet.VOICED) null else
+  fun unvoiced(k: Kana): Kana? = if (k.group != KanaGroup.VOICED) null else
     get(String(Character.toChars(k.char.codePointAt(0) - if (k.row == KanaRow.PA) 2 else 1)))
 
   /** Items to know (≥ [SessionBuilder.UNLOCK][io.github.angusblance.learnjapanese.lesson.SessionBuilder.UNLOCK]) before Auto practice brings in [k]. */
-  fun prerequisites(k: Kana): List<Kana> = when (k.set) {
-    KanaSet.BASIC -> emptyList()
-    KanaSet.VOICED -> listOfNotNull(unvoiced(k))
-    KanaSet.COMBO -> listOf(get(k.char.substring(0, 1)), get(bigY.getValue(k.char.substring(1))))
+  fun prerequisites(k: Kana): List<Kana> = when (k.group) {
+    KanaGroup.BASIC -> emptyList()
+    KanaGroup.VOICED -> listOfNotNull(unvoiced(k))
+    KanaGroup.COMBO -> listOf(get(k.char.substring(0, 1)), get(bigY.getValue(k.char.substring(1))))
   }
 
   private val bigY = mapOf("ゃ" to "や", "ゅ" to "ゆ", "ょ" to "よ")
