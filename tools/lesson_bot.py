@@ -71,7 +71,7 @@ def play(shots: Path, sessions: int, reverse_second: bool):
 
     tap(find(dump(), "Auto practice"))
     time.sleep(1.5)
-    for _ in range(sessions * 30):
+    for _ in range(sessions * 80):  # each exercise takes ~2 steps (answer + Continue)
         els = dump()
         labels = [t for _, _, t in els]
         if "Session done" in labels:
