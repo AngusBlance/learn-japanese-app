@@ -25,3 +25,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall) | backlog | - |
 | [S-018](S-018-character-sets-as-data.md) | Character sets as data (katakana etc. without code bloat) | backlog (exploration) | - |
 | [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
+| [S-020](S-020-custom-lessons.md) | Custom lessons: pick the question types (e.g. only writing) for the kana you choose | backlog | - |
