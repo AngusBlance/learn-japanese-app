@@ -24,3 +24,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-016](S-016-hiragana-theory.md) | Hiragana theory lessons: small っ, long vowels, ん, dropped vowels, pitch | backlog | - |
 | [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall) | backlog | - |
 | [S-018](S-018-character-sets-as-data.md) | Character sets as data (katakana etc. without code bloat) | backlog (exploration) | - |
+| [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
