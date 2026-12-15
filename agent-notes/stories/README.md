@@ -12,7 +12,9 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-004](S-004-stages-mode.md) | Stages mode | merged | `feat/stages-mode` |
 | [S-005](S-005-katakana.md) | Katakana | backlog | - |
 | [S-006](S-006-dakuten-yoon.md) | Dakuten, handakuten and yōon (が, ぱ, きゃ) | backlog | - |
-| [S-007](S-007-words-tab.md) | Words tab | backlog | - |
+| [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book | backlog (waiting for word list) | - |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
 | [S-009](S-009-progress-tab.md) | Progress tab | backlog | - |
-| [S-010](S-010-daily-review.md) | Daily review and spaced repetition | backlog | - |
+| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | backlog | - |
+| [S-011](S-011-server-sync.md) | Sync progress to gus-server | backlog (parked) | - |
+| [S-012](S-012-notes-and-quizzes.md) | Notes with quizzes | backlog | - |

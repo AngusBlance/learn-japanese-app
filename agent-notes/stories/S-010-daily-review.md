@@ -6,15 +6,17 @@
 | **Status** | backlog |
 | **Branch** | - |
 | **PR** | - |
-| **Related** | S-009 |
+| **Related** | S-007, S-009, S-011, S-012 |
 
 ## Goal
 
-As a learner, I want the app to bring back kana just before I'd forget them, and remind me to do my five minutes, so that I keep what I've learned.
+As a learner, I want the app to bring back kana, words (S-007) and note quiz questions (S-012) just before I'd forget them, all on one schedule, and to remind me to do my five minutes, so that I keep what I've learned.
 
 ## Context
 
-- Scores never decay today, and auto practice only looks at low scores.
+- Scores never decay today, and auto practice only looks at low scores (weakest-first, not true spaced repetition).
+- The owner expects words and note quizzes to use "the same system as for memorising the hiragana". So build this on the shared item model from S-007, with one schedule per item **and skill** (reading and writing both ways are tracked separately).
+- Candidate algorithms: SM-2 (simple, Anki's classic) or FSRS (more accurate, open source). Either fits on top of the existing per-skill stats, plus a due date.
 - `SkillStat.lastPracticed` exists, which is enough to add time-based decay or due dates.
 - Reminders need a notification permission (Android 13+) and WorkManager.
 

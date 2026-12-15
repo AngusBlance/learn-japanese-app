@@ -16,3 +16,6 @@ Product and technical decisions, newest last, each with why. Add one whenever th
 | 2026-12-15 | Session length 10/20/30/50, remembered | Owner wants to be able to do 50 in a row |
 | 2026-12-15 | **Stages mode**: a stage per question type, +5 / −15, 100 to clear, ends when all are cleared; Mixed stays the default | Owner's idea, modelled on a kana website they like |
 | 2026-12-15 | Work is planned as stories in `agent-notes/stories/` (committed, not the gitignored `.agent/`) and merged only after the owner signs off on a preview APK | Owner asked for a stories dir in agent-notes; sign-off keeps them in control of what reaches their phone |
+| 2026-12-15 | Words come from the beginner book the owner is using, practised in every direction with the same per-skill scoring as kana | Owner's request (S-007) |
+| 2026-12-15 | Notes with attached quizzes, reviewed on the same schedule as kana and words | Owner's request (S-012) |
+| 2026-12-15 | Cloud sync, if ever: the owner's own gus-server over Tailscale (no accounts, no Firebase); parked for now | Owner wants everything saved on their server "if anything", but not now (S-011) |
