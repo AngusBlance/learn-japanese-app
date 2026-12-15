@@ -17,6 +17,11 @@ class LearnJapaneseApp : Application() {
     get() = getSharedPreferences("settings", MODE_PRIVATE).getInt("sessionLength", SessionBuilder.DEFAULT_LENGTH)
     set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit().putInt("sessionLength", value).apply()
 
+  /** Whether lessons run as Stages (clear every question type) instead of a fixed mix. */
+  var stagesMode: Boolean
+    get() = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("stagesMode", false)
+    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("stagesMode", value).apply()
+
   val strokes: Map<String, List<Stroke>> by lazy {
     StrokeData.parse(assets.open(StrokeData.ASSET).bufferedReader().use { it.readText() })
   }

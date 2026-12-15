@@ -1,6 +1,7 @@
 package io.github.angusblance.learnjapanese.ui.lesson
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,7 +12,10 @@ import io.github.angusblance.learnjapanese.data.ProgressRepository
 import io.github.angusblance.learnjapanese.data.Scoring
 import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.lesson.Exercise
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
+import io.github.angusblance.learnjapanese.lesson.Stage
+import io.github.angusblance.learnjapanese.lesson.StagePoints
 import io.github.angusblance.learnjapanese.lesson.StrokeMatch
 
 data class Feedback(val correct: Boolean, val title: String, val detail: String? = null)
@@ -19,14 +23,29 @@ data class Feedback(val correct: Boolean, val title: String, val detail: String?
 class LessonViewModel(
   private val repo: ProgressRepository,
   chars: List<String>,
-  length: Int,
+  val options: LessonOptions,
   listeningAvailable: Boolean,
+  builder: SessionBuilder = SessionBuilder(repo::get, listeningAvailable),
 ) : ViewModel() {
-  private val builder = SessionBuilder(repo::get, listeningAvailable)
+  private val builder = builder
 
   val auto = chars.isEmpty()
-  val pool: List<Kana> = if (auto) builder.autoPool(SessionBuilder.poolSizeFor(length)) else chars.map { Hiragana[it] }
-  val exercises: List<Exercise> = builder.build(pool, length)
+  val pool: List<Kana> =
+    if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length))
+    else chars.map { Hiragana[it] }
+
+  /** Stages mode only: the stages to clear, in order, and the points earned in each. */
+  val stages: List<Stage>? = if (options.stages) Stage.forLesson(pool.size, listeningAvailable) else null
+  val stagePoints = mutableStateListOf<Int>().apply { stages?.forEach { _ -> add(0) } }
+  var stageIndex by mutableIntStateOf(0)
+    private set
+  val stage: Stage? get() = stages?.getOrNull(stageIndex)
+
+  /** Mixed mode: the whole session up front. Stages mode: grows one question at a time. */
+  val exercises = mutableStateListOf<Exercise>().apply {
+    if (stages == null) addAll(builder.build(pool, options.length))
+    else { addAll(builder.intros(pool)); add(builder.stageExercise(stages.first(), pool)) }
+  }
 
   /** Overall score for each pool kana when the session started, for the summary screen. */
   val before: Map<String, Float> = pool.associate { it.char to repo.get(it.char).overall }
@@ -41,21 +60,47 @@ class LessonViewModel(
   val current: Exercise? get() = exercises.getOrNull(index)
   val finished: Boolean get() = index >= exercises.size
 
-  fun record(kana: Kana, skill: Skill, correct: Boolean) = repo.record(kana.char, skill, correct)
+  fun record(kana: Kana, skill: Skill, correct: Boolean) {
+    repo.record(kana.char, skill, correct)
+    score(correct)
+  }
 
-  fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) =
+  fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) {
     repo.record(kana.char, skill, match.passed, Scoring.drawingTarget(match.score))
+    score(match.passed)
+  }
+
+  private fun score(correct: Boolean) {
+    if (stages == null || stageIndex >= stages.size) return
+    stagePoints[stageIndex] = StagePoints.apply(stagePoints[stageIndex], correct)
+  }
+
+  private val stageCleared: Boolean
+    get() = stages != null && stageIndex < stages.size && stagePoints[stageIndex] >= StagePoints.TARGET
 
   fun complete(feedback: Feedback) {
     if (this.feedback != null) return
     if (feedback.correct) correctCount++
-    this.feedback = feedback
+    this.feedback = if (!stageCleared) feedback else {
+      val following = stages!!.getOrNull(stageIndex + 1)
+      val note = "Stage cleared: ${stages[stageIndex].title}" + (following?.let { " · next: ${it.title}" } ?: " · that was the last one!")
+      feedback.copy(detail = listOfNotNull(feedback.detail, note).joinToString("\n"))
+    }
   }
 
   fun next() {
     feedback = null
+    if (stages != null && index == exercises.lastIndex) {
+      if (stageCleared) stageIndex++
+      stage?.let { exercises += builder.stageExercise(it, pool) }
+    }
     index++
   }
+
+  /** 0..1 progress for the top bar. */
+  val progress: Float
+    get() = if (stages == null) index / exercises.size.toFloat()
+    else stagePoints.sum() / (stages.size * StagePoints.TARGET).toFloat()
 
   fun overallNow(char: String): Float = repo.get(char).overall
 }

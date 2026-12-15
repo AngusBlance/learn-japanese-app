@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,7 +40,9 @@ import io.github.angusblance.learnjapanese.data.Hiragana
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
+import io.github.angusblance.learnjapanese.lesson.StagePoints
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
@@ -47,9 +50,11 @@ import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 @Composable
-fun KanaScreen(onStartLesson: (List<String>, Int) -> Unit) {
+fun KanaScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
   val app = LocalContext.current.app
   var length by rememberSaveable { mutableStateOf(app.sessionLength) }
+  var stagesMode by rememberSaveable { mutableStateOf(app.stagesMode) }
+  val options = LessonOptions(length, stagesMode)
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -74,7 +79,7 @@ fun KanaScreen(onStartLesson: (List<String>, Int) -> Unit) {
           SecondaryButton("Cancel", { selecting = false; selected = emptyList() }, Modifier.weight(1f))
           PrimaryButton(
             if (selected.isEmpty()) "Pick kana" else "Study ${selected.size}",
-            { onStartLesson(Hiragana.all.map { it.char }.filter { it in selected }, length); selecting = false; selected = emptyList() },
+            { onStartLesson(Hiragana.all.map { it.char }.filter { it in selected }, options); selecting = false; selected = emptyList() },
             Modifier.weight(1f),
             enabled = selected.isNotEmpty(),
           )
@@ -82,12 +87,22 @@ fun KanaScreen(onStartLesson: (List<String>, Int) -> Unit) {
         Text("Tap kana, or a row letter to take the whole row", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
       } else {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          PrimaryButton("Auto practice", { onStartLesson(emptyList(), length) }, Modifier.weight(1f))
+          PrimaryButton("Auto practice", { onStartLesson(emptyList(), options) }, Modifier.weight(1f))
           SecondaryButton("Choose kana", { selecting = true }, Modifier.weight(1f))
         }
         Text("Auto works on what you know least. Tap any kana for its stats.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
       }
-      LengthPicker(length) { length = it; app.sessionLength = it }
+      Pills("Style", listOf("Mixed", "Stages"), if (stagesMode) "Stages" else "Mixed") {
+        stagesMode = it == "Stages"; app.stagesMode = stagesMode
+      }
+      if (stagesMode) {
+        Text(
+          "Every question type is a stage: +${StagePoints.RIGHT} right, −${StagePoints.WRONG} wrong, ${StagePoints.TARGET} to clear. Ends when all are cleared.",
+          style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
+        )
+      } else {
+        Pills("Questions", SessionBuilder.LENGTHS.map { "$it" }, "$length") { length = it.toInt(); app.sessionLength = length }
+      }
     }
 
     Column(
@@ -120,7 +135,7 @@ fun KanaScreen(onStartLesson: (List<String>, Int) -> Unit) {
       strokes = app.strokes[char],
       speaker = app.speaker,
       onDismiss = { detail = null },
-      onPractice = { detail = null; onStartLesson(listOf(char), length) },
+      onPractice = { detail = null; onStartLesson(listOf(char), options) },
     )
   }
 }
@@ -165,18 +180,18 @@ private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, se
 }
 
 @Composable
-private fun LengthPicker(selected: Int, onSelect: (Int) -> Unit) {
+private fun Pills(label: String, choices: List<String>, selected: String, onSelect: (String) -> Unit) {
   Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-    Text("Questions", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.weight(1f))
-    SessionBuilder.LENGTHS.forEach { n ->
+    Text(label, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.weight(1f))
+    choices.forEach { n ->
       val on = n == selected
       Box(
-        Modifier.height(36.dp).width(48.dp).clip(RoundedCornerShape(18.dp))
+        Modifier.height(36.dp).widthIn(min = 48.dp).padding(0.dp).clip(RoundedCornerShape(18.dp))
           .background(if (on) Garden.Moss else Garden.Card)
           .clickable(role = Role.RadioButton) { onSelect(n) },
         contentAlignment = Alignment.Center,
       ) {
-        Text("$n", style = MaterialTheme.typography.labelLarge, color = if (on) Garden.Rice else Garden.Moss)
+        Text(n, style = MaterialTheme.typography.labelLarge, color = if (on) Garden.Rice else Garden.Moss, modifier = Modifier.padding(horizontal = 14.dp))
       }
     }
   }

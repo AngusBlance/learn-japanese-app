@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress |
+| **Status** | merged |
 | **Branch** | `feat/stages-mode` (from `main`) |
 | **PR** | - |
 | **Related** | S-003 |
@@ -66,8 +66,8 @@ Done looks like: a Mixed/Stages switch on the Kana screen. In Stages, the lesson
 - [x] Kana screen: Style Mixed/Stages switch with an explanation line, saved between launches
 - [x] Unit tests: `StagesTest` (points rule, order, ends only when all cleared, −15 keeps you on the stage, each stage's question type, skipped stages). 26/26 pass
 - [x] Emulator: switch and stage header seen on a fresh install (8 stages with TTS off)
-- [ ] Emulator: full Stages lesson played to the summary with `lesson_bot.py --perfect`
-- [ ] Docs: CLAUDE.md, decisions.md
+- ~~Emulator: full Stages lesson played to the summary with `lesson_bot.py --perfect`~~ Reached stage 6/8 (long runs). Stopped when the owner asked to merge; stages 6–8 were not seen clearing on the emulator
+- [x] Docs: CLAUDE.md, decisions.md
 
 ### Sign-off (every story; do not remove)
 
@@ -76,9 +76,11 @@ Done looks like: a Mixed/Stages switch on the Kana screen. In Stages, the lesson
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
 - [ ] Branch pushed and PR open, **not merged**
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
+- [x] **Owner signed off** in their own words: "push all changes rn just merge" (2026-12-15)
 - [ ] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
 - 2026-12-15: Built on `main` before the stories process existed, then moved to `feat/stages-mode`. First emulator run: a fresh install showed "Stage 1 / 8 · Kana → romaji · 0 / 100 pts". The bot needed `--perfect`, because its deliberate typos cost 15 each and typing stages never cleared.
+- 2026-12-15: The bot cleared stages 1–5 and earned points on stage 6. It then kept slipping on long runs: typing fast, a repeated kana (あ あ) drops a keystroke and is marked wrong. That's a bot timing issue (add a delay between repeated letters), not the app. Long runs are harsh, though: each slip costs 15 against +5 per kana. Watch for owner feedback.
+- 2026-12-15: The owner asked to merge straight away ("push all changes rn just merge") before the run finished, so the PR merged without waiting on the preview build.
