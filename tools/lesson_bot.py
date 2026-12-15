@@ -18,10 +18,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STROKES = json.loads((ROOT / "app/src/main/assets/strokes/hiragana.json").read_text(encoding="utf-8"))
-KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
-ROMAJI = "a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split()
-R = dict(zip(KANA, ROMAJI))
-K = {v: k for k, v in R.items()}
+# The app's kana table (written by KanaTableExportTest), so the bot knows every item the app does.
+TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+R = {k["char"]: k["romaji"] for k in TABLE}  # kana -> romaji
+ROMAJI = set(R.values())
+BASE = {k["char"]: k["base"] for k in TABLE}
+
+
+def kana_for(rom, els, drawable=False):
+    """The kana for a romaji prompt. じ/ぢ (and ず/づ) share one; the app then shows "(し + ゛)"."""
+    options = [c for c, r in R.items() if r == rom and (not drawable or c in STROKES)]
+    if len(options) > 1:
+        hint = next((t for _, _, t in els if t.startswith("(") and "゛" in t), "")
+        options = [c for c in options if BASE[c] and BASE[c] in hint] or options
+    return options[0]
 PROMPTS = ("New kana!", "Which sound is this?", "Which kana is this?", "Which kana did you hear?", "Match the pairs",
            "Type the romaji", "Type each one in order", "Trace this kana", "Draw it from memory")
 
@@ -99,15 +109,15 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
             big = next(t for xy, _, t in els if t in R and xy[1] < 1500)
             tap(find(els, R[big]))
         elif prompt == "Which kana is this?":
-            rom = next(t for xy, _, t in els if t in K and xy[1] < 1400)
-            tap(next(xy for xy, _, t in els if t == K[rom] and xy[1] > 1400))
+            rom = next(t for xy, _, t in els if t in ROMAJI and xy[1] < 1400)
+            tap(next(xy for xy, _, t in els if R.get(t) == rom and xy[1] > 1400))
         elif prompt == "Which kana did you hear?":
             tap(find(els, "Show the answer"))
         elif prompt == "Match the pairs":
-            for xy, _, t in [(xy, b, t) for xy, b, t in els if t in K and xy[0] < 540]:
+            for xy, _, t in [(xy, b, t) for xy, b, t in els if t in ROMAJI and xy[0] < 540]:
                 tap(xy)
                 time.sleep(0.2)
-                tap(next(x for x, _, u in els if u == K[t] and x[0] > 540))
+                tap(next(x for x, _, u in els if R.get(u) == t and x[0] > 540))
                 time.sleep(0.3)
         elif prompt in ("Type the romaji", "Type each one in order"):
             chars = [t for xy, _, t in els if t in R and 300 < xy[1] < 1800]
@@ -123,8 +133,8 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
         elif prompt in ("Trace this kana", "Draw it from memory"):
             drawings += 1
             bounds = next(b for _, b, t in els if t == "Drawing area")
-            rom = next(t for xy, _, t in els if t in K and xy[1] < 800)
-            draw(bounds, K[rom], reverse_first=reverse_second and drawings == 2)
+            rom = next(t for xy, _, t in els if t in ROMAJI and xy[1] < 800)
+            draw(bounds, kana_for(rom, els, drawable=True), reverse_first=reverse_second and drawings == 2)
             time.sleep(0.5)
             tap(find(dump(), "Check"))
             time.sleep(1)

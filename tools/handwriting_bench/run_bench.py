@@ -19,7 +19,10 @@ from pathlib import Path
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 RAW = ROOT / "app/build/handwriting-bench"
-BASIC = set("あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん")
+# Single kana the app's judge accepts as readings (basic and が-style), from tools/kana_table.json.
+TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+BASIC = {k["char"] for k in TABLE if k["group"] != "combo"}
+BASE = {k["char"]: k["base"] for k in TABLE}
 PASS_CATS = ["clean", "natural", "owner"]
 FAIL_CATS = ["wrong_order", "reversed", "missing", "extra", "wrong_kana"]
 CATS = PASS_CATS + ["messy"] + FAIL_CATS
@@ -48,7 +51,8 @@ def readable(marks, name, s):
     if r is None:
         return None
     t = top_basic(r.get("candidates", []))
-    return bool(t) and t[0] == s["target"]
+    # Like the app's DrawingJudge: for が-style kana, reading the plain kana (か) also counts.
+    return bool(t) and t[0] in (s["target"], BASE.get(s["target"]))
 
 
 def structure_v2(marks, s):

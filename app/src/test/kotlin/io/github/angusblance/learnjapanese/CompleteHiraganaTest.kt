@@ -120,4 +120,14 @@ class CompleteHiraganaTest {
     }
     assertTrue(pool.all { k -> k.skills.none { it == Skill.DRAW || it == Skill.DRAW_GUIDED } })
   }
+
+  @Test fun `drawing prompts say which kana when two share a reading`() {
+    val hint: (io.github.angusblance.learnjapanese.data.Kana) -> String? = { io.github.angusblance.learnjapanese.ui.lesson.soundAlikeHint(it) }
+    assertEquals("(し + ゛)", hint(Hiragana["じ"]))
+    assertEquals("(ち + ゛)", hint(Hiragana["ぢ"]))
+    assertEquals("(す + ゛)", hint(Hiragana["ず"]))
+    assertEquals("(つ + ゛)", hint(Hiragana["づ"]))
+    assertEquals(null, hint(Hiragana["が"]))
+    assertEquals(null, hint(Hiragana["し"]))
+  }
 }

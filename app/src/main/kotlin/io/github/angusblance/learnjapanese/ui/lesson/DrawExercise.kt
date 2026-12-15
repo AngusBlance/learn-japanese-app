@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.angusblance.learnjapanese.data.Kana
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.app
@@ -79,6 +80,9 @@ fun DrawExercise(
     PromptHeader(if (ex.ghost) "Trace this kana" else "Draw it from memory")
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
       Text(ex.target.romaji, style = MaterialTheme.typography.headlineLarge)
+      soundAlikeHint(ex.target)?.let {
+        Text(it, style = MaterialTheme.typography.titleMedium, color = Garden.MossMuted, modifier = Modifier.padding(bottom = 4.dp))
+      }
       Text(
         when {
           result != null -> "Green is the correct kana"
@@ -115,4 +119,14 @@ fun DrawExercise(
       }
     }
   }
+}
+
+/**
+ * じ and ぢ (ず and づ) are both read "ji" ("zu"), so the romaji alone doesn't say which to draw.
+ * For those, show what it's built from: "し + ゛". Null for every other kana.
+ */
+internal fun soundAlikeHint(target: Kana): String? {
+  val script = Scripts[target.script]
+  if (script.items.none { it != target && it.drawable && it.romaji == target.romaji }) return null
+  return script.base(target)?.let { "(${it.char} + ゛)" }
 }

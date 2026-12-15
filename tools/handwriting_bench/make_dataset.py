@@ -187,21 +187,25 @@ def rounded(strokes):
     return [[[round(x, 2), round(y, 2)] for x, y in s] for s in strokes]
 
 
-BASIC = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+# The app's kana table (tools/kana_table.json, written by KanaTableExportTest).
+TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+BASIC = "".join(k["char"] for k in TABLE if k["group"] == "basic")
+ITEM = {k["char"]: k for k in TABLE}
 
 
 def voiced_lookalikes(kana):
-    """が → か (marks left off), ぎ/ぐ (same row); ぱ → ば and は."""
-    c = ord(kana)
-    if kana in "ぱぴぷぺぽ":
-        return chr(c - 1) + chr(c - 2)
-    row = next(r for r in ("がぎぐげご", "ざじずぜぞ", "だぢづでど", "ばびぶべぼ") if kana in r)
-    return chr(c - 1) + "".join(k for k in row if k != kana)[:2]
+    """が → か (marks left off), ぎ/ぐ (same row); ぱ → ば (the other mark) and は."""
+    k = ITEM[kana]
+    if k["row"] == "PA":
+        ba = next(o["char"] for o in TABLE if o["row"] == "BA" and o["column"] == k["column"])
+        return ba + k["base"]
+    row = [o["char"] for o in TABLE if o["row"] == k["row"] and o["char"] != kana]
+    return k["base"] + "".join(row)[:2]
 
 
 def main(seed=7, voiced=False):
     rng = random.Random(seed)
-    every = load_kanjivg()
+    every = kvg_all = load_kanjivg()
     # The basic dataset must stay byte-for-byte the same (ML Kit's answers for it are recorded),
     # so it only ever sees the basic 46, whatever else the stroke asset holds.
     kvg = {k: v for k, v in every.items() if (k not in BASIC) == voiced}
@@ -227,7 +231,7 @@ def main(seed=7, voiced=False):
         if n >= 2:
             # Swapping only the two dakuten ticks isn't counted as wrong order (the app doesn't check it),
             # so voiced kana always swap at least one stroke of the plain kana. Basic kana: marks = 0, as before.
-            marks = (1 if kana in "ぱぴぷぺぽ" else 2) if voiced else 0
+            marks = len(ref) - len(kvg_all[ITEM[kana]["base"]]) if voiced else 0
             for _ in range(2):
                 d = distort(ref, rng, 1)
                 i = rng.randrange(min(n - 1, n - marks))
