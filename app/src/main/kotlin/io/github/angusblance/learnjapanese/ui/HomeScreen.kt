@@ -1,0 +1,77 @@
+package io.github.angusblance.learnjapanese.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
+import io.github.angusblance.learnjapanese.ui.theme.Garden
+
+enum class Tab(val glyph: String, val label: String) {
+  KANA("あ", "Kana"), WORDS("言", "Words"), SPEAKING("話", "Speaking"), PROGRESS("庭", "Progress"),
+}
+
+@Composable
+fun HomeScreen(onStartLesson: (List<String>) -> Unit) {
+  var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
+  Scaffold(
+    containerColor = Garden.Rice,
+    bottomBar = {
+      NavigationBar(containerColor = Garden.Card, tonalElevation = 0.dp) {
+        Tab.entries.forEach { t ->
+          NavigationBarItem(
+            selected = tab == t,
+            onClick = { tab = t },
+            icon = { Text(t.glyph, fontSize = 20.sp) },
+            label = { Text(t.label, style = MaterialTheme.typography.labelMedium) },
+            colors = NavigationBarItemDefaults.colors(
+              selectedIconColor = Garden.Moss, selectedTextColor = Garden.Moss,
+              indicatorColor = Garden.MatchaSoft,
+              unselectedIconColor = Garden.MossMuted, unselectedTextColor = Garden.MossMuted,
+            ),
+          )
+        }
+      }
+    },
+  ) { padding ->
+    Box(Modifier.padding(padding)) {
+      when (tab) {
+        Tab.KANA -> KanaScreen(onStartLesson)
+        Tab.WORDS -> Placeholder("言葉", "Words", "Vocabulary built from the kana you know.")
+        Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
+        Tab.PROGRESS -> Placeholder("庭", "Progress", "Your streaks and how your garden is growing.")
+      }
+    }
+  }
+}
+
+
+@Composable
+private fun Placeholder(glyph: String, title: String, line: String) {
+  Column(
+    Modifier.fillMaxSize().padding(32.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(glyph, style = MaterialTheme.typography.displayMedium, color = Garden.Matcha)
+    Text(title, style = MaterialTheme.typography.headlineMedium)
+    Text("$line\nComing soon.", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted, textAlign = TextAlign.Center)
+  }
+}

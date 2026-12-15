@@ -1,0 +1,127 @@
+package io.github.angusblance.learnjapanese.lesson
+
+import io.github.angusblance.learnjapanese.data.Hiragana
+import io.github.angusblance.learnjapanese.data.Kana
+import io.github.angusblance.learnjapanese.data.KanaProgress
+import io.github.angusblance.learnjapanese.data.Skill
+import io.github.angusblance.learnjapanese.data.Words
+import kotlin.random.Random
+
+class SessionBuilder(
+  private val progressOf: (String) -> KanaProgress,
+  private val listeningAvailable: Boolean,
+  private val random: Random = Random.Default,
+) {
+  /**
+   * Automatic mode: the characters you're currently learning that you know least, topped up with
+   * the next new characters in gojūon order (at most [MAX_NEW] per session) and weak reviews.
+   */
+  fun autoPool(): List<Kana> {
+    val learning = Hiragana.all
+      .filter { !progressOf(it.char).isNew && progressOf(it.char).overall < KNOWN }
+      .sortedBy { progressOf(it.char).overall }
+      .take(6)
+    val newCount = (TARGET_POOL - learning.size).coerceIn(0, MAX_NEW)
+    val fresh = Hiragana.all.filter { progressOf(it.char).isNew }.take(newCount)
+    val pool = learning + fresh
+    if (pool.size >= TARGET_POOL) return pool
+    val review = Hiragana.all
+      .filter { it !in pool && !progressOf(it.char).isNew }
+      .sortedBy { progressOf(it.char).overall }
+      .take(TARGET_POOL - pool.size)
+    return pool + review
+  }
+
+  fun build(pool: List<Kana>, length: Int = 15): List<Exercise> {
+    require(pool.isNotEmpty())
+    val out = mutableListOf<Exercise>()
+    val introduced = mutableSetOf<String>()
+
+    pool.filter { progressOf(it.char).isNew }.forEach {
+      out += Exercise.Choice(it, options(it, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI, intro = true)
+      introduced += it.char
+    }
+
+    var last: Kana? = null
+    var slot = 0
+    while (out.size < length + introduced.size) {
+      slot++
+      out += when {
+        slot % 5 == 0 && pool.size >= 3 -> pairs(pool)
+        slot % 7 == 0 -> if (slot % 14 == 0) longRun(pool) else word(pool)
+        else -> {
+          val target = pickWeak(pool, avoid = last)
+          last = target
+          single(target, pool, target.char in introduced)
+        }
+      }
+    }
+    return out
+  }
+
+  private fun single(target: Kana, pool: List<Kana>, justIntroduced: Boolean): Exercise {
+    val p = progressOf(target.char)
+    val unlocked = buildList {
+      add(Skill.RECOGNIZE)
+      if (justIntroduced || p.score(Skill.RECOGNIZE) >= 0.3f) { add(Skill.RECALL); add(Skill.TYPE) }
+      if (listeningAvailable && p.score(Skill.RECOGNIZE) >= 0.5f) add(Skill.LISTEN)
+      if (p.score(Skill.RECALL) >= 0.4f) add(Skill.DRAW_GUIDED)
+      if (p.score(Skill.DRAW_GUIDED) >= 0.5f) add(Skill.DRAW)
+    }
+    val skill = weighted(unlocked) { (1.05f - p.score(it)) * it.weight }
+    return when (skill) {
+      Skill.RECOGNIZE -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
+      Skill.RECALL -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.ROMAJI_TO_KANA)
+      Skill.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
+      Skill.TYPE -> Exercise.TypeSequence(listOf(target))
+      Skill.DRAW_GUIDED -> Exercise.Draw(target, ghost = true)
+      Skill.DRAW -> Exercise.Draw(target, ghost = false)
+    }
+  }
+
+  private fun pairs(pool: List<Kana>): Exercise.Pairs {
+    val chosen = pool.shuffled(random).sortedBy { progressOf(it.char).overall }.take(5).shuffled(random)
+    return Exercise.Pairs(chosen, chosen.shuffled(random))
+  }
+
+  private fun word(pool: List<Kana>): Exercise {
+    val words = Words.usableWith(pool.map { it.char }.toSet())
+    if (words.isEmpty()) return longRun(pool, 3)
+    val w = words.random(random)
+    return Exercise.TypeSequence(w.chars.map { Hiragana[it] }, meaning = w.meaning)
+  }
+
+  private fun longRun(pool: List<Kana>, size: Int = 8): Exercise =
+    Exercise.TypeSequence(List(size) { pickWeak(pool, avoid = null) })
+
+  /** 4 options including [target]: pool characters first, then same-row/column lookalikes. */
+  private fun options(target: Kana, pool: List<Kana>, byRomaji: Boolean): List<Kana> {
+    val fromPool = pool.filter { it != target }.shuffled(random)
+    val nearby = Hiragana.all
+      .filter { it != target && it !in pool && (it.row == target.row || it.column == target.column) }
+      .shuffled(random)
+    val rest = Hiragana.all.filter { it != target && it !in pool && it !in nearby }.shuffled(random)
+    val distractors = (fromPool + nearby + rest)
+      .distinctBy { if (byRomaji) it.romaji else it.char }
+      .take(3)
+    return (distractors + target).shuffled(random)
+  }
+
+  private fun pickWeak(pool: List<Kana>, avoid: Kana?): Kana {
+    val candidates = pool.filter { it != avoid }.ifEmpty { pool }
+    return weighted(candidates) { 1.1f - progressOf(it.char).overall }
+  }
+
+  private fun <T> weighted(items: List<T>, weight: (T) -> Float): T {
+    val weights = items.map { weight(it).coerceAtLeast(0.01f) }
+    var r = random.nextFloat() * weights.sum()
+    items.forEachIndexed { i, item -> r -= weights[i]; if (r <= 0f) return item }
+    return items.last()
+  }
+
+  companion object {
+    const val KNOWN = 0.8f
+    const val MAX_NEW = 3
+    const val TARGET_POOL = 5
+  }
+}

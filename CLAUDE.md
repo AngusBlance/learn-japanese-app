@@ -40,3 +40,13 @@ See `.claude/skills/android-cli/SKILL.md` for the full `android` CLI (UI inspect
 ## Shipping to the phone
 
 Every push to `main` runs `.github/workflows/build.yml`: unit tests → signed release APK → GitHub Release `v0.1.<run>` with the APK attached. The owner installs it from the repo's Releases page on their phone. `versionCode` = CI run number, so each build installs as an update. Never change the signing key, or the installed app can't be updated.
+
+## App structure
+
+Product vision, reference screenshots and the chosen look ("Matcha Garden", direction A) are in `agent-notes/`. Read `agent-notes/README.md` before UI or lesson work.
+
+- `data/`: `Hiragana` table (46 basic kana + gojūon grid), `Skill` enum, `KanaProgress` (a score per skill, and `overall` = weighted average of all skills), `ProgressRepository` (JSON file in app storage, saved after every answer), `Words`, `Speaker` (Japanese TTS).
+- `lesson/`: `SessionBuilder` (auto pool = weakest started kana + up to 3 new ones in gojūon order; exercises are picked by weakest skill, and skills unlock in order Reading → Recall/Typing → Listening → Tracing → Writing), `Exercise` types, `RomajiInput` (checks as you type).
+- `ui/`: `HomeScreen` (bottom nav; Words/Speaking/Progress are placeholders), `kana/` (grid, choose mode, per-kana stats sheet), `lesson/` (one composable per exercise type, drawing canvas, summary).
+
+UI testing on the emulator: `uiautomator dump` + `adb shell input tap/text` works well for driving lessons.

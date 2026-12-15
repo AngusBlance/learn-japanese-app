@@ -1,0 +1,113 @@
+package io.github.angusblance.learnjapanese
+
+import io.github.angusblance.learnjapanese.data.Hiragana
+import io.github.angusblance.learnjapanese.data.KanaProgress
+import io.github.angusblance.learnjapanese.data.ProgressRepository
+import io.github.angusblance.learnjapanese.data.Skill
+import io.github.angusblance.learnjapanese.data.Words
+import io.github.angusblance.learnjapanese.lesson.Exercise
+import io.github.angusblance.learnjapanese.lesson.RomajiInput
+import io.github.angusblance.learnjapanese.lesson.SessionBuilder
+import io.github.angusblance.learnjapanese.lesson.TypedResult
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.random.Random
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LearningLogicTest {
+  @Test fun `hiragana table has the 46 basic kana in a 5-wide grid`() {
+    assertEquals(46, Hiragana.all.size)
+    assertEquals(46, Hiragana.all.map { it.char }.toSet().size)
+    assertTrue(Hiragana.grid.all { it.size == 5 })
+    assertEquals("shi", Hiragana["し"].romaji)
+  }
+
+  @Test fun `overall score needs every skill`() {
+    var p = KanaProgress()
+    repeat(20) { p = p.record(Skill.RECOGNIZE, correct = true, now = 0) }
+    assertTrue(p.score(Skill.RECOGNIZE) > 0.99f)
+    assertTrue("one skill alone stays well under 100%", p.overall < 0.25f)
+    Skill.entries.forEach { s -> repeat(20) { p = p.record(s, true, 0) } }
+    assertTrue(p.overall > 0.99f)
+  }
+
+  @Test fun `wrong answers pull the score down and are counted`() {
+    var p = KanaProgress()
+    repeat(5) { p = p.record(Skill.RECALL, true, 0) }
+    val high = p.score(Skill.RECALL)
+    p = p.record(Skill.RECALL, false, 0)
+    assertTrue(p.score(Skill.RECALL) < high)
+    assertEquals(6, p.stat(Skill.RECALL).attempts)
+    assertEquals(5, p.stat(Skill.RECALL).correct)
+  }
+
+  @Test fun `romaji is checked as you type, with alternative spellings`() {
+    val shi = Hiragana["し"]
+    assertEquals(TypedResult.INCOMPLETE, RomajiInput.check("s", shi))
+    assertEquals(TypedResult.INCOMPLETE, RomajiInput.check("sh", shi))
+    assertEquals(TypedResult.CORRECT, RomajiInput.check("shi", shi))
+    assertEquals(TypedResult.CORRECT, RomajiInput.check("si", shi))
+    assertEquals(TypedResult.WRONG, RomajiInput.check("su", shi))
+    assertEquals(TypedResult.CORRECT, RomajiInput.check("o", Hiragana["を"]))
+  }
+
+  @Test fun `auto mode starts with the first new kana and keeps sessions small`() {
+    val builder = SessionBuilder({ KanaProgress() }, listeningAvailable = false, Random(1))
+    val pool = builder.autoPool()
+    assertEquals(listOf("あ", "い", "う"), pool.map { it.char })
+  }
+
+  @Test fun `auto mode targets the weakest kana you've started`() {
+    val repo = ProgressRepository(file = null)
+    Hiragana.all.take(10).forEach { k -> repeat(10) { Skill.entries.forEach { s -> repo.record(k.char, s, true) } } }
+    repo.record("か", Skill.RECOGNIZE, false)
+    repeat(10) { Skill.entries.forEach { s -> repo.record("か", s, false) } }
+    val pool = SessionBuilder(repo::get, false, Random(1)).autoPool()
+    assertEquals("か", pool.first().char)
+    assertTrue("adds new kana in order", pool.any { it.char == "さ" })
+  }
+
+  @Test fun `sessions introduce new kana first and only use kana from the pool as targets`() {
+    val builder = SessionBuilder({ KanaProgress() }, listeningAvailable = false, Random(7))
+    val pool = Hiragana.row(io.github.angusblance.learnjapanese.data.KanaRow.KA)
+    val session = builder.build(pool)
+    assertTrue(session.take(5).all { it is Exercise.Choice && it.intro })
+    session.filterIsInstance<Exercise.Choice>().forEach {
+      assertTrue(it.target in pool)
+      assertEquals(4, it.options.size)
+      assertTrue(it.target in it.options)
+    }
+    assertTrue(session.any { it is Exercise.Pairs })
+    assertFalse("no listening without a voice", session.any { it is Exercise.Choice && it.mode.name == "SOUND_TO_KANA" })
+  }
+
+  @Test fun `single-kana sessions still build`() {
+    val session = SessionBuilder({ KanaProgress() }, false, Random(3)).build(listOf(Hiragana["ぬ"]))
+    assertTrue(session.isNotEmpty())
+    assertFalse(session.any { it is Exercise.Pairs })
+  }
+
+  @Test fun `word list only uses basic hiragana`() {
+    val all = Hiragana.all.map { it.char }.toSet()
+    Words.all.forEach { w -> assertTrue(w.kana, w.chars.all { it in all }) }
+  }
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  @Test fun `progress survives a reload`() {
+    val dir = createTempDirectory().toFile()
+    val file = File(dir, "p.json")
+    val scope = TestScope(StandardTestDispatcher())
+    ProgressRepository(file, scope).record("あ", Skill.TYPE, true)
+    scope.advanceUntilIdle()
+    val reloaded = ProgressRepository(file)
+    assertEquals(1, reloaded.get("あ").stat(Skill.TYPE).correct)
+    dir.deleteRecursively()
+  }
+}

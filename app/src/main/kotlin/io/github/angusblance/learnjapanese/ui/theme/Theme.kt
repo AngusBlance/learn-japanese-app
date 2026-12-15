@@ -1,65 +1,89 @@
-/*
- * Copyright 2026 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package io.github.angusblance.learnjapanese.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import io.github.angusblance.learnjapanese.R
 
-private val DarkColorScheme = darkColorScheme(
-    primary = primaryDark,
-    primaryContainer = primaryContainerDark,
-    secondary = secondaryDark,
-    tertiary = tertiaryDark
+/** "Matcha Garden" palette — see agent-notes/README.md. */
+object Garden {
+  val Rice = Color(0xFFF6F4EC)
+  val Matcha = Color(0xFF6E8B3D)
+  val Moss = Color(0xFF2F3B24)
+  val Sand = Color(0xFFDCD3BF)
+  val Hojicha = Color(0xFF9A6B43)
+  val Card = Color(0xFFFFFFFF)
+  val Track = Color(0xFFE8E3D6)
+  val MatchaSoft = Color(0xFFE7EEDC)
+  val HojichaSoft = Color(0xFFF3E6D8)
+  val MossMuted = Color(0xFF5E6656)
+  val DarkMatcha = Color(0xFF4F6A2A)
+  val DarkHojicha = Color(0xFF7A4F2C)
+}
+
+val ZenKaku = FontFamily(
+  Font(R.font.zen_kaku_gothic_new_regular, FontWeight.Normal),
+  Font(R.font.zen_kaku_gothic_new_medium, FontWeight.Medium),
+  Font(R.font.zen_kaku_gothic_new_bold, FontWeight.Bold),
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = primaryLight,
-    primaryContainer = primaryContainerLight,
-    secondary = secondaryLight,
-    tertiary = tertiaryLight
+private val colors = lightColorScheme(
+  primary = Garden.Moss,
+  onPrimary = Garden.Rice,
+  secondary = Garden.Matcha,
+  onSecondary = Color.White,
+  secondaryContainer = Garden.MatchaSoft,
+  onSecondaryContainer = Garden.Moss,
+  tertiary = Garden.Hojicha,
+  background = Garden.Rice,
+  onBackground = Garden.Moss,
+  surface = Garden.Rice,
+  onSurface = Garden.Moss,
+  surfaceContainerLow = Garden.Card,
+  surfaceContainer = Garden.Card,
+  surfaceContainerHigh = Garden.Card,
+  surfaceVariant = Garden.Sand,
+  onSurfaceVariant = Garden.MossMuted,
+  outline = Garden.Sand,
+)
+
+private fun style(size: Int, weight: FontWeight = FontWeight.Normal, line: Int = (size * 1.4).toInt()) =
+  TextStyle(fontFamily = ZenKaku, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp)
+
+private val typography = Typography(
+  displayLarge = style(120, FontWeight.Bold, 140),
+  displayMedium = style(64, FontWeight.Bold, 76),
+  headlineLarge = style(30, FontWeight.Bold),
+  headlineMedium = style(24, FontWeight.Bold),
+  titleLarge = style(20, FontWeight.Bold),
+  titleMedium = style(16, FontWeight.Bold),
+  titleSmall = style(14, FontWeight.Bold),
+  bodyLarge = style(16),
+  bodyMedium = style(14),
+  bodySmall = style(13),
+  labelLarge = style(15, FontWeight.Bold),
+  labelMedium = style(13, FontWeight.Medium),
+  labelSmall = style(11, FontWeight.Medium),
 )
 
 @Composable
-fun LearnJapaneseTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+fun LearnJapaneseTheme(content: @Composable () -> Unit) {
+  MaterialTheme(colorScheme = colors, typography = typography) {
+    // Text without an explicit colour or style should be moss + Zen Kaku, not black + system font.
+    CompositionLocalProvider(
+      LocalContentColor provides Garden.Moss,
+      LocalTextStyle provides typography.bodyLarge,
+      content = content,
     )
+  }
 }
-
