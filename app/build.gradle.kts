@@ -93,6 +93,9 @@ dependencies {
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.test.runner)
   androidTestImplementation(libs.androidx.test.espresso.core)
+  // Reads handwritten kana (on-device; the ~20 MB Japanese model downloads on first launch).
+  // See agent-notes/research/handwriting-marking.md for why.
+  implementation(libs.mlkit.digital.ink)
 
   // Navigation
   implementation(libs.androidx.navigation3.ui)

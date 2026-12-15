@@ -117,6 +117,9 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
             for c in (chars if perfect else chars[1:]):
                 adb("input", "text", R[c])
                 time.sleep(0.4)
+            time.sleep(0.6)
+            res = next((t for _, _, t in dump() if t.startswith(("Nice!", "Not quite"))), "?")
+            log.append({"typed": "".join(chars), "result": res})
         elif prompt in ("Trace this kana", "Draw it from memory"):
             drawings += 1
             bounds = next(b for _, b, t in els if t == "Drawing area")

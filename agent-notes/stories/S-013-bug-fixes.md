@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog |
+| **Status** | in progress |
 | **Branch** | `fix/bug-fixes` (from `main`); a new branch per batch once one merges |
 | **PR** | - |
 | **Related** | S-004 (Stages), S-014 |
@@ -56,10 +56,13 @@ A running list of bugs the owner finds while using the app, fixed in batches. **
 
 One box per bug. Tick it only when it's fixed and verified (test + emulator, and on the owner's phone if it's device-specific).
 
-- [ ] Repeated letters in typing exercises (`TextFieldValue` with explicit selection); unit-test the input logic; bot types `aa` at full speed and passes on the emulator
-- [ ] Record the owner's drawings (strokes, target, score) locally with an export, to collect real test cases
-- [ ] Rework `StrokeMatcher`: per-stroke shape on its own scale + lenient layout, elastic matching, no worst-stroke veto, stricter "wrong order" rule. The owner's こ/き/け/い cases (rebuilt from screenshots or recordings) pass, and wrong kana still fail (`StrokeMatcherTest`)
-- [ ] Decide with the owner whether to add the ML Kit readability check
+- [x] Repeated letters in typing exercises: the field is never cleared from code any more (only the unchecked part is checked and shown). Bot reproduces the bug before (8-kana runs of あ/い with perfect typing scored 3, 4, 6 of 8) and passes after (8 of 8 every time), on the emulator
+- [x] Compare marking tools on dummy handwriting (owner asked, 2026-12-15): `tools/handwriting_bench/`, findings in `agent-notes/research/handwriting-marking.md`
+- [x] Rework `StrokeMatcher` (v2): per-stroke shape on its own scale (DTW) + lenient layout, no worst-stroke veto, order/direction only when clearly wrong. Kotlin matches the Python twin on all 983 bench drawings
+- [x] Add the ML Kit readability check (owner: "maybe use both of the tools"): `DrawingJudge` = ML Kit reads it as the kana AND v2 stroke checks pass; v2 alone until the model downloads
+- [x] The owner's こ/き/け/い pass; good/bad rates guarded by `HandwritingRegressionTest`, `DrawingJudgeTest`, `StrokeMatcherTest` (35 unit tests pass)
+- [ ] See the new marking on the emulator: drawing exercises still work with the reader, and the "looks more like" message shows
+- [ ] Record the owner's drawings (strokes, timing, target, result) locally with an export, to grow the real test set (not done in this batch)
 - [ ] Ask the owner whether long runs still feel harsh after the typing fix
 
 ### Sign-off (every story; do not remove)
@@ -76,3 +79,6 @@ One box per bug. Tick it only when it's fixed and verified (test + emulator, and
 
 - 2026-12-15: Opened with the owner's typing bug (screenshot from their phone, v0.1.6, Stages → Type words). Split out of the first S-013 draft at the owner's request, so this one only collects bugs.
 - 2026-12-15: Added the drawing-strictness bug from four of the owner's screenshots (こ 24%, き 6%, け 35%, い 4%, all readable).
+- 2026-12-15: Owner asked for a comparison of marking tools on dummy handwriting, "maybe we can use both". Built the handwriting bench: 7 markers × 983 drawings (+ held-out set) + the owner's 4 traced drawings. ML Kit reads best (4/4 owner, never accepts a wrong kana) but ignores order/direction; v2 checks those but lets look-alikes through. Shipped the pair as `DrawingJudge` (96% good accepted, 99% bad rejected). ML Kit is now an `implementation` dependency (it was debug-only for the bench at first: as a test-only dependency its manifest components never register in the app).
+- 2026-12-15: Typing bug cause: `advance()` set the field to "" after each kana, and Gboard/IME state went stale, so the next identical letter was lost. Fix keeps all typed text in the field and checks/shows only the part after `consumed` (VisualTransformation). The owner then asked for one branch with the comparison and the fixes, **not merged and not pushed** ("no merging into remote").
+- 2026-12-15: Owner said "Merge" and "let me know when the new apk is ready for me to test", which overrides the earlier "no merging into remote". Merged via PR; the open items (recording real drawings, checking the new marking on the phone) stay on this running list.

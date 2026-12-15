@@ -18,6 +18,7 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 | [glossary.md](glossary.md) | Japanese terms (gojūon, dakuten…) and the app's own terms (skill, pool, intro, ghost, Stages) | When a new term shows up in code or conversation |
 | [images/](images/) | The owner's reference screenshots, `01`–`15`, named by what they show (11–15 are bug screenshots). `01` is the target vibe | When the owner sends new references; number them on |
 | [stories/](stories/) | One file per feature: goal, scope, open questions, checklist, context log. `README.md` is the index | Constantly while working: tick boxes when verified, append to the context log, keep the status current |
+| [research/](research/) | Write-ups of investigations, e.g. `handwriting-marking.md` (which tools mark drawings best, with data) | When you compare options or measure something a later session would otherwise redo |
 | [skills/](skills/) | Link to `.claude/skills/`: step-by-step skills Claude Code loads automatically (see below) | When you learn a procedure a future session would otherwise rediscover the hard way |
 
 Outside this folder:

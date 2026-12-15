@@ -40,16 +40,23 @@ import kotlin.math.hypot
 class DrawingState {
   val strokes = mutableStateListOf<List<Offset>>()
   private val current = mutableStateListOf<Offset>()
+  /** Touch time (ms) of every point, parallel to [strokes]; handwriting recognition uses the timing. */
+  private val times = mutableListOf<List<Long>>()
+  private val currentTimes = mutableListOf<Long>()
 
   val isEmpty: Boolean get() = strokes.isEmpty() && current.isEmpty()
   val live: List<Offset> get() = current
 
-  fun start(p: Offset) { current.clear(); current += p }
-  fun extend(p: Offset) { current += p }
-  fun end() { if (current.isNotEmpty()) strokes += current.toList(); current.clear() }
-  fun clear() { strokes.clear(); current.clear() }
+  fun start(p: Offset, t: Long = 0) { current.clear(); currentTimes.clear(); current += p; currentTimes += t }
+  fun extend(p: Offset, t: Long = 0) { current += p; currentTimes += t }
+  fun end() {
+    if (current.isNotEmpty()) { strokes += current.toList(); times += currentTimes.toList() }
+    current.clear(); currentTimes.clear()
+  }
+  fun clear() { strokes.clear(); current.clear(); times.clear(); currentTimes.clear() }
 
   fun asStrokes(): List<Stroke> = strokes.map { s -> s.map { Pt(it.x, it.y) } }
+  fun strokeTimes(): List<List<Long>> = times.toList()
 }
 
 /** How the correct strokes are shown behind or over the user's drawing. */
@@ -80,11 +87,11 @@ fun DrawingCanvas(
         // which cuts the start off every stroke and loses dots entirely).
         awaitEachGesture {
           val down = awaitFirstDown()
-          state.start(down.position)
+          state.start(down.position, down.uptimeMillis)
           down.consume()
           do {
             val event = awaitPointerEvent()
-            event.changes.forEach { if (it.pressed) { state.extend(it.position); it.consume() } }
+            event.changes.forEach { if (it.pressed) { state.extend(it.position, it.uptimeMillis); it.consume() } }
           } while (event.changes.any { it.pressed })
           state.end()
         }
