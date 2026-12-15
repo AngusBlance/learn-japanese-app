@@ -11,7 +11,7 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-003](S-003-writing-and-length.md) | Regular writing practice + session length picker | merged (before stories) | `ccad512` |
 | [S-004](S-004-stages-mode.md) | Stages mode | merged | `feat/stages-mode` |
 | [S-005](S-005-katakana.md) | Katakana | backlog | - |
-| [S-006](S-006-dakuten-yoon.md) | Dakuten, handakuten and yōon (が, ぱ, きゃ) | backlog | - |
+| [S-006](S-006-dakuten-yoon.md) | Complete hiragana: が/ぱ, きゃ-style pairs, small っ (from the owner's book) | ready (open questions) | - |
 | [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book | backlog (waiting for word list) | - |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
 | [S-009](S-009-progress-tab.md) | Progress tab | backlog | - |
