@@ -29,3 +29,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-021](S-021-app-icon.md) | App icon (Matcha Garden adaptive icon, themed, splash) | backlog | - |
 | [S-022](S-022-bug-fixes-3.md) | Bug fixes, round 3 (running list, add new bugs here; reopen for the next batch) | merged | PR #5, v0.1.17 |
 | [S-023](S-023-compact-lesson-settings.md) | Lesson settings take less room (one line + one sheet) | merged | PR #5, v0.1.17 |
+| [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | ready | `feat/mastery-engine` |
