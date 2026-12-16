@@ -33,6 +33,10 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
 
 - **"Dakuten ゛ and handakuten ゜" heading has odd gaps** (same screenshot): the stand-alone marks ゛゜ draw as floating dots with uneven spacing. Fix: write the heading with example kana instead.
 
+- **Stages "Type words" repeats the same word** (owner, 2026-12-16, on v0.1.29: "this part of the test just repeats summer over and over again"; `images/24-stages-words-repeat-natsu.png`, なつ = summer):
+  - Cause: `ExerciseFactory.word` (before: `SessionBuilder.word`) only used words made entirely from the lesson's ~8 kana and picked one at random each time, with no memory. With few kana, なつ was often the only word that fit. The golden snapshot even had "house" twice in a row.
+  - Fix (branch `fix/repeated-words`): words can use any kana you've started, as long as they include at least one of the lesson's kana; a word isn't asked again until up to `Tuning.WORD_NO_REPEAT` (5) others have been; with only one word available it takes turns with a short typing run. Test in `StagesTest`.
+
 ## Checklist
 
 - [x] Reproduce the overlap on the emulator (font scale 1.3, larger display size)

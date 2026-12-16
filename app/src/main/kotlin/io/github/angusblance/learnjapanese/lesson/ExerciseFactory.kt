@@ -60,12 +60,32 @@ class ExerciseFactory(
     return Exercise.Pairs(chosen, chosen.shuffled(random))
   }
 
-  /** A real word made only from [pool] kana, or a short typing run if there isn't one. */
+  /** Words asked lately (a blank is a typing run that stood in for one), so the same word doesn't keep coming back. */
+  private val recentWords = ArrayDeque<String>()
+
+  /**
+   * A real word using at least one [pool] kana and otherwise only kana you've started, or a short
+   * typing run if there isn't one. A word isn't asked again until up to [Tuning.WORD_NO_REPEAT]
+   * others have been; with only one word to choose from it takes turns with a typing run.
+   */
   fun word(pool: List<Kana>, pick: KanaPick): Exercise {
-    val words = script.words.mapNotNull { w -> script.split(w.kana)?.takeIf { ks -> ks.all { it in pool } }?.let { w to it } }
-    if (words.isEmpty()) return longRun(pool, 3, pick)
-    val (w, chars) = words.random(random)
+    val allowed = pool.toSet() + script.items.filter { !progressOf(it.char).isNew }
+    val words = script.words
+      .mapNotNull { w -> script.split(w.kana)?.takeIf { ks -> ks.all { it in allowed } && ks.any { it in pool } }?.let { w to it } }
+    val window = minOf(Tuning.WORD_NO_REPEAT, maxOf(1, words.size - 1))
+    val fresh = words.filter { it.first.kana !in recentWords.takeLast(window) }
+    if (fresh.isEmpty()) {
+      if (words.isNotEmpty()) remember("")
+      return longRun(pool, 3, pick)
+    }
+    val (w, chars) = fresh.random(random)
+    remember(w.kana)
     return Exercise.TypeSequence(chars, meaning = w.meaning)
+  }
+
+  private fun remember(word: String) {
+    recentWords.addLast(word)
+    while (recentWords.size > Tuning.WORD_NO_REPEAT) recentWords.removeFirst()
   }
 
   /** Kana to type in a row, never the same one twice running (a missed kana is boosted, so it would pile up). */
