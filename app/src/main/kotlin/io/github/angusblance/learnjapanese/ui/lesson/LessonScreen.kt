@@ -49,7 +49,7 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close lesson", tint = Garden.MossMuted) }
       ScoreBar(vm.progress, Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
       val counter = vm.stages?.let { "Stage ${minOf(vm.stageIndex + 1, it.size)} / ${it.size}" }
-        ?: "${minOf(vm.index + 1, vm.exercises.size)} / ${vm.exercises.size}"
+        ?: "${minOf(vm.index + 1, vm.total)} / ${vm.total}"
       Text(counter, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
     }
     vm.stage?.takeIf { !vm.finished }?.let { StageHeader(it.title, vm.stagePoints[vm.stageIndex]) }
@@ -109,7 +109,7 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       Text("Session done", style = MaterialTheme.typography.headlineMedium)
-      Text("${vm.correctCount} of ${vm.exercises.size} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
+      Text("${vm.correctCount} of ${vm.total} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
       vm.stages?.let {
         Text("All ${it.size} stages cleared", style = MaterialTheme.typography.titleSmall, color = Garden.DarkMatcha)
       }

@@ -50,10 +50,15 @@ class LessonViewModel(
     private set
   val stage: Stage? get() = stages?.getOrNull(stageIndex)
 
-  /** Mixed mode: the whole session up front. Stages mode: grows one question at a time. */
+  /** Mixed and custom lessons: made one question at a time, so missed kana can come back (S-024). */
+  private val lesson: SessionBuilder.Lesson? =
+    if (stages != null) null
+    else if (options.custom) builder.customLesson(pool, options.length, types) else builder.lesson(pool, options.length)
+
+  /** Grows one question at a time in every mode: the next one is made when you move on to it. */
   val exercises = mutableStateListOf<Exercise>().apply {
-    if (stages == null) addAll(if (options.custom) builder.buildCustom(pool, options.length, types) else builder.build(pool, options.length))
-    else { addAll(builder.intros(pool)); add(builder.stageExercise(stages.first(), pool)) }
+    if (lesson != null) { addAll(lesson.intros); add(lesson.next()) }
+    else { addAll(builder.intros(pool)); add(builder.stageExercise(stages!!.first(), pool)) }
   }
 
   /** Overall score for each pool kana when the session started, for the summary screen. */
@@ -66,16 +71,21 @@ class LessonViewModel(
   var correctCount by mutableIntStateOf(0)
     private set
 
+  /** How many questions this lesson has (Stages: as many as it's taken so far). */
+  val total: Int get() = lesson?.total ?: exercises.size
+
   val current: Exercise? get() = exercises.getOrNull(index)
   val finished: Boolean get() = index >= exercises.size
 
   fun record(kana: Kana, skill: Skill, correct: Boolean) {
     repo.record(kana.char, skill, correct)
+    builder.noteAnswer(kana, correct)
     score(correct)
   }
 
   fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) {
     repo.record(kana.char, skill, match.passed, Scoring.drawingTarget(match.score))
+    builder.noteAnswer(kana, match.passed)
     score(match.passed)
   }
 
@@ -99,17 +109,21 @@ class LessonViewModel(
 
   fun next() {
     feedback = null
-    if (stages != null && index == exercises.lastIndex) {
-      if (stageCleared) stageIndex++
-      stage?.let { exercises += builder.stageExercise(it, pool) }
+    if (index == exercises.lastIndex) {
+      if (lesson != null) {
+        if (!lesson.done) exercises += lesson.next()
+      } else {
+        if (stageCleared) stageIndex++
+        stage?.let { exercises += builder.stageExercise(it, pool) }
+      }
     }
     index++
   }
 
   /** 0..1 progress for the top bar. */
   val progress: Float
-    get() = if (stages == null) index / exercises.size.toFloat()
-    else stagePoints.sum() / (stages.size * StagePoints.TARGET).toFloat()
+    get() = if (lesson != null) index / lesson.total.toFloat()
+    else stagePoints.sum() / (stages!!.size * StagePoints.TARGET).toFloat()
 
   fun overallNow(char: String): Float = repo.get(char).overallFor(script[char])
 }

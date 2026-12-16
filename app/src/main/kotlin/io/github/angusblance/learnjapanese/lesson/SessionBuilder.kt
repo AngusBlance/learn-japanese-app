@@ -3,6 +3,7 @@ package io.github.angusblance.learnjapanese.lesson
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaScript
+import io.github.angusblance.learnjapanese.data.MasteryEngine
 import io.github.angusblance.learnjapanese.data.Skill
 import kotlin.random.Random
 
@@ -12,8 +13,28 @@ class SessionBuilder(
   private val progressOf: (String) -> KanaProgress,
   private val listeningAvailable: Boolean,
   private val random: Random = Random.Default,
+  private val now: () -> Long = System::currentTimeMillis,
 ) {
   private fun known(k: Kana): Float = progressOf(k.char).overallFor(k)
+
+  /** Brings back kana missed in this lesson (S-024). One builder is used per lesson. */
+  val focus = LessonFocus()
+
+  /** Questions made so far in this lesson (intros not counted): the focus's clock. */
+  private var question = 0
+
+  /** Tells the focus how a question on [k] went, so a missed kana comes back a few questions later. */
+  fun noteAnswer(k: Kana, correct: Boolean) {
+    val gap = if (!correct || k.char in focus.struggling) LessonFocus.GAP.random(random) else 0
+    focus.onAnswer(k.char, correct, question, gap)
+  }
+
+  /**
+   * How likely [k] is to be asked next (S-024): weaker kana more, kana missed in this lesson much
+   * more, and kana you haven't practised for a few days a bit more. Every kana keeps some chance.
+   */
+  fun likelihood(k: Kana): Float =
+    (1.1f - known(k)) * focus.boost(k.char) * MasteryEngine.staleness(progressOf(k.char).lastPracticed, now())
 
   /** Whether Auto practice may introduce [k]: が once か is known well enough, きゃ once き and や are. */
   fun unlocked(k: Kana): Boolean = script.prerequisites(k).all { known(it) >= UNLOCK }
@@ -40,32 +61,54 @@ class SessionBuilder(
     return pool + review
   }
 
-  /** Builds [length] questions, after a "New kana!" card for each new kana in [pool]. */
-  fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> {
-    require(pool.isNotEmpty())
-    val out = mutableListOf<Exercise>()
-    val introduced = mutableSetOf<String>()
+  /**
+   * One lesson, made a question at a time so it can react to answers (S-024): Mixed when [types] is
+   * null, else a custom lesson with only those question types (S-020). [intros] ("New kana!" cards)
+   * come first, on top of the [length] questions.
+   */
+  inner class Lesson internal constructor(private val pool: List<Kana>, val length: Int, private val types: Set<Stage>?) {
+    val intros: List<Exercise>
+    private val introduced: Set<String>
+    private val kinds: List<Stage>
+    private val bothWriting: Boolean
+    private val drawable = pool.filter { it.drawable }
+    private var made = 0
+    private var slot = 0
+    private var last: Kana? = null
+    private var prevStage: Stage? = null
 
-    pool.filter { progressOf(it.char).isNew }.forEach {
-      out += Exercise.Choice(it, options(it, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI, intro = true)
-      introduced += it.char
+    init {
+      require(pool.isNotEmpty())
+      if (types == null) {
+        kinds = emptyList(); bothWriting = false
+      } else {
+        val usable = possibleTypes(pool).filter { it in types }
+        require(usable.isNotEmpty()) { "none of $types work for this lesson" }
+        bothWriting = Stage.TRACE in usable && Stage.DRAW in usable
+        kinds = if (bothWriting) usable - Stage.TRACE else usable
+      }
+      intros = intros(pool)
+      introduced = pool.filter { progressOf(it.char).isNew }.map { it.char }.toSet()
     }
 
-    var last: Kana? = null
-    var slot = 0
-    val drawable = pool.filter { it.drawable }
-    // Introductions come on top of the [length] questions, or choosing many new kana left a
-    // lesson that was nearly all "New kana!" cards (S-015).
-    val total = out.size + length
-    while (out.size < total) {
+    val total: Int get() = intros.size + length
+    val done: Boolean get() = made >= length
+
+    fun next(): Exercise {
+      made++; question++
+      return if (types == null) mixed() else custom()
+    }
+
+    private fun mixed(): Exercise {
       slot++
-      out += when {
+      return when {
         slot % 5 == 0 && pool.size >= 3 -> pairs(pool)
         slot % 7 == 0 -> if (slot % 14 == 0) longRun(pool) else word(pool)
         // Writing gets its own regular slot so it isn't drowned out by quicker
         // exercises (about 1 in 4 overall): tracing with the ghost until that's solid, then drawing from memory.
         slot % 3 == 2 && drawable.isNotEmpty() -> {
-          val target = weighted(drawable.filter { it != last }.ifEmpty { drawable }) { 1.1f - drawingScore(it) }
+          val target = focus.due(drawable.map { it.char }, last?.char, question)?.let { c -> drawable.first { it.char == c } }
+            ?: weighted(drawable.filter { it != last }.ifEmpty { drawable }) { (1.1f - drawingScore(it)) * focus.boost(it.char) }
           last = target
           Exercise.Draw(target, ghost = progressOf(target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
         }
@@ -76,8 +119,26 @@ class SessionBuilder(
         }
       }
     }
-    return out
+
+    private fun custom(): Exercise {
+      val stage = weighted(kinds.filter { it != prevStage }.ifEmpty { kinds }) { s ->
+        1.1f - pool.map { progressOf(it.char).score(s.skill) }.average().toFloat()
+      }
+      prevStage = stage
+      val ex = stageQuestion(stage, pool)
+      return if (bothWriting && ex is Exercise.Draw) ex.copy(ghost = progressOf(ex.target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL) else ex
+    }
   }
+
+  /** A Mixed lesson over [pool], made as you go. */
+  fun lesson(pool: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson = Lesson(pool, length, null)
+
+  /** A lesson with only the question [types] the learner picked (S-020), made as you go. */
+  fun customLesson(pool: List<Kana>, length: Int, types: Set<Stage>): Lesson = Lesson(pool, length, types)
+
+  /** A whole Mixed lesson up front (as if every answer were right): for tests and the golden snapshot. */
+  fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> =
+    lesson(pool, length).let { l -> l.intros + List(length) { l.next() } }
 
   /** Introductions (answer shown first) for every kana in [pool] that hasn't been practised yet. */
   fun intros(pool: List<Kana>): List<Exercise> = pool.filter { progressOf(it.char).isNew }
@@ -85,43 +146,29 @@ class SessionBuilder(
 
   private var lastStageTarget: Kana? = null
 
-  /** The next question for a stage in Stages mode, aimed at the pool kana weakest in that skill. */
   /** The question types [pool] can have here: no listening without a voice, no drawing without strokes, etc. */
   fun possibleTypes(pool: List<Kana>): List<Stage> =
     Stage.forLesson(pool.size, listeningAvailable, drawable = script.hasStrokes && pool.any { it.drawable }, hasWords = script.words.isNotEmpty())
 
   /**
-   * A Mixed lesson with only the question [types] the learner picked (S-020). Each question's type
-   * is weighted towards the skill the pool is weakest in. If both Trace and Draw are picked, they
-   * share one slot that traces until Tracing is solid, like [build]. New kana are introduced first,
-   * on top of the [length] questions.
+   * A whole custom lesson up front (S-020): each question's type is weighted towards the skill the
+   * pool is weakest in; Trace and Draw share one slot that traces until Tracing is solid.
    */
-  fun buildCustom(pool: List<Kana>, length: Int, types: Set<Stage>): List<Exercise> {
-    require(pool.isNotEmpty())
-    val usable = possibleTypes(pool).filter { it in types }
-    require(usable.isNotEmpty()) { "none of $types work for this lesson" }
-    val bothWriting = Stage.TRACE in usable && Stage.DRAW in usable
-    val kinds = if (bothWriting) usable - Stage.TRACE else usable
-    // Intros don't count here: "10 writing questions" means 10 drawings, even with 10 new kana.
-    val out = intros(pool).toMutableList()
-    val total = out.size + length
-    var prev: Stage? = null
-    while (out.size < total) {
-      val stage = weighted(kinds.filter { it != prev }.ifEmpty { kinds }) { s ->
-        1.1f - pool.map { progressOf(it.char).score(s.skill) }.average().toFloat()
-      }
-      prev = stage
-      val ex = stageExercise(stage, pool)
-      out += if (bothWriting && ex is Exercise.Draw) ex.copy(ghost = progressOf(ex.target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL) else ex
-    }
-    return out
+  fun buildCustom(pool: List<Kana>, length: Int, types: Set<Stage>): List<Exercise> =
+    customLesson(pool, length, types).let { l -> l.intros + List(length) { l.next() } }
+
+  /** The next question for a stage in Stages mode, aimed at the pool kana weakest in that skill. */
+  fun stageExercise(stage: Stage, pool: List<Kana>): Exercise {
+    question++
+    return stageQuestion(stage, pool)
   }
 
-  fun stageExercise(stage: Stage, pool: List<Kana>): Exercise {
+  private fun stageQuestion(stage: Stage, pool: List<Kana>): Exercise {
     val skill = stage.skill
     // Combinations like きゃ aren't drawn, so the drawing stages only use single kana.
     val candidates = if (stage == Stage.TRACE || stage == Stage.DRAW) pool.filter { it.drawable }.ifEmpty { pool } else pool
-    val target = weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) { 1.1f - progressOf(it.char).score(skill) }
+    val target = focus.due(candidates.map { it.char }, lastStageTarget?.char, question)?.let { c -> candidates.first { it.char == c } }
+      ?: weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) { (1.1f - progressOf(it.char).score(skill)) * focus.boost(it.char) }
     lastStageTarget = target
     return when (stage) {
       Stage.KANA_TO_ROMAJI -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
@@ -192,8 +239,9 @@ class SessionBuilder(
     progressOf(k.char).let { (it.score(Skill.DRAW_GUIDED) + it.score(Skill.DRAW)) / 2 }
 
   private fun pickWeak(pool: List<Kana>, avoid: Kana?): Kana {
+    focus.due(pool.map { it.char }, avoid?.char, question)?.let { c -> return pool.first { it.char == c } }
     val candidates = pool.filter { it != avoid }.ifEmpty { pool }
-    return weighted(candidates) { 1.1f - known(it) }
+    return weighted(candidates, ::likelihood)
   }
 
   private fun <T> weighted(items: List<T>, weight: (T) -> Float): T {
