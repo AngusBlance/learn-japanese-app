@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | merged |
-| **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017, S-020) |
-| **PR** | #4 (merged 2026-12-16, release v0.1.13) |
+| **Status** | ready (reopened 2026-12-16: round 1 merged in PR #4; round 2 below) |
+| **Branch** | round 1: `feat/katakana-custom-lessons`; round 2: `feat/app-updates` (from `main`) |
+| **PR** | round 1: #4 (merged 2026-12-16, release v0.1.13); round 2: - |
 | **Related** | `ship-release` skill, `.github/workflows/build.yml`, S-011 (gus-server) |
 
 ## Goal
@@ -21,7 +21,7 @@ Done looks like:
 ## Scope
 
 **May change:**
-- `app/` (an update check, download, install prompt)
+- `app/` (an update check, download, install prompt; progress export/import; backup rules in `res/xml/`)
 - `AndroidManifest.xml` (`REQUEST_INSTALL_PACKAGES`, a `FileProvider`)
 - CI (publishing a small `latest.json` next to the APK)
 - docs
@@ -39,6 +39,46 @@ Done looks like:
   3. Nothing's wrong, and it's just the browser + installer steps that feel like reinstalling.
   - **First step:** ask the owner what they see when they install without deleting.
 - **The repo is private**, so the app can't download releases without a GitHub token, and putting a token inside the APK leaks it to anyone who has the APK.
+
+
+## Round 2 handoff (2026-12-16) - start here
+
+The owner, 2026-12-16, after v0.1.17: "I want to move onto the story that involves updating the app so i dont need to uninstall and reinstall everytime and loose al my progress." Round 1 (Obtainium docs + version label) merged, but **the owner still uninstalls before installing a new APK and loses their progress each time**. Round 2 = find out why, fix it, and make progress survive even an uninstall.
+
+### Verified facts (2026-12-16)
+
+- **Every release is signed with the same key.** Checked with `apksigner verify --print-certs` on v0.1.1, v0.1.8, v0.1.16-pr5 and v0.1.17: all SHA-256 `9f8d8ba26f83c1d4bc6ece0e877f252cd056cf3f09b8289b04c211b1fc954fcb`, matching `/data/android-dev/keys/*.jks`. The APKs used for this check are in `/data/android-dev/tmp/release-certs/`; delete them when done.
+- **versionCode only goes up:** it's the CI run number (`VERSION_CODE: ${{ github.run_number }}` in `.github/workflows/build.yml`), shared by main and PR builds. Releases so far: v0.1.1 → v0.1.17, PR previews in between (`-prN`). Installing an older code (e.g. a PR preview from before the latest main release) is a downgrade and Android refuses it.
+- **The debug key is different:** `~/.android/debug.keystore` SHA-256 `77F5B5A2…379E`. The debug build has the same applicationId (`io.github.angusblance.learnjapanese`, no suffix), so if a debug build ever got onto the phone (adb / Android Studio / `android run`), every release APK would fail to install over it ("App not installed" / "conflicts with an existing package"; adb says `INSTALL_FAILED_UPDATE_INCOMPATIBLE`) until it's uninstalled.
+- **Where progress lives:** `File(filesDir, "kana-progress.json")` (`LearnJapaneseApp.kt:18`, `data/ProgressRepository.kt`: `SavedProgress(version = 1, kana = Map<String, KanaProgress>)`, written atomically via a `.tmp` file after every answer). Settings are SharedPreferences `"settings"` (sessionLength, stagesMode, lessonTypes, script). Both are deleted by an uninstall.
+- **Backups:** `android:allowBackup="true"`, but `res/xml/backup_rules.xml` and `data_extraction_rules.xml` are the untouched Android Studio samples (everything commented out). Note the manifest does **not** reference them (no `android:fullBackupContent` / `android:dataExtractionRules`), so Android's default Auto Backup applies: all of `filesDir` + shared prefs go to the user's Google Drive about once a day (when idle, charging, on Wi-Fi, with backup on in phone settings), and are restored when the app is reinstalled. Not verified on the owner's phone; for sideloaded apps restore-on-install should still happen but this is untested here.
+- **CI quirk:** `paths-ignore` on `pull_request` looks at the whole PR diff, so a docs-only commit on a PR that also changes code still builds a new preview (that's why v0.1.12-pr4 and v0.1.16-pr5 exist). Pushes to `main` that are docs-only are skipped.
+- The installed version shows under the Kana grid ("Learn Japanese v0.1.N"), added in round 1.
+
+### Likely causes (most likely first)
+
+1. **Habit / not tried:** the owner may have been told to uninstall early on, or the installer flow just feels like a reinstall. Installing v0.1.17 over v0.1.13 should simply work.
+2. **A downgrade:** installing an older preview after a newer release is refused, and the only way out is uninstalling. Easy to hit because pre-releases and releases share one list on the Releases page.
+3. **A debug build on the phone** (different key): every release then conflicts.
+4. **Play Protect** blocking or warning on an unknown sideloaded app (a scary dialog, but "Install anyway" works and keeps data).
+
+### Plan for round 2
+
+1. **Ask the owner** (question 1 below, still unanswered): install the newest release over the current app *without* uninstalling, and send a screenshot of whatever Android says. The exact message identifies the cause.
+2. **Prove the update path on the emulator**: `adb install` an old release APK (e.g. v0.1.13 from the Releases page), play a lesson so `kana-progress.json` has data, then install v0.1.17 the way the phone does (`adb install -r`, or push the APK and open it in Files to see the real installer). Check that progress survives. Also install a debug build first, then a release, to capture the exact conflict message for the docs.
+3. **Make progress survive an uninstall anyway** (the owner's real pain is losing progress). Options, with my recommendation:
+   - a. **Export / import progress** (recommended): a "Back up progress" button that saves `kana-progress.json` + settings as one JSON file via the Storage Access Framework (`ActivityResultContracts.CreateDocument`) to Downloads/Drive, and "Restore progress" (`OpenDocument`) that loads it. No permissions, works offline, the owner controls it. Bump nothing in the file format: reuse `SavedProgress` (+ a settings map).
+   - b. **Proper Auto Backup rules**: wire `android:fullBackupContent` + `android:dataExtractionRules` to include `kana-progress.json` and the `settings` prefs explicitly. Free and automatic, but it only runs daily and depends on the phone's Google backup being on. Test with `adb shell bmgr backupnow io.github.angusblance.learnjapanese` then uninstall + reinstall + `bmgr restore`.
+   - c. Server sync (S-011, parked): only if the owner asks.
+4. **Make downgrades hard to hit**: the app can't stop Android refusing a downgrade, so make it obvious which APK to pick. Say in the release notes and README "install the newest one; an older one won't install over a newer one", and consider clearer preview names. An in-app "Update available" check could come later (it needs a token or a public `latest.json`; see Options 2 and 3).
+5. Keep Obtainium as the hands-off way (setup below); confirm with the owner whether they set it up.
+
+### Testing notes
+
+- Emulator: `android emulator start --headless medium_phone`; dismiss "System UI isn't responding" after a cold boot (tap "Wait" around 320,1331). Install a release APK with `adb install <apk>`; the debug build from `./gradlew assembleDebug` has the *debug* key, so uninstall it first (`adb uninstall io.github.angusblance.learnjapanese`) before installing release APKs, and vice versa.
+- Read progress on the emulator: `adb shell run-as` does **not** work on release (non-debuggable) builds; check progress through the UI (bars on the Kana grid, "% known") or use the debug build for file inspection.
+- Large text check (owner's phone): `adb shell settings put system font_scale 1.3; adb shell wm density 480`; reset with `font_scale 1.0` and `wm density reset`.
+- Big downloads go under `/data/android-dev/tmp/`, never the main drive.
 
 ## Options
 
@@ -63,8 +103,10 @@ To try a PR preview, install it from the Releases page as before. Because each p
 
 ## Open questions
 
-1. **What happens when you install a new APK without deleting the old one?** (exact message or screenshot) (answer: pending)
+1. **What happens when you install a new APK without deleting the old one?** (exact message or screenshot) (answer: pending; ask first thing in round 2)
 2. **Obtainium, or a button inside the app?** *Recommendation:* Obtainium first. (answer, 2026-12-16: owner said "Do all except the icon one"; built with this recommendation)
+3. **Did you set up Obtainium, and does it update the app?** (answer: pending)
+4. **Back up progress to a file (export/import), automatic Google backup, or both?** *Recommendation:* both: export/import as the sure thing, backup rules as the free automatic one. (answer: pending)
 
 ## Checklist
 
@@ -72,6 +114,16 @@ To try a PR preview, install it from the Releases page as before. Because each p
 - [x] Document the update path in the `ship-release` skill and README (e.g. Obtainium setup with a read-only token)
 - [x] The installed version shows under the Kana grid ("Learn Japanese v0.1.N"), so it's clear which build is on the phone
 - [ ] ~~If in-app:~~ not now (Obtainium chosen); kept for S-011. If in-app: update check + download + install prompt, tested on the emulator by installing an older build and updating it in place with progress kept
+
+### Round 2 checklist
+
+- [ ] Owner answers question 1 (exact message when installing over the old app); record it here
+- [ ] Emulator: old release → new release installs in place and keeps progress (screenshots of the grid before/after)
+- [ ] Emulator: capture the message for a debug-over-release conflict and a downgrade, for the docs
+- [ ] Fix the cause found (docs, CI naming, or code)
+- [ ] Progress survives an uninstall: export/import and/or Auto Backup rules (per question 4), with a unit test for the export format and an emulator test (export → uninstall → reinstall → import → same bars)
+- [ ] README and `ship-release` skill: "how to update without losing progress" in plain steps
+- [ ] Tests and lint pass
 
 ### Sign-off (every story; do not remove)
 
@@ -83,8 +135,19 @@ To try a PR preview, install it from the Releases page as before. Because each p
 - [x] **Owner signed off** in their own words: "Merge all" (2026-12-16)
 - [x] Merged into `origin` only after the line above is ticked
 
+### Sign-off, round 2 (do not remove)
+
+- [ ] Everything above is ticked, and the whole test suite and lint pass
+- [ ] CI is green on the PR, including every other platform's jobs
+- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [ ] Branch pushed and PR open, **not merged**
+- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [ ] **Owner signed off** in their own words: "..." (date)
+- [ ] Merged into `origin` only after the line above is ticked
+
 ## Context log
 
 - 2026-12-16: Story written at the owner's request. All builds share one key and rising versionCodes, so in-place updates should already work; the first step is finding out what goes wrong.
 - 2026-12-16: Owner: "Do all except the icon one". Went with Obtainium (no token in the APK; nothing to build) and wrote the setup above, also in the README. Added the version under the Kana grid so it's obvious which build is installed (the v0.1.6/v0.1.8 mix-up). Question 1 (what Android says when installing over the old app) is still open: if Obtainium or a normal install ever fails, the exact message tells us which cause it is.
 - 2026-12-16: Owner said "Merge all". PR #4 merged into `main` (merge commit `1b79e07`); release v0.1.13.
+- 2026-12-16: Reopened for round 2. The owner still uninstalls before each install and loses progress. Verified all releases (v0.1.1–v0.1.17) share one signing key and rising versionCodes, so in-place updates should work; wrote the handoff above (causes, plan, testing notes). The owner is starting a fresh session for this.

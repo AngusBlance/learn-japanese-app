@@ -9,6 +9,15 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 3. Open [stories/README.md](stories/README.md) and find the story for your task. If there isn't one, write one from [stories/template.md](stories/template.md) before writing code (except for tiny fixes). If a story is `in progress`, read its whole file and context log before touching anything.
 4. Use the skills in [skills/](skills/) for the how-to.
 
+## Current state (2026-12-16)
+
+- **On the owner's phone:** release **v0.1.17** (Pixel 8, large text size). Everything is merged; no open PRs.
+- **Done:** complete hiragana and katakana (basic, voiced, combinations) with per-skill progress, drawing marked by ML Kit + our stroke matcher, Mixed and Stages lessons, custom question types, a Customise lessons sheet, a script dropdown, and the version under the grid.
+- **Next:** S-017 round 2: the owner still uninstalls before each update and loses progress. The story has a full handoff (verified facts, likely causes, plan). After that, the owner's ideas in the backlog: S-021 (app icon), S-019 (animations), S-007 (Words tab, greetings from their book), S-016 (hiragana theory).
+- **Waiting on the owner:** check the S-007 greetings transcription; say whether drawing marking feels fair now (S-015 carried over); S-017 questions 1, 3 and 4.
+- **Bugs** go in `stories/S-022-bug-fixes-3.md` (the running list).
+- **Working with the owner:** they review on the phone from preview APKs (a PR builds `v0.1.<run>-pr<N>`). Show screenshots when the look matters, and keep sessions focused: they watch their usage.
+
 ## Layout
 
 | Path | What it is | When to update it |
@@ -16,7 +25,7 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 | [vision.md](vision.md) | The owner's product brief: vibe and palette, app structure, exercise types (mapped to reference images), knowledge model, study modes | Only when the owner changes what they want. Don't "fix" it to match the code |
 | [decisions.md](decisions.md) | Dated log of product and technical decisions, each with why | Whenever the owner decides something, or you make a call a later session might second-guess |
 | [glossary.md](glossary.md) | Japanese terms (gojūon, dakuten…) and the app's own terms (skill, pool, intro, ghost, Stages) | When a new term shows up in code or conversation |
-| [images/](images/) | The owner's reference screenshots, `01`–`15`, named by what they show (11–15 are bug screenshots). `01` is the target vibe | When the owner sends new references; number them on |
+| [images/](images/) | The owner's reference screenshots and bug/before-after shots, `01`–`23`, named by what they show. `01` is the target vibe | When the owner sends new references; number them on |
 | [stories/](stories/) | One file per feature: goal, scope, open questions, checklist, context log. `README.md` is the index | Constantly while working: tick boxes when verified, append to the context log, keep the status current |
 | [research/](research/) | Write-ups of investigations, e.g. `handwriting-marking.md` (which tools mark drawings best, with data) | When you compare options or measure something a later session would otherwise redo |
 | [skills/](skills/) | Link to `.claude/skills/`: step-by-step skills Claude Code loads automatically (see below) | When you learn a procedure a future session would otherwise rediscover the hard way |
