@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged |
 | **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017, S-020) |
-| **PR** | #4 (preview v0.1.11-pr4) |
+| **PR** | #4 (merged 2026-12-16, release v0.1.13) |
 | **Related** | S-013 (round 1, merged in PR #2 as v0.1.8) |
 
 ## Goal
@@ -46,16 +46,17 @@ The running list of bugs and small polish the owner finds, after S-013 shipped. 
 
 ### Sign-off (every story; do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Everything above is ticked, and the whole test suite and lint pass
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "Merge all" (2026-12-16)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
 - 2026-12-16: Story opened at the owner's request ("add to another general bugfix story") after S-013 merged. First bug: thin progress lines on the kana grid.
 - 2026-12-16: The owner sent 7 drawings marked 2–41% and asked if they were "just bad". The phone was still running v0.1.6. Traced from the screenshots, the old matcher gives the same scores (こ 3%, き 30–42%, か 26–32%), while v0.1.8's marking gives 60–81% and passes all 7 (assuming correct stroke order, which a screenshot can't show).
 - 2026-12-16: Progress bars: making `ScoreBar` 7 dp didn't help at first. The real cause: the tile is a fixed-size Column and the bar came last, so it was squeezed to a hairline whatever its height. Fixed by pinning the bar to the tile's bottom (a Box), 6 dp on a Sand track; screenshots before/after on the emulator.
+- 2026-12-16: Owner said "Merge all". PR #4 merged into `main` (merge commit `1b79e07`); release v0.1.13.

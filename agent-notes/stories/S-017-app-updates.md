@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged |
 | **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017, S-020) |
-| **PR** | #4 (preview v0.1.11-pr4) |
+| **PR** | #4 (merged 2026-12-16, release v0.1.13) |
 | **Related** | `ship-release` skill, `.github/workflows/build.yml`, S-011 (gus-server) |
 
 ## Goal
@@ -75,15 +75,16 @@ To try a PR preview, install it from the Releases page as before. Because each p
 
 ### Sign-off (every story; do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Everything above is ticked, and the whole test suite and lint pass
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "Merge all" (2026-12-16)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
 - 2026-12-16: Story written at the owner's request. All builds share one key and rising versionCodes, so in-place updates should already work; the first step is finding out what goes wrong.
 - 2026-12-16: Owner: "Do all except the icon one". Went with Obtainium (no token in the APK; nothing to build) and wrote the setup above, also in the README. Added the version under the Kana grid so it's obvious which build is installed (the v0.1.6/v0.1.8 mix-up). Question 1 (what Android says when installing over the old app) is still open: if Obtainium or a normal install ever fails, the exact message tells us which cause it is.
+- 2026-12-16: Owner said "Merge all". PR #4 merged into `main` (merge commit `1b79e07`); release v0.1.13.

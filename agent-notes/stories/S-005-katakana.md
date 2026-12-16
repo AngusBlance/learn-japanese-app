@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged |
 | **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017, S-020) |
-| **PR** | #4 (preview v0.1.11-pr4) |
+| **PR** | #4 (merged 2026-12-16, release v0.1.13) |
 | **Related** | S-018 (do first: character sets as data), S-006 |
 
 ## Goal
@@ -34,13 +34,13 @@ As a learner who knows some hiragana, I want to learn katakana the same way (gri
 
 ### Sign-off (every story; do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Everything above is ticked, and the whole test suite and lint pass
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "Merge all" (2026-12-16)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
@@ -49,3 +49,4 @@ As a learner who knows some hiragana, I want to learn katakana the same way (gri
   - Progress is keyed by character, so katakana progress is separate automatically.
   - Bench: 1,550 generated katakana drawings (`make_dataset.py --katakana`, with katakana look-alikes シ/ツ, ソ/ン, ク/タ, ワ/ウ…). ML Kit + v2: good accepted 95.3%, bad rejected 96.5% (results/katakana_seed7.md); v2 Kotlin = Python on all 1,550. ML Kit's answers are recorded for `HandwritingRegressionTest`.
   - Emulator: writing-only カ/サ rows, all 8 drawings passed at 99%; mixed ヤ/ワ/ガ rows (reading, listening, typing, pairs, tracing ゲ) all worked. Hiragana drawn for katakana targets was rejected, as it should be.
+- 2026-12-16: Owner said "Merge all". PR #4 merged into `main` (merge commit `1b79e07`); release v0.1.13.
