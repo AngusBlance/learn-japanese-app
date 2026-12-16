@@ -39,7 +39,7 @@ See `.claude/skills/android-cli/SKILL.md` for the full `android` CLI (UI inspect
 
 ## Shipping to the phone
 
-Every push to `main` runs `.github/workflows/build.yml`: unit tests → signed release APK → GitHub Release `v0.1.<run>` with the APK attached. The owner installs it from the repo's Releases page on their phone. `versionCode` = CI run number, so each build installs as an update. Never change the signing key, or the installed app can't be updated.
+Every push to `main` runs `.github/workflows/build.yml`: unit tests → signed release APK → GitHub Release `v0.1.<run>` with the APK attached. The owner installs it from the repo's Releases page on their phone. `versionCode` = CI run number, so each build installs as an update. Only one release is kept: each main release deletes every older release (and tag), and each preview deletes older previews, so the Releases page shows the latest release plus at most one preview. Never change the signing key, or the installed app can't be updated.
 
 PRs build a signed **preview pre-release** `v0.1.<run>-pr<N>` the owner can install to try a change. **Work goes on a branch + PR, and merges to `main` only after the owner signs off** (see the `ship-release` and `story` skills). Docs-only changes (`agent-notes/`, `*.md`, `.claude/`) skip CI.
 
