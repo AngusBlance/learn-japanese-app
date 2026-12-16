@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog |
-| **Branch** | `feat/custom-lessons` (from `main`) |
+| **Status** | awaiting sign-off |
+| **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017) |
 | **PR** | - |
 | **Related** | S-004 (Stages), S-006 (complete hiragana: Choose kana covers the new rows), `add-exercise` skill |
 
@@ -29,19 +29,19 @@ Done looks like:
 
 ## Open questions
 
-1. **Where does the picker live?** *Recommendation:* a third row on the Kana screen, "Questions: All ▾", opening a bottom sheet of 9 checkboxes grouped Reading / Typing / Listening / Writing, with shortcuts "All" and "Just writing". (answer: pending)
-2. **Remember the choice, or reset to All each time?** *Recommendation:* remember it, and show it on the row ("Questions: Writing only") so it's never a surprise. (answer: pending)
-3. **Should tracing stay automatic in writing-only lessons?** Today tracing comes first until Tracing ≥ 50%, then from memory. *Recommendation:* if both Trace and Draw are picked, keep that rule; if only Draw is picked, always from memory. (answer: pending)
+1. **Where does the picker live?** *Recommendation:* a third row on the Kana screen, "Questions: All ▾", opening a bottom sheet of 9 checkboxes grouped Reading / Typing / Listening / Writing, with shortcuts "All" and "Just writing". (answer, 2026-12-16: owner said "Do all except the icon one"; built with this recommendation)
+2. **Remember the choice, or reset to All each time?** *Recommendation:* remember it, and show it on the row ("Questions: Writing only") so it's never a surprise. (answer, 2026-12-16: owner said "Do all except the icon one"; built with this recommendation)
+3. **Should tracing stay automatic in writing-only lessons?** Today tracing comes first until Tracing ≥ 50%, then from memory. *Recommendation:* if both Trace and Draw are picked, keep that rule; if only Draw is picked, always from memory. (answer, 2026-12-16: owner said "Do all except the icon one"; built with this recommendation)
 
 ## Checklist
 
-- [ ] Agree the open questions
-- [ ] `LessonOptions.types` (default all) + saved preference; golden snapshot unchanged for "all"
-- [ ] Mixed: slots chosen from the picked types (weakest skill first); Stages: only the picked stages
-- [ ] Picker UI on the Kana screen; Start explains when the kana and types leave nothing to ask
-- [ ] Unit tests: writing-only, listening-only, combos + draw-only (blocked), every type alone builds a lesson
-- [ ] Bot: `--types=` option; play a writing-only and a listening-only lesson on the emulator, screenshots
-- [ ] Docs: CLAUDE.md app structure, `add-exercise` skill (a new type must appear in the picker)
+- [x] Agree the open questions
+- [x] `LessonOptions.types` (default all) + saved preference; golden snapshot unchanged for "all"
+- [x] Mixed: slots chosen from the picked types (weakest skill first); Stages: only the picked stages
+- [x] Picker UI on the Kana screen; Start explains when the kana and types leave nothing to ask
+- [x] Unit tests: writing-only, listening-only, combos + draw-only (blocked), every type alone builds a lesson
+- [x] ~~Bot `--types=` option~~ set through the real picker instead; played a writing-only katakana lesson on the emulator (all drawings passed), screenshots. Listening-only is covered by unit tests (the bot can't hear).
+- [x] Docs: CLAUDE.md app structure, `add-exercise` skill (a new type must appear in the picker)
 
 ### Sign-off (every story; do not remove)
 
@@ -60,3 +60,8 @@ May change: `lesson/` (SessionBuilder, Stages), `ui/kana/KanaScreen.kt` and a ne
 ## Context log
 
 - 2026-12-15: Story written at the owner's request while complete hiragana (S-006/S-018) was being finished. The building blocks (`Stage`, `stageExercise`, `LessonOptions`) already exist, so this is mostly a filter and a picker.
+- 2026-12-16: Built. "Practise" row on the Kana screen opens `QuestionTypesSheet` (shortcuts Everything / Reading / Typing / Listening / Writing only, plus 9 checkboxes; at least one stays on), saved in settings and passed as `LessonOptions.types`.
+  - Mixed with a subset uses `SessionBuilder.buildCustom` (type weighted by the pool's weakest skill; Trace + Draw share a slot with the usual ghost rule); "everything" keeps `build()`, so the golden snapshot still guards it.
+  - Stages runs only the picked stages.
+  - Writing-only Auto picks drawable kana; Choose kana says "Can't draw these" for combinations only. If no picked type works (listening without a voice), the lesson uses every type that does.
+  - Found with the bot: new-kana cards counted towards the length, so a writing-only lesson of 10 new kana had no drawing. They're now extra (also fixed for normal lessons, S-015).
