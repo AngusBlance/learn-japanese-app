@@ -42,6 +42,7 @@ Outside this folder:
 | `ship-release` | Branch, PR, preview APK, the owner's sign-off, merging, and checking the release on GitHub |
 | `add-exercise` | Adding or changing an exercise type, skill or stage without missing a layer |
 | `android-cli` | Full reference for the `android` command (emulator, screen, UI inspection, SDK, docs) |
+| `write-story` | Writing a good story for this app: grounded in the code, bullet points, the owner's words, a checklist that points at the testing skills, ready for `/clear` |
 | `story` (owner's global skill) | How stories are written and worked, and the sign-off gate |
 
 ## Ground rules
