@@ -17,7 +17,8 @@ An exercise type touches several layers. Walk through them in order so nothing i
 8. **Notes**: add a line to `agent-notes/decisions.md` if the owner decided something, and to `CLAUDE.md` if the layout changed.
 
 Scoring rules worth keeping:
-- A skill score moves 30% toward 1 or 0 per answer.
+- Scores move by `MasteryEngine` (S-024): right closes a share of the gap to 100% (more with a streak), wrong takes a share of the score (more with wrongs in a row). Don't score anywhere else.
+- Every answer goes through `LessonViewModel.record`/`recordDrawing`, which also tells `LessonFocus` so missed kana come back; a new exercise touching several kana records each one.
 - Intros (first sight) aren't scored.
 - Revealing the answer with the eye counts as wrong.
 - Drawings record `StrokeMatch.passed` with a sliding target from `Scoring.drawingTarget`.
