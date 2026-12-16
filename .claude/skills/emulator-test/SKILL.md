@@ -45,4 +45,4 @@ python3 -I tools/lesson_bot.py <shots dir> [sessions] [--perfect] [--reverse-sec
 - After a cold boot a "System UI isn't responding" dialog may cover the app. Tap **Wait**: `find(dump(), "Wait")`.
 - `pgrep -f qemu-system` matches your own shell. Check `adb devices` instead.
 - `pkill -f <pattern>` can kill the shell running it. Stop background tasks by id.
-- New strings or layouts: check them on the medium phone at default font size, and make sure nothing is clipped above the keyboard (the activity uses `adjustResize`).
+- New strings or layouts: check them on the medium phone at default font size **and at the owner's large sizes** (`adb shell settings put system font_scale 1.3; adb shell wm density 480`, then `font_scale 1.0` and `wm density reset`). Text sized in sp grows with the font setting, so anything with a fixed height or aspect ratio can overlap or cut off (S-022). Make sure nothing is clipped above the keyboard (the activity uses `adjustResize`).
