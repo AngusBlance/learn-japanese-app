@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress |
+| **Status** | awaiting sign-off |
 | **Branch** | `fix/kana-screen-layout` (with S-022) |
-| **PR** | - |
+| **PR** | #5 (preview v0.1.15-pr5) |
 | **Related** | S-020 (custom lessons, added the Practise row), S-004 (Stages), S-003 (length picker), S-022 |
 
 ## Goal
@@ -49,10 +49,10 @@ Done looks like: the header, the two lesson buttons and **one** line that sums u
 ### Sign-off (every story; do not remove)
 
 - [x] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
 

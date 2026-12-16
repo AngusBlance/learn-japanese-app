@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress |
+| **Status** | awaiting sign-off |
 | **Branch** | `fix/kana-screen-layout` (with S-023) |
-| **PR** | - |
+| **PR** | #5 (preview v0.1.15-pr5) |
 | **Related** | S-015 (round 2, merged in PR #4 as v0.1.13), S-023 (lesson settings take less room) |
 
 ## Goal
@@ -45,10 +45,10 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
 ### Sign-off (every story; do not remove)
 
 - [x] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
 
