@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | ready (questions for the owner below) |
+| **Status** | ready (answers in; build after S-024, whose per-kana likelihood it uses) |
 | **Branch** | `feat/reading-runs` (from `main`) |
 | **PR** | - |
 | **Related** | S-020 (custom lessons: long runs only is already possible, but buried), S-023 (lesson settings sheet: new settings go there), S-024 (mastery engine: which kana to pick), S-025 (choice questions only while learning), S-007 (words) |
@@ -20,7 +20,7 @@ Done looks like:
 - One easy choice puts the app in **reading-run mode**. After that, one tap starts a run.
 - A run is one **continuous stream of kana to type**, character after character, with **no stop between groups** (no feedback card or Continue button until the end).
 - It uses the kana you've already started, leaning on your weakest (keybr-style), or the kana you pick with Choose kana.
-- At the end: how many you got right, your speed (kana per minute), and which ones you missed.
+- At the end: how many you got right and which ones you missed (no speed, per the owner's answers).
 
 ## Scope
 
@@ -57,15 +57,15 @@ Done looks like:
 
 ## Open questions (each with a recommendation)
 
-1. **How do you start it?** *Recommendation:* a third Style, "Reading run", in Customise (next to Mixed/Stages). Choose it once and Auto practice starts runs until you switch back. The other option is a separate "Read" button on the Kana screen. (answer: pending)
-2. **How long is a run?** *Recommendation:* by kana count: 50 / 100 / 200 (in the Questions row when Reading run is picked). The other option is by time: 1 / 2 / 5 minutes. (answer: pending)
-3. **Which kana?** *Recommendation:* every kana you've started, weighted towards your weakest; Choose kana to pick rows. (answer: pending)
-4. **Mix in real words?** *Recommendation:* yes, the occasional word built only from kana you've started (more once the Words tab, S-007, adds vocabulary). (answer: pending)
-5. **Show speed?** *Recommendation:* yes, kana per minute at the end, and later a best-speed line on the Progress tab. (answer: pending)
+1. **How do you start it?** *Recommendation:* a third Style, "Reading run", in Customise (next to Mixed/Stages). Choose it once and Auto practice starts runs until you switch back. The other option is a separate "Read" button on the Kana screen. (answer, 2026-12-16: **"Style in Customise (Recommended)"**)
+2. **How long is a run?** *Recommendation:* by kana count: 50 / 100 / 200 (in the Questions row when Reading run is picked). The other option is by time: 1 / 2 / 5 minutes. (answer, 2026-12-16: **"both customisable"**: the sheet offers a kana count *or* a time, e.g. chips 50 / 100 / 200 kana and 1 / 2 / 5 min)
+3. **Which kana?** *Recommendation:* every kana you've started, weighted towards your weakest; Choose kana to pick rows. (answer, 2026-12-16: **"mix, weak kana is more likely to turn up but mix a bit of everything in, use a likelyhood to ask var to each kana data type"**: every kana gets a likelihood-to-ask value from the S-024 engine; weak kana are likelier, but every started kana keeps some chance)
+4. **Mix in real words?** *Recommendation:* yes, the occasional word built only from kana you've started (more once the Words tab, S-007, adds vocabulary). (answer, 2026-12-16: **yes**)
+5. **Show speed?** *Recommendation:* yes, kana per minute at the end, and later a best-speed line on the Progress tab. (answer, 2026-12-16: not picked, so **no speed** on the summary for now; right/total and the misses only)
 
 ## Checklist
 
-- [ ] Owner answers the questions (or says go with the recommendations); record them here
+- [x] Owner answers the questions (or says go with the recommendations); record them here
 - [ ] `LessonOptions` + saved `lessonStyle` (default Mixed, old installs load fine; included in the backup file's settings)
 - [ ] `SessionBuilder.readingRun`: unit tests with a seeded `Random` (only started kana; weighted to weakest; never twice in a row; Choose kana respected; words only from started kana)
 - [ ] `ReadingRun` screen: continuous, scrolls, no Continue until the end; the summary shows right/total, kana per minute and misses
@@ -89,3 +89,4 @@ Done looks like:
 ## Context log
 
 - 2026-12-16: Story written from the owner's message (quoted in Goal). Grounded in `SessionBuilder.longRun`/`word`, `ui/lesson/Exercises.kt` `TypeExercise`, `ui/kana/LessonSettingsSheet.kt` (`QuestionGroup`, Style chips) and `LessonOptions` (`lesson/Stages.kt`). Key finding: long-runs-only lessons are already possible through Customise, but they're 8 kana at a time with a stop after each, from a 5–10 kana pool. The ask is a continuous, one-tap mode.
+- 2026-12-16: Owner answered: Style in Customise; length by count **or** time, both customisable; kana picked by a per-kana likelihood (weak more likely, a bit of everything); words mixed in; no speed. Build after S-024 (the likelihood comes from its engine).
