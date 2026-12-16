@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | ready (reopened 2026-12-16: round 1 merged in PR #4; round 2 below) |
+| **Status** | in review (round 2 PR open; round 1 merged in PR #4) |
 | **Branch** | round 1: `feat/katakana-custom-lessons`; round 2: `feat/app-updates` (from `main`) |
 | **PR** | round 1: #4 (merged 2026-12-16, release v0.1.13); round 2: - |
 | **Related** | `ship-release` skill, `.github/workflows/build.yml`, S-011 (gus-server) |
@@ -103,10 +103,10 @@ To try a PR preview, install it from the Releases page as before. Because each p
 
 ## Open questions
 
-1. **What happens when you install a new APK without deleting the old one?** (exact message or screenshot) (answer: pending; ask first thing in round 2)
+1. **What happens when you install a new APK without deleting the old one?** (exact message or screenshot) (answer, 2026-12-16: "Haven't tried it". Then: "the process i want to do i just click the new file on gihub install it and it just automgically upgrades my app." That flow already works: verified on the emulator, see the context log)
 2. **Obtainium, or a button inside the app?** *Recommendation:* Obtainium first. (answer, 2026-12-16: owner said "Do all except the icon one"; built with this recommendation)
-3. **Did you set up Obtainium, and does it update the app?** (answer: pending)
-4. **Back up progress to a file (export/import), automatic Google backup, or both?** *Recommendation:* both: export/import as the sure thing, backup rules as the free automatic one. (answer: pending)
+3. **Did you set up Obtainium, and does it update the app?** (answer, 2026-12-16: "No". They want to tap the APK on GitHub and have it upgrade, which works without Obtainium)
+4. **Back up progress to a file (export/import), automatic Google backup, or both?** *Recommendation:* both: export/import as the sure thing, backup rules as the free automatic one. (answer, 2026-12-16: **"Auto Backup only"**. So no Back up / Restore buttons; their pick of "Progress tab" for where buttons would go is moot)
 
 ## Checklist
 
@@ -117,13 +117,13 @@ To try a PR preview, install it from the Releases page as before. Because each p
 
 ### Round 2 checklist
 
-- [ ] Owner answers question 1 (exact message when installing over the old app); record it here
-- [ ] Emulator: old release → new release installs in place and keeps progress (screenshots of the grid before/after)
-- [ ] Emulator: capture the message for a debug-over-release conflict and a downgrade, for the docs
-- [ ] Fix the cause found (docs, CI naming, or code)
-- [ ] Progress survives an uninstall: export/import and/or Auto Backup rules (per question 4), with a unit test for the export format and an emulator test (export → uninstall → reinstall → import → same bars)
-- [ ] README and `ship-release` skill: "how to update without losing progress" in plain steps
-- [ ] Tests and lint pass
+- [x] Owner answers question 1 (exact message when installing over the old app); record it here
+- [x] Emulator: old release → new release installs in place and keeps progress (screenshots of the grid before/after)
+- [x] Emulator: capture the message for a debug-over-release conflict and a downgrade, for the docs
+- [x] Fix the cause found (docs, CI naming, or code)
+- [x] Progress survives an uninstall: Auto Backup rules (per question 4: Auto Backup only), with `BackupRulesTest` (rules name the real file + prefs, manifest wires them) and an emulator test (backup → uninstall → reinstall → same bars and settings)
+- [x] README and `ship-release` skill: "how to update without losing progress" in plain steps
+- [x] Tests and lint pass
 
 ### Sign-off (every story; do not remove)
 
@@ -151,3 +151,11 @@ To try a PR preview, install it from the Releases page as before. Because each p
 - 2026-12-16: Owner: "Do all except the icon one". Went with Obtainium (no token in the APK; nothing to build) and wrote the setup above, also in the README. Added the version under the Kana grid so it's obvious which build is installed (the v0.1.6/v0.1.8 mix-up). Question 1 (what Android says when installing over the old app) is still open: if Obtainium or a normal install ever fails, the exact message tells us which cause it is.
 - 2026-12-16: Owner said "Merge all". PR #4 merged into `main` (merge commit `1b79e07`); release v0.1.13.
 - 2026-12-16: Reopened for round 2. The owner still uninstalls before each install and loses progress. Verified all releases (v0.1.1–v0.1.17) share one signing key and rising versionCodes, so in-place updates should work; wrote the handoff above (causes, plan, testing notes). The owner is starting a fresh session for this.
+- 2026-12-16 (round 2): Owner's answers: hasn't tried installing over the top (Q1), no Obtainium (Q3), **Auto Backup only** (Q4). Mid-session: "the process i want to do i just click the new file on gihub install it and it just automgically upgrades my app." Cause = habit (cause 1); that flow already works.
+- Emulator (medium_phone, Android 16 image with Play Protect), opening each APK from the Files app like the phone does:
+  - v0.1.16-pr5 → played a lesson (あいう bars, 1% known) → tapped v0.1.17: **"Do you want to update this app?" → Update → "App installed."**; progress kept.
+  - v0.1.8 over v0.1.17 (downgrade): the installer *still asks "Do you want to update this app?"*, then **"App not installed as package appears to be invalid."** (adb: `INSTALL_FAILED_VERSION_DOWNGRADE`). Misleading, so it's spelled out in the README.
+  - Debug build (VERSION_CODE=100, debug key) over the release: Play Protect **"App scan recommended"** (More details → Install without scanning), then **"App not installed as package conflicts with an existing package."** (adb: `INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
+  - Branch build (signed release, code 200) installed over v0.1.17 as an update; switched the tab to カタカナ; `bmgr` with LocalTransport → `bmgr backupnow` (note: it says "Backup is not allowed" if the app was force-stopped; open it and go Home first) → uninstall → install → app opened on カタカナ and the hiragana grid had the same あいう bars and 1% known. Restore on install works with the new rules.
+- Changes: `backup_rules.xml` (API ≤30) and `data_extraction_rules.xml` (cloud-backup + device-transfer, API 31+) now include only `kana-progress.json` and `settings.xml`; manifest wires both and sets `restoreAnyVersion` (the JSON loader ignores unknown keys, so an older build can read a newer backup). `LearnJapaneseApp.PROGRESS_FILE` / `SETTINGS_PREFS` constants; `BackupRulesTest`. README "Updating" section with the real messages; release notes say "tap Update, don't uninstall"; `ship-release` skill and CLAUDE.md note the rules.
+- Not verified: real Google Drive backup on the owner's phone (depends on their Google backup setting and runs ~daily); restore was only tested with the local transport.

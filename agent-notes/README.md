@@ -11,10 +11,10 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 
 ## Current state (2026-12-16)
 
-- **On the owner's phone:** release **v0.1.17** (Pixel 8, large text size). Everything is merged; no open PRs.
+- **On the owner's phone:** release **v0.1.17** (Pixel 8, large text size). Open PR: S-017 round 2 (`feat/app-updates`, Auto Backup rules + update docs), waiting for the owner to try the preview.
 - **Done:** complete hiragana and katakana (basic, voiced, combinations) with per-skill progress, drawing marked by ML Kit + our stroke matcher, Mixed and Stages lessons, custom question types, a Customise lessons sheet, a script dropdown, and the version under the grid.
-- **Next:** S-024 (mastery engine: wrong answers drop progress harder in a row, streaks boost it, missed kana come back in the same lesson; full plan in the story) and S-017 round 2: the owner still uninstalls before each update and loses progress. The story has a full handoff (verified facts, likely causes, plan). After that, the owner's ideas in the backlog: S-021 (app icon), S-019 (animations), S-007 (Words tab, greetings from their book), S-016 (hiragana theory).
-- **Waiting on the owner:** check the S-007 greetings transcription; say whether drawing marking feels fair now (S-015 carried over); S-017 questions 1, 3 and 4.
+- **Next:** S-024 (mastery engine: wrong answers drop progress harder in a row, streaks boost it, missed kana come back in the same lesson; full plan in the story). S-017 round 2 is in review: updating in place was verified to work (the owner had never tried it); progress now also survives an uninstall through Auto Backup. After that, the owner's ideas in the backlog: S-021 (app icon), S-019 (animations), S-007 (Words tab, greetings from their book), S-016 (hiragana theory).
+- **Waiting on the owner:** check the S-007 greetings transcription; say whether drawing marking feels fair now (S-015 carried over); S-017 round 2: try updating the preview in place (tap the APK → Update) and sign off.
 - **Bugs** go in `stories/S-022-bug-fixes-3.md` (the running list).
 - **Working with the owner:** they review on the phone from preview APKs (a PR builds `v0.1.<run>-pr<N>`). Show screenshots when the look matters, and keep sessions focused: they watch their usage.
 

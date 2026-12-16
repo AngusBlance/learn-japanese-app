@@ -55,7 +55,7 @@ jobs:
           gh release create "v$VERSION_NAME" "learn-japanese-$VERSION_NAME.apk" \
             --target "${{ github.event.pull_request.head.sha }}" \
             --title "Preview $VERSION_NAME" \
-            --notes "Preview of PR #${{ github.event.number }}: $PR_TITLE. Installs over the current app and keeps your progress." \
+            --notes "Preview of PR #${{ github.event.number }}: $PR_TITLE. Tap Update when Android asks: it installs over the current app and keeps your progress (don't uninstall first)." \
             --prerelease --latest=false
 
       - name: Publish GitHub release
@@ -65,5 +65,5 @@ jobs:
         run: |
           gh release create "v$VERSION_NAME" "learn-japanese-$VERSION_NAME.apk" \
             --title "Learn Japanese $VERSION_NAME" \
-            --notes "Built from ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)" \
+            --notes "Built from ${GITHUB_SHA::7}: $(git log -1 --pretty=%s). To update, open the APK and tap Update: your progress is kept. Don't uninstall first." \
             --latest
