@@ -197,6 +197,19 @@ class LikelihoodAutoTest {
     assertEquals(listOf("す"), picker(mapWith(7, overdueKnown = 3), pool).takeNewcomers().map { it.char })
   }
 
+  @Test fun `a kana past 60 percent still holds back new kana until it's recalled and traced a bit`() {
+    val started = Hiragana.basic.take(8)
+    val pool = Hiragana.basic.take(12)
+    // 7 kana under the line, one (く) at 70% overall but never traced and Recall only 20%.
+    val shaky = at(0.9f, kana = k("く")).let { p ->
+      p.copy(skills = p.skills + (Skill.RECALL to p.stat(Skill.RECALL).copy(score = 0.2f)) - Skill.DRAW_GUIDED)
+    }
+    val map = started.associate { it.char to at(0.3f, kana = it) } + ("く" to shaky)
+    assertTrue(picker(map, pool).takeNewcomers().isEmpty())
+    val solid = shaky.copy(skills = shaky.skills + (Skill.RECALL to SkillStat(0.4f, 3, 3)) + (Skill.DRAW_GUIDED to SkillStat(0.2f, 1, 1)))
+    assertEquals(listOf("け"), picker(map + ("く" to solid), pool).takeNewcomers().map { it.char })
+  }
+
   @Test fun `drawing comes at most every 3rd and at least about every 5th question`() {
     repeat(5) { seed ->
       val pool = Hiragana.basic.take(10)

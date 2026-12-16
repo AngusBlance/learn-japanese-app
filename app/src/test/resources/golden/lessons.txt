@@ -172,28 +172,27 @@ autolesson learner1/10
   draw あ
   pairs [く,こ,あ,き,え] [く,き,こ,あ,え]
 autolesson learner2/10
-  choice KANA_TO_ROMAJI い [け,お,き,い] intro
-  choice KANA_TO_ROMAJI き [お,き,あ,い] intro
-  choice KANA_TO_ROMAJI い [あ,い,け,き]
-  choice SOUND_TO_KANA け [あ,い,お,け]
-  choice ROMAJI_TO_KANA き [き,い,け,あ]
-  draw い ghost
-  pairs [き,え,い,け,お] [き,お,い,え,け]
-  choice ROMAJI_TO_KANA お [け,こ,お,あ]
-  type [あ,き] autumn
-  choice ROMAJI_TO_KANA け [あ,お,け,こ]
-  draw き ghost
-  pairs [い,こ,き,お,け] [こ,い,お,け,き]
-  choice KANA_TO_ROMAJI こ [う,か,あ,こ]
-  choice ROMAJI_TO_KANA あ [あ,こ,か,お]
-  choice ROMAJI_TO_KANA か [お,う,あ,か]
-  type [う,あ,か,き,け,い,か,い]
-  pairs [き,お,い,け,こ] [き,け,こ,い,お]
-  draw お
-  choice SOUND_TO_KANA う [え,こ,か,う]
-  choice KANA_TO_ROMAJI こ [あ,こ,う,え]
+  choice KANA_TO_ROMAJI い [か,お,け,い] intro
+  choice ROMAJI_TO_KANA い [あ,け,い,か]
+  choice KANA_TO_ROMAJI お [あ,お,い,か]
+  choice KANA_TO_ROMAJI い [い,け,お,あ]
+  choice SOUND_TO_KANA か [え,か,け,あ]
+  pairs [け,え,こ,い,お] [こ,え,い,け,お]
   draw あ ghost
-  pairs [い,き,け,え,お] [き,お,い,え,け]
+  type [い,け] pond
+  choice ROMAJI_TO_KANA え [あ,か,け,え]
+  draw お
+  pairs [え,お,い,け,こ] [い,え,こ,お,け]
+  choice ROMAJI_TO_KANA け [え,け,か,あ]
+  type [か]
+  type [あ]
+  type [い,え,お,あ,お,け,こ,あ]
+  pairs [け,え,お,こ,い] [お,け,い,え,こ]
+  draw う ghost
+  choice KANA_TO_ROMAJI え [け,え,う,こ]
+  choice KANA_TO_ROMAJI こ [く,け,こ,う]
+  choice KANA_TO_ROMAJI け [こ,け,う,て]
+  pairs [け,え,い,お,こ] [い,え,こ,け,お]
 autolesson learner3/10
   choice KANA_TO_ROMAJI あ [あ,い,く,け] intro
   choice KANA_TO_ROMAJI い [く,け,い,え] intro

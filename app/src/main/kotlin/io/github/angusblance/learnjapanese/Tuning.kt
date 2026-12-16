@@ -13,6 +13,15 @@ object Tuning {
    * are under [CHOICE_UNTIL] (S-028); Stages and custom Auto lessons use this many kana under [KNOWN].
    */
   const val IN_PROGRESS = 8
+  /**
+   * Mixed Auto: a kana also still counts as in progress (holding back new kana) until each of these
+   * skills it has reaches its score, so you can recall it and write it a bit before more come in.
+   * Writing starts as tracing (with the ghost), so that's the writing skill asked here.
+   */
+  val NEW_NEEDS = mapOf(
+    io.github.angusblance.learnjapanese.data.Skill.RECALL to 0.4f,
+    io.github.angusblance.learnjapanese.data.Skill.DRAW_GUIDED to 0.2f,
+  )
   /** Most new kana one lesson introduces. */
   const val MAX_NEW = 3
   /** Most new kana in a long (50-question) lesson. */
