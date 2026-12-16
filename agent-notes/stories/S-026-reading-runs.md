@@ -1,0 +1,91 @@
+# S-026: Reading runs, a quick mode for reading kana after kana
+
+| | |
+|---|---|
+| **Platform** | Android |
+| **Status** | ready (questions for the owner below) |
+| **Branch** | `feat/reading-runs` (from `main`) |
+| **PR** | - |
+| **Related** | S-020 (custom lessons: long runs only is already possible, but buried), S-023 (lesson settings sheet: new settings go there), S-024 (mastery engine: which kana to pick), S-025 (choice questions only while learning), S-007 (words) |
+
+## Goal
+
+The owner, 2026-12-16 (verbatim):
+
+> "I also think type the long runs might be, you know, once I've done the foundations and I understand the words, this may be the fastest way for me to learn how to read, where I just go character to character learning each one, no pause in between, I really like this for learning how to read. As such, I feel I may want to maybe have a mode where I can select this and then maybe select, I want to do like, very easily do this in the app. This seems like super useful."
+
+> "write a story and then get to work on it when youre free"
+
+Done looks like:
+- One easy choice puts the app in **reading-run mode**. After that, one tap starts a run.
+- A run is one **continuous stream of kana to type**, character after character, with **no stop between groups** (no feedback card or Continue button until the end).
+- It uses the kana you've already started, leaning on your weakest (keybr-style), or the kana you pick with Choose kana.
+- At the end: how many you got right, your speed (kana per minute), and which ones you missed.
+
+## Scope
+
+**May change:**
+- `lesson/Stages.kt` (`LessonOptions`: a run mode flag), `lesson/SessionBuilder.kt` (a `readingRun(...)` builder)
+- `ui/lesson/Exercises.kt` (`TypeExercise`) or a new `ui/lesson/ReadingRun.kt`, `ui/lesson/LessonScreen.kt`, `LessonViewModel.kt`, the summary screen
+- `ui/kana/LessonSettingsSheet.kt` (Style: Mixed / Stages / Reading run), `KanaScreen.kt` (the one-line summary), `LearnJapaneseApp` (saved setting; add it to `settingsSnapshot`/`restoreSettings` for the backup file)
+- tests, `tools/lesson_bot.py` (play a run), docs
+
+**Must not change:**
+- The saved progress format (new settings get defaults; see S-017's backup rules and `BackupRulesTest`).
+- Mixed and Stages lessons (golden snapshot unchanged).
+- Signing key, `applicationId`, rising `versionCode`.
+
+## Context (today, 2026-12-16, v0.1.20)
+
+- **Long runs already exist:** `SessionBuilder.longRun(pool, size = 8)` = `Exercise.TypeSequence` of 8 kana picked with `pickWeak` from the lesson pool. Mixed lessons put one in every 14th slot; Stages has a "Type long runs" stage (`Stage.LONG_RUN`, skill TYPE).
+- **"Long runs only" is possible but buried:** Customise → Practise → untick everything except *Type long runs* (S-020). Even then each run is 8 kana, then a feedback card and **Continue**, and the pool is only 5–10 kana (`poolSizeFor(length)`).
+- **Typing UI:** `ui/lesson/Exercises.kt` `TypeExercise`: checks as you type (`RomajiInput.check`), each kana turns green/brown, "That one was か = ka" after a miss, and moves on without a pause. It records `Skill.TYPE` per kana. The field keeps everything typed (a Gboard fix, S-013); keep that.
+- **Settings rule (S-023):** new lesson settings go in `LessonSettingsSheet`, and the Kana screen shows one line ("Mixed · Everything · 20 questions · Customise ›").
+- Words: `script.words` (a short list) and `word(pool)` make typing exercises from words whose kana are all in the pool.
+
+## Design (proposed)
+
+- **Mode:** a third **Style** in the Customise sheet: *Mixed · Stages · Reading run*. Saved like `stagesMode` (as a `lessonStyle` setting). The Kana screen line reads "Reading run · 100 kana". **Auto practice** then starts a run; **Choose kana** runs just the picked kana.
+- **Building a run:** `SessionBuilder.readingRun(kana, count)`:
+  - Auto: every kana you've **started** in the current script, picked weighted by weakness (`1.1 − known`, or S-024's engine when it's in), never the same kana twice in a row.
+  - Choose kana: only those.
+  - If fewer than 5 are started, fill with the next new ones (no intro cards in a run; those come from Mixed).
+  - Optional (question 4): every ~10 kana, drop in a real word whose kana are all started, with a gap before and after.
+- **Screen:** one `ReadingRun` exercise, a scrolling text of `count` kana in lines (like keybr's text). The current kana is highlighted, done ones are green or brown, and the view scrolls as you go. Same checking as `TypeExercise`. A miss shows "That one was …" and moves on. No Continue until the end.
+- **End:** the summary shows right / total, **kana per minute** (time from first keystroke to the last), and the missed kana as `か = ka` chips.
+- **Scoring:** each kana records `Skill.TYPE` as now (S-025 may also credit Reading).
+
+## Open questions (each with a recommendation)
+
+1. **How do you start it?** *Recommendation:* a third Style, "Reading run", in Customise (next to Mixed/Stages). Choose it once and Auto practice starts runs until you switch back. The other option is a separate "Read" button on the Kana screen. (answer: pending)
+2. **How long is a run?** *Recommendation:* by kana count: 50 / 100 / 200 (in the Questions row when Reading run is picked). The other option is by time: 1 / 2 / 5 minutes. (answer: pending)
+3. **Which kana?** *Recommendation:* every kana you've started, weighted towards your weakest; Choose kana to pick rows. (answer: pending)
+4. **Mix in real words?** *Recommendation:* yes, the occasional word built only from kana you've started (more once the Words tab, S-007, adds vocabulary). (answer: pending)
+5. **Show speed?** *Recommendation:* yes, kana per minute at the end, and later a best-speed line on the Progress tab. (answer: pending)
+
+## Checklist
+
+- [ ] Owner answers the questions (or says go with the recommendations); record them here
+- [ ] `LessonOptions` + saved `lessonStyle` (default Mixed, old installs load fine; included in the backup file's settings)
+- [ ] `SessionBuilder.readingRun`: unit tests with a seeded `Random` (only started kana; weighted to weakest; never twice in a row; Choose kana respected; words only from started kana)
+- [ ] `ReadingRun` screen: continuous, scrolls, no Continue until the end; the summary shows right/total, kana per minute and misses
+- [ ] Customise sheet Style "Reading run" + length chips; the Kana screen line
+- [ ] Golden snapshot unchanged for Mixed/Stages (`GoldenBehaviourTest`)
+- [ ] Emulator (`emulator-test` skill): teach `tools/lesson_bot.py` to play a run; screenshots of the run mid-way and the summary, at default and large text (font scale 1.3, density 480)
+- [ ] `CLAUDE.md` (lesson + ui bullets), glossary ("reading run"), `decisions.md`
+- [ ] Ship with the `ship-release` skill (branch, PR, preview APK)
+- [ ] Tests and lint pass (no new lint warnings)
+
+### Sign-off (every story; do not remove)
+
+- [ ] Everything above is ticked, and the whole test suite and lint pass
+- [ ] CI is green on the PR, including every other platform's jobs
+- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [ ] Branch pushed and PR open, **not merged**
+- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [ ] **Owner signed off** in their own words: "..." (date)
+- [ ] Merged into `origin` only after the line above is ticked
+
+## Context log
+
+- 2026-12-16: Story written from the owner's message (quoted in Goal). Grounded in `SessionBuilder.longRun`/`word`, `ui/lesson/Exercises.kt` `TypeExercise`, `ui/kana/LessonSettingsSheet.kt` (`QuestionGroup`, Style chips) and `LessonOptions` (`lesson/Stages.kt`). Key finding: long-runs-only lessons are already possible through Customise, but they're 8 kana at a time with a stop after each, from a 5–10 kana pool. The ask is a continuous, one-tap mode.

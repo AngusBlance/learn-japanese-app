@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in review (round 2 PR open; round 1 merged in PR #4) |
+| **Status** | merged (round 2: PR #6, release v0.1.20; round 1: PR #4) |
 | **Branch** | round 1: `feat/katakana-custom-lessons`; round 2: `feat/app-updates` (from `main`) |
-| **PR** | round 1: #4 (merged 2026-12-16, release v0.1.13); round 2: - |
+| **PR** | round 1: #4 (merged 2026-12-16, release v0.1.13); round 2: #6 (merged 2026-12-16, release v0.1.20) |
 | **Related** | `ship-release` skill, `.github/workflows/build.yml`, S-011 (gus-server) |
 
 ## Goal
@@ -137,13 +137,13 @@ To try a PR preview, install it from the Releases page as before. Because each p
 
 ### Sign-off, round 2 (do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Everything above is ticked, and the whole test suite and lint pass
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "Add one to progress push merge and add to the release" (2026-12-16; they hadn't tried the preview on the phone first)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
@@ -160,3 +160,4 @@ To try a PR preview, install it from the Releases page as before. Because each p
 - Changes: `backup_rules.xml` (API ≤30) and `data_extraction_rules.xml` (cloud-backup + device-transfer, API 31+) now include only `kana-progress.json` and `settings.xml`; manifest wires both and sets `restoreAnyVersion` (the JSON loader ignores unknown keys, so an older build can read a newer backup). `LearnJapaneseApp.PROGRESS_FILE` / `SETTINGS_PREFS` constants; `BackupRulesTest`. README "Updating" section with the real messages; release notes say "tap Update, don't uninstall"; `ship-release` skill and CLAUDE.md note the rules.
 - Not verified: real Google Drive backup on the owner's phone (depends on their Google backup setting and runs ~daily); restore was only tested with the local transport.
 - 2026-12-16: Owner: "Did we add a "save progress" button?" → "Add one to progress push merge and add to the release". Added `ui/progress/ProgressScreen.kt` (replaces the Progress placeholder): **Back up progress** (`CreateDocument`, `learn-japanese-progress-<date>.json`) and **Restore from a file** (`OpenDocument`, confirm dialog "Restore this backup?", then `ProgressRepository.replaceAll` + `LearnJapaneseApp.restoreSettings`). Format `data/ProgressBackup.kt`: `{"app": "learn-japanese", "version": 1, "kana": {...}, "settings": {...}}`; a file without the `app` marker is refused (found on the emulator that kotlinx skips defaults, so `encodeDefaults = true`). `ProgressBackupTest`. Emulator: played a lesson (あいう) → Back up → "Saved 3 kana." → uninstall → reinstall (0%) → Restore → "Restored 3 kana.", grid back to あいう bars, 1% known; checked at large text. "Owner signed off" = "push merge and add to the release" (2026-12-16).
+- 2026-12-16: PR #6 merged (`1614120`) on the owner's word; release v0.1.20.
