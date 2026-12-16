@@ -40,7 +40,7 @@ Done looks like:
 **Must not change:**
 - Saved progress format, except one new field with a default for mix-ups, plus a load-old-file test (S-017: the owner must not lose progress). Per-skill `lastPracticed` already exists in `SkillStat`; no other new saved data is needed.
 - Scoring (`MasteryEngine`): this story changes **what is asked**, not how answers score.
-- Stages mode, custom lessons with picked types (S-020) and Choose-kana lessons keep their behaviour, except as open question 1 says.
+- Stages mode, custom lessons with picked types (S-020) and Choose-kana lessons keep their behaviour, except as open question 1 says. Code layout: Design §4 (split `SessionBuilder` into `CardWeights`, `WorkingSet`, `QuestionPicker`, `ExerciseFactory`).
 - Drawing marking, signing key, `applicationId`, rising `versionCode`.
 
 ## Context (how Auto works today, v0.1.25, 2026-12-16)
@@ -114,7 +114,18 @@ Example rhythm the owner agreed to: `あ(new) · か · あ · き · か · あ
 
 All numbers above live in `Tuning.kt`, one line each with a comment (the owner's rule).
 
-### 4. Where it applies
+### 4. Code structure: a proper question picker
+
+The owner (2026-12-16): "is this a question picker generator thing? Is this like a good made object in the programming language we are using?" Today `SessionBuilder` (~300 lines) does four jobs in one class: choosing kana (`autoPool`, `pickWeak`), choosing the question type (`single`, slots in `Lesson.mixed`), building the `Exercise` with options (`options`, `pairs`, `word`, `longRun`), and reading runs (`runPool`, `runToken`). This story would roughly double it, so split it into small Kotlin pieces, each unit-tested on its own:
+
+- `lesson/Card.kt`: `data class Card(val kana: Kana, val skill: Skill)` and **`CardWeights`**, pure functions with no state: `weight(card, stat, now, focus)`, `rest(s)`, `kanaWeight(...)`. The worked-example table tests this directly.
+- `lesson/WorkingSet.kt`: **`WorkingSet`**, the in-lesson state (members, learning steps, settling, re-ask spacing). It replaces `LessonFocus`, with `onAnswer(kana, correct)` and `nextDue(question)`. It isn't saved.
+- `lesson/QuestionPicker.kt`: **`QuestionPicker`**, which decides *which card comes next*. It combines the slot rhythm (drawing/Pairs/word/run), the working set, the outside share, check-ups, the lucky dip and new-kana joining. It returns a `Card` or a slot kind, never UI. It takes a `Random` and a clock, so tests are repeatable.
+- `lesson/ExerciseFactory.kt`: **`ExerciseFactory`**, which turns a card or slot into an `Exercise` (`options`, `pairs`, `word`, `longRun`, the ghost rule), moved out of `SessionBuilder` unchanged.
+- `SessionBuilder` stays as the thin entry point that the view model and tests already use (`lesson()`, `customLesson()`, `build()`, `stageExercise()`, `runPool()`/`runToken()`), delegating to the pieces above. Existing tests keep compiling.
+- Kotlin style: data classes for values, pure functions for maths, one small stateful class per lesson behind a plain `next()`, and no Android types in `lesson/`, so it all runs in fast JVM tests. Do the move-only refactor (ExerciseFactory) as its **own commit first**, with the golden snapshot unchanged, then the new behaviour.
+
+### 5. Where it applies
 
 - Auto practice, Mixed style: fully.
 - Choose-kana (picked rows), Mixed: same working set + steps, but the pool is only the chosen kana (no new kana beyond them, as today).
@@ -134,6 +145,7 @@ Everything else was agreed by the owner ("I like everything you're suggesting", 
 ## Checklist
 
 - [ ] Ask the two open questions (with recommendations); record answers
+- [ ] Refactor first, behaviour unchanged (Design §4): move exercise building into `ExerciseFactory`; golden snapshot **unchanged**; own commit
 - [ ] `Tuning.kt`: every number in Design (REST_BASE, OVERDUE_WEIGHT, W_MAX, WEAKNESS_POWER, WORKING_SET, RIGHTS_TO_SETTLE, LEARNING_STEPS, OUTSIDE_SHARE, CHECKUP_DAYS, MAX_CHECKUPS, LAPSE_BOOST, LAPSE_LESSONS, LUCKY_DIP, MAX_OVERDUE_FOR_NEW, DRAW_MIN_EVERY/MAX_EVERY), each with a comment
 - [ ] Card weight formula as a pure function (e.g. `lesson/CardPicker.kt`) + table-driven test from the worked examples (`./gradlew testDebugUnitTest`)
 - [ ] Working set + learning steps (rework `LessonFocus`); tests with a seeded `Random`: a missed kana is back within 2–3 questions, then 4, then 8; a settled kana leaves and another joins; never the same kana twice running
