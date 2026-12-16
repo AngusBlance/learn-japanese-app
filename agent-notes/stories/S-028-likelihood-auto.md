@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | done |
 | **Branch** | `feat/likelihood-auto` (from `main`) |
 | **PR** | - |
 | **Related** | S-024 (MasteryEngine, `LessonFocus` re-asks, `likelihood`), S-025 (question types by mastery, `CHOICE_UNTIL`), S-026 (reading runs use `likelihood`), S-010 (spaced repetition + reminders: this story is its spacing part for kana; reminders stay in S-010), S-007 (Words: words should become cards with the same formula later) |
@@ -155,17 +155,17 @@ Everything else was agreed by the owner ("I like everything you're suggesting", 
 - [x] `CustomLessonsTest`, `LearningLogicTest`, `ReadingRunTest`, `QuestionsByMasteryTest` updated where behaviour intentionally changed; golden snapshot regenerated, diff **reviewed and described** in the PR
 - [x] Emulator (`emulator-test` skill, keep runs short: 1–2 lessons of 20, seed progress with `run-as` rather than playing for ages): a lesson with seeded progress (some kana known, some weak, one not seen for 10 days) shows the check-up early, the weak kana coming back within a few questions, and new kana joining; default and large text sizes (font scale 1.3, density 480) if any UI changed
 - [x] Docs: `CLAUDE.md` (`lesson/` bullet: how Auto picks), glossary (card, working set, learning steps, check-up, rest), `decisions.md`, `add-exercise` skill (new skills get cards), S-010 story (note that kana spacing is done here)
-- [ ] Ship with the `ship-release` skill (branch, PR, preview APK)
+- [x] Ship with the `ship-release` skill (branch, PR, preview APK)
 - [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
+- [x] Everything above is ticked, and the whole test suite and lint pass
 - [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "merge in. I want everything pushed and to see everything in the apk" (2026-12-16)
 - [ ] Merged into `origin` only after the line above is ticked
 
 ## Context log
@@ -187,3 +187,4 @@ Everything else was agreed by the owner ("I like everything you're suggesting", 
   - Golden snapshot: grids, items, auto pools and every Stages line unchanged; chosen-kana Mixed sessions changed (working set + steps), and a new `autolesson` section shows Auto lessons for each learner.
   - Scope: besides the listed files, `ui/lesson/Exercises.kt` (`ChoiceExercise` reports a wrong pick as a mix-up) and `ui/lesson/LessonScreen.kt` (passes that on; the summary lists only kana asked in Auto lessons, since the pool is now every started kana).
   - Emulator (1 bot lesson of 20, seeded: あ–こ at 90% (う last seen 10 days ago), さ row at 30%): 3 "New kana!" cards (た ち つ, since only 5 kana were under 60%); う came up as question 2 (check-up); the bot's typo sent it into the working set and it came back at questions 4 and 7; the summary listed the 12 kana asked. No layout changed, so no large-font pass.
+- 2026-12-16: Owner signed off ("merge in. I want everything pushed and to see everything in the apk") and asked to merge without waiting for a preview; merged after the PR checks passed, together with `chore/one-release` (one release kept on the Releases page).
