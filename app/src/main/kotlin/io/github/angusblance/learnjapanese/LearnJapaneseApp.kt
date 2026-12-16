@@ -10,6 +10,7 @@ import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
+import io.github.angusblance.learnjapanese.lesson.RunLength
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.Stage
 import java.io.File
@@ -41,6 +42,16 @@ class LearnJapaneseApp : Application() {
     get() = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).getBoolean("stagesMode", false)
     set(value) = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).edit { putBoolean("stagesMode", value) }
 
+  /** Whether lessons are reading runs (S-026). Mixed when neither this nor [stagesMode] is on. */
+  var readingRun: Boolean
+    get() = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).getBoolean("readingRun", false)
+    set(value) = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).edit { putBoolean("readingRun", value) }
+
+  /** How long a reading run is: a number of kana or minutes. */
+  var runLength: RunLength
+    get() = RunLength.parse(getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).getString("runLength", null)) ?: RunLength.DEFAULT
+    set(value) = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).edit { putString("runLength", value.code) }
+
   /** "v0.1.12" for CI builds, "dev" for local ones. */
   val versionName: String by lazy {
     packageManager.getPackageInfo(packageName, 0).versionName?.let { if (it == "dev") it else "v$it" } ?: "dev"
@@ -64,6 +75,8 @@ class LearnJapaneseApp : Application() {
     "stagesMode" to stagesMode.toString(),
     "lessonTypes" to lessonTypes.joinToString(",") { it.name },
     "script" to script.name,
+    "readingRun" to readingRun.toString(),
+    "runLength" to runLength.code,
   )
 
   /** Applies settings from a backup; unknown or unreadable values are skipped. */
@@ -73,6 +86,8 @@ class LearnJapaneseApp : Application() {
     settings["lessonTypes"]?.split(',')?.mapNotNull { n -> Stage.entries.firstOrNull { it.name == n } }?.toSet()
       ?.takeIf { it.isNotEmpty() }?.let { lessonTypes = it }
     settings["script"]?.let { n -> ScriptId.entries.firstOrNull { it.name == n } }?.let { script = it }
+    settings["readingRun"]?.toBooleanStrictOrNull()?.let { readingRun = it }
+    RunLength.parse(settings["runLength"])?.let { runLength = it }
   }
 
   /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */

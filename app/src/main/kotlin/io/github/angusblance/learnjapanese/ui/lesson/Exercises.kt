@@ -70,7 +70,7 @@ import kotlinx.coroutines.delay
 typealias Record = (Kana, Skill, Boolean) -> Unit
 typealias Complete = (Feedback) -> Unit
 
-private fun Kana.equation() = "$char = $romaji"
+internal fun Kana.equation() = "$char = $romaji"
 
 @Composable
 fun PromptHeader(text: String, onReveal: (() -> Unit)? = null) {
@@ -342,7 +342,7 @@ fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, c
 }
 
 /** Shows only what's been typed since the last checked kana; the field keeps the rest. */
-private fun hideChecked(text: AnnotatedString, consumed: Int): TransformedText {
+internal fun hideChecked(text: AnnotatedString, consumed: Int): TransformedText {
   val start = consumed.coerceIn(0, text.length)
   val shown = text.subSequence(start, text.length)
   return TransformedText(shown, object : OffsetMapping {

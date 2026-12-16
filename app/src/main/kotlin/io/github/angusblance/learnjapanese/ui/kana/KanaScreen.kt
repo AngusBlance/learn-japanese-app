@@ -60,10 +60,13 @@ import io.github.angusblance.learnjapanese.ui.theme.Garden
 fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLesson: (List<String>, LessonOptions) -> Unit) {
   val app = LocalContext.current.app
   var length by rememberSaveable { mutableStateOf(app.sessionLength) }
-  var stagesMode by rememberSaveable { mutableStateOf(app.stagesMode) }
+  var style by rememberSaveable {
+    mutableStateOf(if (app.readingRun) LessonStyle.RUN else if (app.stagesMode) LessonStyle.STAGES else LessonStyle.MIXED)
+  }
+  var runLength by remember { mutableStateOf(app.runLength) }
   var types by remember { mutableStateOf(app.lessonTypes) }
   var editingSettings by rememberSaveable { mutableStateOf(false) }
-  val options = LessonOptions(length, stagesMode, script.id, types)
+  val options = LessonOptions(length, style == LessonStyle.STAGES, script.id, types, run = runLength.takeIf { style == LessonStyle.RUN })
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -107,7 +110,7 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
         Text("Tap kana, or a row letter to take the whole row", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
       } else {
         // S-023: one line instead of a row of buttons per setting; they all live in the sheet.
-        SettingsLine(describeSettings(stagesMode, length, types)) { editingSettings = true }
+        SettingsLine(describeSettings(style, length, types, runLength)) { editingSettings = true }
       }
     }
 
@@ -146,7 +149,9 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
 
   if (editingSettings) {
     LessonSettingsSheet(
-      stagesMode = stagesMode, onStagesModeChange = { stagesMode = it; app.stagesMode = it },
+      style = style,
+      onStyleChange = { style = it; app.stagesMode = it == LessonStyle.STAGES; app.readingRun = it == LessonStyle.RUN },
+      runLength = runLength, onRunLengthChange = { runLength = it; app.runLength = it },
       length = length, onLengthChange = { length = it; app.sessionLength = it },
       types = types, onTypesChange = { types = it; app.lessonTypes = it },
       onDismiss = { editingSettings = false },

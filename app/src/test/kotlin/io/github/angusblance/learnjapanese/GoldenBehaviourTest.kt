@@ -36,6 +36,7 @@ class GoldenBehaviourTest {
     is Exercise.Pairs -> "pairs [${e.kana.joinToString(",") { it.s() }}] [${e.rightOrder.joinToString(",") { it.s() }}]"
     is Exercise.TypeSequence -> "type [${e.chars.joinToString(",") { it.s() }}]${e.meaning?.let { " $it" } ?: ""}"
     is Exercise.Draw -> "draw ${e.target.s()}${if (e.ghost) " ghost" else ""}"
+    is Exercise.Run -> "run ${e.length.code}"
   }
 
   /** A made-up but repeatable learner: some kana new, others with mixed skill scores. */
@@ -100,6 +101,7 @@ class GoldenBehaviourTest {
         is Exercise.Pairs -> ex.kana.forEach { vm.record(it, Skill.RECOGNIZE, right) }
         is Exercise.TypeSequence -> ex.chars.forEach { vm.record(it, Skill.TYPE, right) }
         is Exercise.Draw -> vm.record(ex.target, if (ex.ghost) Skill.DRAW_GUIDED else Skill.DRAW, right)
+        is Exercise.Run -> Unit
       }
       appendLine("  ${vm.stage} ${describe(ex)} ${vm.stagePoints.toList()}")
       vm.complete(Feedback(right, "")); vm.next(); n++

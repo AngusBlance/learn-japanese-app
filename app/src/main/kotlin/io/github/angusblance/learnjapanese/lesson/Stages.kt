@@ -49,9 +49,24 @@ object StagePoints {
     if (correct) minOf(TARGET, points + RIGHT) else maxOf(0, points - WRONG)
 }
 
+/** How long a reading run lasts (S-026): a number of kana, or minutes. */
+@Serializable
+data class RunLength(val kana: Int = 0, val minutes: Int = 0) {
+  val timed: Boolean get() = minutes > 0
+  val label: String get() = if (timed) "$minutes min" else "$kana kana"
+  /** For SharedPreferences: "100" or "2m". */
+  val code: String get() = if (timed) "${minutes}m" else "$kana"
+
+  companion object {
+    val CHOICES = listOf(RunLength(kana = 50), RunLength(kana = 100), RunLength(kana = 200), RunLength(minutes = 1), RunLength(minutes = 2), RunLength(minutes = 5))
+    val DEFAULT = RunLength(kana = 100)
+    fun parse(code: String?): RunLength? = CHOICES.firstOrNull { it.code == code }
+  }
+}
+
 /**
- * How a lesson runs: a fixed number of mixed questions, or stages until all are cleared, in
- * [script], using only the question [types] the learner picked (all by default; S-020).
+ * How a lesson runs: a fixed number of mixed questions, stages until all are cleared, or a reading
+ * run ([run], S-026), in [script], using only the question [types] the learner picked (all by default; S-020).
  */
 @Serializable
 data class LessonOptions(
@@ -59,9 +74,10 @@ data class LessonOptions(
   val stages: Boolean,
   val script: ScriptId = ScriptId.HIRAGANA,
   val types: Set<Stage> = Stage.entries.toSet(),
+  val run: RunLength? = null,
 ) {
   val custom: Boolean get() = types != Stage.entries.toSet()
 
   /** Only drawing questions: lessons then use kana that can be drawn (not きゃ-style). */
-  val drawingOnly: Boolean get() = types.isNotEmpty() && types.all { it.drawing }
+  val drawingOnly: Boolean get() = run == null && types.isNotEmpty() && types.all { it.drawing }
 }

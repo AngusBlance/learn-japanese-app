@@ -140,6 +140,32 @@ class SessionBuilder(
   fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> =
     lesson(pool, length).let { l -> l.intros + List(length) { l.next() } }
 
+  /**
+   * The kana a reading run uses (S-026): every kana you've started (in [only]), with the next new
+   * ones added if there are fewer than [TARGET_POOL].
+   */
+  fun runPool(only: (Kana) -> Boolean = { true }): List<Kana> {
+    val started = script.items.filter { only(it) && !progressOf(it.char).isNew }
+    if (started.size >= TARGET_POOL) return started
+    return (started + autoPool(TARGET_POOL, only)).distinct()
+  }
+
+  private var runTokens = 0
+
+  /**
+   * The next piece of a reading run: one kana picked by [likelihood] (weak ones more often, but a
+   * bit of everything; a kana missed in this run comes back soon), never [last] again straight
+   * away. About every [RUN_WORD_EVERY]th piece is a real word made only from [pool] kana.
+   */
+  fun runToken(pool: List<Kana>, last: Kana?): List<Kana> {
+    question++
+    if (++runTokens % RUN_WORD_EVERY == 0) {
+      val words = script.words.mapNotNull { w -> script.split(w.kana)?.takeIf { ks -> ks.size > 1 && ks.all { it in pool } } }
+      if (words.isNotEmpty()) return words.random(random)
+    }
+    return listOf(pickWeak(pool, avoid = last))
+  }
+
   /** Introductions (answer shown first) for every kana in [pool] that hasn't been practised yet. */
   fun intros(pool: List<Kana>): List<Exercise> = pool.filter { progressOf(it.char).isNew }
     .map { Exercise.Choice(it, options(it, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI, intro = true) }
@@ -260,6 +286,8 @@ class SessionBuilder(
     const val UNLOCK = 0.6f
     const val MAX_NEW = 3
     const val TARGET_POOL = 5
+    /** In a reading run, about one piece in this many is a real word. */
+    const val RUN_WORD_EVERY = 10
     const val DEFAULT_LENGTH = 20
     val LENGTHS = listOf(10, 20, 30, 50)
     /** Tracing score at which the ghost guide is dropped and you draw from memory. */

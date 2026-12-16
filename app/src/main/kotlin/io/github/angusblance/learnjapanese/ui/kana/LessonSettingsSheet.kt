@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.Stage
+import io.github.angusblance.learnjapanese.lesson.RunLength
 import io.github.angusblance.learnjapanese.lesson.StagePoints
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.theme.Garden
@@ -49,9 +50,15 @@ fun describeTypes(types: Set<Stage>): String {
   }
 }
 
+/** How lessons run: saved as the app's stagesMode / readingRun settings. */
+enum class LessonStyle(val title: String) { MIXED("Mixed"), STAGES("Stages"), RUN("Reading run") }
+
 /** "Mixed · Everything · 20 questions": the one line the Kana screen shows for the settings (S-023). */
-fun describeSettings(stagesMode: Boolean, length: Int, types: Set<Stage>): String =
-  if (stagesMode) "Stages · ${describeTypes(types)}" else "Mixed · ${describeTypes(types)} · $length questions"
+fun describeSettings(style: LessonStyle, length: Int, types: Set<Stage>, run: RunLength = RunLength.DEFAULT): String = when (style) {
+  LessonStyle.STAGES -> "Stages · ${describeTypes(types)}"
+  LessonStyle.RUN -> "Reading run · ${run.label}"
+  LessonStyle.MIXED -> "Mixed · ${describeTypes(types)} · $length questions"
+}
 
 /**
  * Every lesson setting in one sheet (S-023): style, length and which kinds of question to use
@@ -60,8 +67,10 @@ fun describeSettings(stagesMode: Boolean, length: Int, types: Set<Stage>): Strin
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LessonSettingsSheet(
-  stagesMode: Boolean,
-  onStagesModeChange: (Boolean) -> Unit,
+  style: LessonStyle,
+  onStyleChange: (LessonStyle) -> Unit,
+  runLength: RunLength,
+  onRunLengthChange: (RunLength) -> Unit,
   length: Int,
   onLengthChange: (Int) -> Unit,
   types: Set<Stage>,
@@ -84,20 +93,24 @@ fun LessonSettingsSheet(
       )
 
       Heading("Style")
-      Chips {
-        Chip("Mixed", !stagesMode) { onStagesModeChange(false) }
-        Chip("Stages", stagesMode) { onStagesModeChange(true) }
-      }
+      Chips { LessonStyle.entries.forEach { s -> Chip(s.title, s == style) { onStyleChange(s) } } }
       Text(
-        if (stagesMode) {
-          "One stage per question type: +${StagePoints.RIGHT} right, −${StagePoints.WRONG} wrong, ${StagePoints.TARGET} to clear. Ends when all are cleared."
-        } else {
-          "Question types mixed together, for a set number of questions."
+        when (style) {
+          LessonStyle.STAGES -> "One stage per question type: +${StagePoints.RIGHT} right, −${StagePoints.WRONG} wrong, ${StagePoints.TARGET} to clear. Ends when all are cleared."
+          LessonStyle.RUN -> "Kana after kana to read and type, with no stops: the ones you know least come up most, with a few real words."
+          LessonStyle.MIXED -> "Question types mixed together, for a set number of questions."
         },
         style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
       )
 
-      if (!stagesMode) {
+      if (style == LessonStyle.RUN) {
+        Heading("Length")
+        Chips { RunLength.CHOICES.forEach { r -> Chip(r.label, r == runLength) { onRunLengthChange(r) } } }
+        PrimaryButton("Done", onDismiss, Modifier.fillMaxWidth().padding(top = 12.dp))
+        return@Column
+      }
+
+      if (style == LessonStyle.MIXED) {
         Heading("Questions")
         Chips { SessionBuilder.LENGTHS.forEach { n -> Chip("$n", n == length) { onLengthChange(n) } } }
       }

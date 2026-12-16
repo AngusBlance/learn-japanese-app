@@ -110,6 +110,7 @@ class MasteryEngineTest {
         is Exercise.Pairs -> ex.kana
         is Exercise.TypeSequence -> ex.chars
         is Exercise.Draw -> listOf(ex.target)
+        is Exercise.Run -> emptyList()
       }
       asked += targets.joinToString("") { it.char }
       targets.forEach { k ->
