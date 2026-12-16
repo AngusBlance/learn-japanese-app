@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog |
-| **Branch** | `feat/app-icon` (from `main`) |
-| **PR** | - |
+| **Status** | in review |
+| **Branch** | `feat/reading-runs` (with S-024, S-025, S-026: one preview) |
+| **PR** | #7 |
 | **Related** | `agent-notes/vision.md` and `agent-notes/images/01-vibe-matcha-garden.png` (the look), S-019 (animations: maybe an animated splash) |
 
 ## Goal
@@ -13,6 +13,8 @@
 As the owner, I want the app to have its own icon on my home screen that matches the "Matcha Garden" look, instead of Android's default robot, so it feels like a real app and is easy to find.
 
 The owner, 2026-12-15: "Also app icon creation story"
+
+The owner, 2026-12-16: "ye do 025 also just slap on an app icon whilst youre at it"
 
 Done looks like:
 - An adaptive icon (foreground + background layers) that looks right in every launcher mask: circle, squircle, rounded square.
@@ -45,17 +47,17 @@ Done looks like:
 
 ## Open questions
 
-1. **Which mark?** *Recommendation:* render options 1–4 as previews (all mask shapes, light and dark, themed), and the owner picks. (answer: pending)
-2. **Rename the app on the home screen?** Today `app_name` is what's under the icon. *Recommendation:* keep it short, e.g. "Kana Garden" or "Learn Japanese". (answer: pending)
+1. **Which mark?** *Recommendation:* render options 1–4 as previews (all mask shapes, light and dark, themed), and the owner picks. (answer 2026-12-16: "just slap on an app icon": option 1 made without an options round; can still be redone)
+2. **Rename the app on the home screen?** Today `app_name` is what's under the icon. *Recommendation:* keep it short, e.g. "Kana Garden" or "Learn Japanese". (answer 2026-12-16: not asked; name kept)
 
 ## Checklist
 
 - [ ] Draw 3–4 icon options as vectors; preview each in circle/squircle/square masks, light and dark, and themed monochrome; show the owner
 - [ ] Owner picks one (and the name, question 2)
-- [ ] Foreground, background and monochrome layers in `res/drawable`; `mipmap-anydpi-v26` updated; PNG fallbacks for API 24–25 generated from the vectors
+- [x] Foreground, background and monochrome layers in `res/drawable`; `mipmap-anydpi-v26` updated; PNG fallbacks for API 24–25 generated from the vectors
 - [ ] Splash screen icon (Android 12+ `windowSplashScreenAnimatedIcon`) and background colour to match
 - [ ] Check on the emulator: home screen, app drawer, recent apps, themed icons on; screenshot for the owner
-- [ ] Remove the template robot drawables
+- [x] Remove the template robot drawables
 
 ### Sign-off (every story; do not remove)
 
@@ -74,3 +76,4 @@ May change: `app/src/main/res/` (drawable, mipmap-*, values: strings, themes), `
 ## Context log
 
 - 2026-12-15: Story written at the owner's request. The app still has the template robot icon from the scaffold.
+- 2026-12-16: Made option 1 without an options round, as asked: あ from KanjiVG strokes (round caps), Rice `#F6F4EC` on Matcha `#6E8B3D`, 50 of 108 units tall (inside the safe zone). `tools/make_icon.py` writes the foreground/background vectors (foreground doubles as the monochrome layer, as before) and the legacy webp mipmaps (rounded square and circle) with Pillow, so no new tooling. The template robot is gone. Android 12+ splash uses the adaptive icon automatically; no separate splash work. Seen in the emulator's app drawer.
