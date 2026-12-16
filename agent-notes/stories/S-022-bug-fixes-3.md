@@ -1,0 +1,63 @@
+# S-022: Bug fixes, round 3
+
+| | |
+|---|---|
+| **Platform** | Android |
+| **Status** | awaiting sign-off |
+| **Branch** | `fix/kana-screen-layout` (with S-023) |
+| **PR** | #5 (preview v0.1.15-pr5) |
+| **Related** | S-015 (round 2, merged in PR #4 as v0.1.13), S-023 (lesson settings take less room) |
+
+## Goal
+
+The running list of bugs and small polish the owner finds after v0.1.13. **Add every new bug here** with the owner's words, a screenshot in `images/` if there is one, and the likely cause. Fix them in a batch on one branch. Bigger changes get their own story.
+
+## Scope
+
+**May change:**
+- whatever each bug needs inside `app/`
+- `tools/`
+- tests
+- docs
+
+**Must not change:** the saved progress format, signing, or how drawings are marked.
+
+## Bugs
+
+- **Kana tile text overlaps the progress bar** (owner, 2026-12-16, on v0.1.13: "Characters and such are overlapping make sure they don't"; screenshots `images/17-kana-tiles-overlap-voiced.png`, `images/18-kana-screen-settings-space.png`):
+  - On the phone, the bar covers the bottom of the romaji: "ga" reads "ɑa", "ji" reads "ii", "pa" loses its tail.
+  - Cause: `KanaCell` (`ui/kana/KanaScreen.kt`) has a fixed shape (`aspectRatio(0.95f)`) but its text is sized in sp, so it grows with the phone's font size and display size. The bar is pinned to the bottom (S-015), so the text runs under it. The emulator uses default sizes, so it fit there.
+  - Fix: let the tile grow with its text (no fixed aspect ratio). Stack kana, romaji and bar so they can't overlap, with tiles in a row kept the same height. Check on the emulator with large font and display sizes.
+
+- **Buttons cut words off and "% known" broke across lines at large sizes** (found reproducing the bug above, 2026-12-16; `images/19-kana-screen-large-text-before.png`): "Auto practice" showed as "Auto", "Choose kana" as "Choose", and "2% known" wrapped onto three lines. Cause: `PrimaryButton`/`SecondaryButton` (`ui/Components.kt`) had a fixed 52 dp height with 24 dp side padding, and the header row had no room left. Fix: buttons have a minimum height and grow (label wraps, centred, 16 dp padding); the header got room with the script dropdown (S-023).
+
+- **"Dakuten ゛ and handakuten ゜" heading has odd gaps** (same screenshot): the stand-alone marks ゛゜ draw as floating dots with uneven spacing. Fix: write the heading with example kana instead.
+
+## Checklist
+
+- [x] Reproduce the overlap on the emulator (font scale 1.3, larger display size)
+- [x] Kana tiles grow with their text; no overlap at default and large sizes; screenshots before and after
+- [x] Buttons show their whole label at large sizes
+- [x] Voiced heading without the loose marks
+- [x] Tests and lint pass (no new lint warnings)
+- [x] `emulator-test` skill and CLAUDE.md say to check layouts at large sizes too
+
+### Sign-off (every story; do not remove)
+
+- [x] Everything above is ticked, and the whole test suite and lint pass
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [ ] **Owner signed off** in their own words: "..." (date)
+- [ ] Merged into `origin` only after the line above is ticked
+
+## Context log
+
+- 2026-12-16: Story opened after the owner's screenshots of v0.1.13 showing overlapping text on the kana tiles.
+- 2026-12-16: Reproduced on the emulator with `font_scale 1.3` and `wm density 480` (the owner's phone uses large text). It was worse than the screenshot: the romaji was hidden completely, the buttons showed one word each and "known" wrapped. Fixed:
+  - `KanaCell` is now a Column with no fixed aspect ratio (min 68 dp), so it grows with its text. Each grid row uses `IntrinsicSize.Min` so its tiles share the tallest height.
+  - Buttons use `heightIn(min = 52.dp)` and a centred label that wraps.
+  - Voiced heading is now "Dakuten and handakuten (が, ぱ)".
+  - Checked at large and default sizes: basic, voiced and combination rows (g/j/p/y descenders clear), choose mode, katakana. Screenshots `images/19`–`21`.
+  - `lesson_bot.py`: the row-letter search area starts higher (the grid moved up).
