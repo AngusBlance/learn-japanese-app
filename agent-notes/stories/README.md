@@ -22,7 +22,7 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-014](S-014-listen-and-type.md) | Listen-and-type stage | backlog | - |
 | [S-015](S-015-bug-fixes-2.md) | Bug fixes, round 2 | merged | PR #4, v0.1.13 |
 | [S-016](S-016-hiragana-theory.md) | Hiragana theory lessons: small っ, long vowels, ん, dropped vowels, pitch | backlog | - |
-| [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall), and keep progress | ready (round 2; round 1 merged in PR #4, v0.1.13) | `feat/app-updates` |
+| [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall), and keep progress | in review (round 2 PR open; round 1 merged in PR #4, v0.1.13) | `feat/app-updates` |
 | [S-018](S-018-character-sets-as-data.md) | Character sets as data (katakana etc. without code bloat) | merged | #3 |
 | [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
 | [S-020](S-020-custom-lessons.md) | Custom lessons: pick the question types (e.g. only writing) for the kana you choose | merged | PR #4, v0.1.13 |
@@ -30,3 +30,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-022](S-022-bug-fixes-3.md) | Bug fixes, round 3 (running list, add new bugs here; reopen for the next batch) | merged | PR #5, v0.1.17 |
 | [S-023](S-023-compact-lesson-settings.md) | Lesson settings take less room (one line + one sheet) | merged | PR #5, v0.1.17 |
 | [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | ready | `feat/mastery-engine` |
+| [S-025](S-025-questions-by-mastery.md) | Questions fit how well you know a kana: easy kana ↔ romaji choices only while learning, back when you slip | ready | `feat/questions-by-mastery` |

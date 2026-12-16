@@ -83,12 +83,16 @@ A `LessonFocus` (or `FocusQueue`) object living for one lesson:
 - `KanaProgress.record` delegates to the engine; `Scoring.drawingTarget` stays.
 - Keep "% known" = weighted average of skill scores (now from the new rule).
 
+## Inspiration
+
+- The owner, 2026-12-16: "this is kinda taking insporation from keybr the touch typeing learning thing if you want to check that out for inspo for this." … "just hte engine not much else". keybr.com (open source) tracks a confidence per key, unlocks new letters only when the current ones are good enough, and focuses lessons on the weakest key. Use it for ideas about the engine only (picking, unlocking, focus), not the UI.
+
 ## Open questions (ask the owner; each has a recommendation)
 
-1. **Should scores also fade with time** if you don't practise (forgetting), or only drop when you get them wrong? *Recommendation:* no fading of the shown %, it feels unfair; instead kana you haven't seen for a while get a higher chance of coming up (a "due for review" boost), and S-010 builds proper spaced repetition on top. (answer: pending)
-2. **How aggressive?** E.g. 100% → wrong, wrong → about 45%. Too harsh / about right / not harsh enough? *Recommendation:* start there, tune after a few days of real use. (answer: pending)
-3. **Show it?** E.g. "Back again: you missed this one" on a re-ask, and a streak counter (🔥 3) on right answers. *Recommendation:* a small "Again" tag on re-asked questions only; animations belong to S-019. (answer: pending)
-4. **Existing progress:** carry today's scores over as they are (recommended), or reset? (answer: pending; default carry over)
+1. **Should scores also fade with time** if you don't practise (forgetting), or only drop when you get them wrong? *Recommendation:* no fading of the shown %, it feels unfair; instead kana you haven't seen for a while get a higher chance of coming up (a "due for review" boost), and S-010 builds proper spaced repetition on top. (answer, 2026-12-16: "Only on wrong (Recommended)")
+2. **How aggressive?** E.g. 100% → wrong, wrong → about 45%. Too harsh / about right / not harsh enough? *Recommendation:* start there, tune after a few days of real use. (answer, 2026-12-16: the owner asked to see it as equations: "I think we should decrease by a percentage. You know, so that we can't get negative numbers. And it's if you already don't know it, we don't want to take away a huge amount relative to how little you actually know it already." Shown: wrong `s × (1 − L)`, `L = min(0.25 × 1.6^m, 0.7)`; right `s + G × (1 − s)`, `G = min(0.20 × (1 + 0.25 × r), 0.5)` (m/r = wrongs/rights in a row before this one). Answer: **"Use these (Recommended)"**)
+3. **Show it?** E.g. "Back again: you missed this one" on a re-ask, and a streak counter (🔥 3) on right answers. *Recommendation:* a small "Again" tag on re-asked questions only; animations belong to S-019. (answer, 2026-12-16: **"Nothing"**: re-asked kana just come back, no label)
+4. **Existing progress:** carry today's scores over as they are (recommended), or reset? (answer, 2026-12-16: "Keep it (Recommended)")
 
 ## Checklist
 

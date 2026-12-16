@@ -5,7 +5,7 @@ description: How a change reaches the owner's phone - branches, PR preview APKs,
 
 # Shipping
 
-The owner installs the app from GitHub Releases on their Android phone. They can use Obtainium (watches the releases with a read-only token on the phone; setup in `agent-notes/stories/S-017-app-updates.md`) or install the APK by hand; the version shows under the Kana grid. Every build must stay installable over the last: same key, rising `versionCode`. `main` is what they run, so it only gets work the owner has signed off.
+The owner installs the app from GitHub Releases on their Android phone. They can use Obtainium (watches the releases with a read-only token on the phone; setup in `agent-notes/stories/S-017-app-updates.md`) or install the APK by hand; the version shows under the Kana grid. Every build must stay installable over the last: same key, rising `versionCode`. To update they tap the newer APK → "Do you want to update this app?" → **Update**; never tell them to uninstall first (it deletes progress). "App not installed as package appears to be invalid" = they picked an older APK (downgrade); "…conflicts with an existing package" = a different signing key (e.g. a debug build). Progress and settings are also kept by Auto Backup (`res/xml/backup_rules.xml` + `data_extraction_rules.xml`, guarded by `BackupRulesTest`): any new file or prefs holding the owner's data must be added to both, or it's lost on reinstall. `main` is what they run, so it only gets work the owner has signed off.
 
 ## Flow
 
