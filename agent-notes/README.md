@@ -11,10 +11,10 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 
 ## Current state (2026-12-16)
 
-- **On the owner's phone:** release **v0.1.20** is the newest (S-017 round 2: update in place, Auto Backup, Back up / Restore on the Progress tab). Pending: S-024 then S-026, each on its own PR.
+- **On the owner's phone:** release **v0.1.20** is the newest (S-017 round 2: update in place, Auto Backup, Back up / Restore on the Progress tab). 
 - **Done:** complete hiragana and katakana (basic, voiced, combinations) with per-skill progress, drawing marked by ML Kit + our stroke matcher, Mixed and Stages lessons, custom question types, a Customise lessons sheet, a script dropdown, and the version under the grid.
-- **Next:** S-024 (mastery engine; owner's answers recorded, keybr as inspiration for the engine), then S-026 (reading runs), then S-025 (question types by mastery). Backlog: S-021 (app icon), S-019 (animations), S-007 (Words tab), S-016 (hiragana theory).
-- **Waiting on the owner:** check the S-007 greetings transcription; say whether drawing marking feels fair now (S-015 carried over); S-025 and S-026 open questions.
+- **Just merged (2026-12-16):** PR #7 with S-024 (mastery engine), S-025 (question types by mastery), S-026 (reading runs) and S-021 (app icon). Nothing in review. Gaps: timed runs untested on the emulator; `tools/lesson_bot.py` can't play reading runs (switch Style back to Mixed first). Backlog: S-019 (animations), S-007 (Words tab), S-016 (hiragana theory).
+- **Waiting on the owner:** check the S-007 greetings transcription; say whether drawing marking feels fair now (S-015 carried over).
 - **Bugs** go in `stories/S-022-bug-fixes-3.md` (the running list).
 - **Working with the owner:** they review on the phone from preview APKs (a PR builds `v0.1.<run>-pr<N>`). Show screenshots when the look matters, and keep sessions focused: they watch their usage.
 

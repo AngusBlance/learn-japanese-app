@@ -9,6 +9,7 @@ import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.Stage
 import io.github.angusblance.learnjapanese.ui.kana.describeTypes
+import io.github.angusblance.learnjapanese.ui.lesson.Feedback
 import io.github.angusblance.learnjapanese.ui.lesson.LessonViewModel
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -18,9 +19,12 @@ import org.junit.Test
 
 /** S-020: lessons with only the question types the learner picked. */
 class CustomLessonsTest {
+  /** Mixed lessons are made one question at a time (S-024), so this plays them through (no answers recorded). */
   private fun vm(chars: List<String>, options: LessonOptions, listening: Boolean = true): LessonViewModel {
     val repo = ProgressRepository(file = null)
-    return LessonViewModel(repo, chars, options, listening, SessionBuilder(Scripts[options.script], repo::get, listening, Random(3)))
+    val v = LessonViewModel(repo, chars, options, listening, SessionBuilder(Scripts[options.script], repo::get, listening, Random(3)))
+    if (!options.stages) while (!v.finished) { v.complete(Feedback(true, "")); v.next() }
+    return v
   }
 
   private val Exercise.isDrawing get() = this is Exercise.Draw

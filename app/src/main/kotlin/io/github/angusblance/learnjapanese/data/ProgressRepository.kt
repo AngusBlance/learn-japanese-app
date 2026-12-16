@@ -37,6 +37,12 @@ class ProgressRepository(
     save()
   }
 
+  /** One answer on [kana]; past the choice line, typing/drawing also count as reading/recall (S-025). */
+  fun record(kana: Kana, skill: Skill, correct: Boolean, quality: Float? = null) {
+    _progress.update { it + (kana.char to (it[kana.char] ?: KanaProgress()).record(kana, skill, correct, clock(), quality)) }
+    save()
+  }
+
   /** Replaces all progress with [kana] (restoring a backup) and saves it. */
   fun replaceAll(kana: Map<String, KanaProgress>) {
     _progress.value = kana

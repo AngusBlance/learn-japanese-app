@@ -2,6 +2,7 @@ package io.github.angusblance.learnjapanese.ui.lesson
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,8 +34,11 @@ class LessonViewModel(
   val script = Scripts[options.script]
 
   val auto = chars.isEmpty()
+  /** A reading run (S-026): one continuous stream of kana instead of separate questions. */
+  val run = options.run
   val pool: List<Kana> =
-    if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length)) { !options.drawingOnly || it.drawable }
+    if (auto && run != null) builder.runPool()
+    else if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length)) { !options.drawingOnly || it.drawable }
     else chars.map { script[it] }
 
   /** Stages mode only: the stages to clear, in order, and the points earned in each. */
@@ -44,16 +48,22 @@ class LessonViewModel(
    */
   private val types: Set<Stage> = builder.possibleTypes(pool).filter { it in options.types }.ifEmpty { builder.possibleTypes(pool) }.toSet()
 
-  val stages: List<Stage>? = if (options.stages) builder.possibleTypes(pool).filter { it in types } else null
+  val stages: List<Stage>? = if (options.stages && run == null) builder.possibleTypes(pool).filter { it in types } else null
   val stagePoints = mutableStateListOf<Int>().apply { stages?.forEach { _ -> add(0) } }
   var stageIndex by mutableIntStateOf(0)
     private set
   val stage: Stage? get() = stages?.getOrNull(stageIndex)
 
-  /** Mixed mode: the whole session up front. Stages mode: grows one question at a time. */
+  /** Mixed and custom lessons: made one question at a time, so missed kana can come back (S-024). */
+  private val lesson: SessionBuilder.Lesson? =
+    if (stages != null || run != null) null
+    else if (options.custom) builder.customLesson(pool, options.length, types) else builder.lesson(pool, options.length)
+
+  /** Grows one question at a time in every mode: the next one is made when you move on to it. */
   val exercises = mutableStateListOf<Exercise>().apply {
-    if (stages == null) addAll(if (options.custom) builder.buildCustom(pool, options.length, types) else builder.build(pool, options.length))
-    else { addAll(builder.intros(pool)); add(builder.stageExercise(stages.first(), pool)) }
+    if (lesson != null) { addAll(lesson.intros); add(lesson.next()) }
+    else if (run != null) { addAll(builder.intros(pool)); add(Exercise.Run(run)) }
+    else { addAll(builder.intros(pool)); add(builder.stageExercise(stages!!.first(), pool)) }
   }
 
   /** Overall score for each pool kana when the session started, for the summary screen. */
@@ -66,16 +76,38 @@ class LessonViewModel(
   var correctCount by mutableIntStateOf(0)
     private set
 
+  /** How many questions this lesson has (Stages: as many as it's taken so far). */
+  val total: Int get() = lesson?.total ?: exercises.size
+
   val current: Exercise? get() = exercises.getOrNull(index)
   val finished: Boolean get() = index >= exercises.size
 
+  /** The next piece of a reading run: a kana or a short word (S-026). */
+  fun runToken(last: Kana?): List<Kana> = builder.runToken(pool, last)
+
+  /** Kana answered and answered right, across the lesson (a reading run's summary counts these). */
+  var kanaAnswered by mutableIntStateOf(0)
+    private set
+  var kanaRight by mutableIntStateOf(0)
+    private set
+  /** Kana asked so far, for the summary. */
+  val asked = mutableStateListOf<String>()
+
+  /** 0..1 through a reading run and "37 / 100" or "1:23", reported by its screen. */
+  var runProgress by mutableFloatStateOf(0f)
+  var runCounter by mutableStateOf("")
+
   fun record(kana: Kana, skill: Skill, correct: Boolean) {
-    repo.record(kana.char, skill, correct)
+    kanaAnswered++; if (correct) kanaRight++
+    if (kana.char !in asked) asked += kana.char
+    repo.record(kana, skill, correct)
+    builder.noteAnswer(kana, correct)
     score(correct)
   }
 
   fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) {
-    repo.record(kana.char, skill, match.passed, Scoring.drawingTarget(match.score))
+    repo.record(kana, skill, match.passed, Scoring.drawingTarget(match.score))
+    builder.noteAnswer(kana, match.passed)
     score(match.passed)
   }
 
@@ -99,17 +131,22 @@ class LessonViewModel(
 
   fun next() {
     feedback = null
-    if (stages != null && index == exercises.lastIndex) {
-      if (stageCleared) stageIndex++
-      stage?.let { exercises += builder.stageExercise(it, pool) }
+    if (index == exercises.lastIndex) {
+      if (lesson != null) {
+        if (!lesson.done) exercises += lesson.next()
+      } else if (stages != null) {
+        if (stageCleared) stageIndex++
+        stage?.let { exercises += builder.stageExercise(it, pool) }
+      }
     }
     index++
   }
 
   /** 0..1 progress for the top bar. */
   val progress: Float
-    get() = if (stages == null) index / exercises.size.toFloat()
-    else stagePoints.sum() / (stages.size * StagePoints.TARGET).toFloat()
+    get() = if (run != null) (if (finished) 1f else if (current is Exercise.Run) runProgress else 0f)
+    else if (lesson != null) index / lesson.total.toFloat()
+    else stagePoints.sum() / (stages!!.size * StagePoints.TARGET).toFloat()
 
   fun overallNow(char: String): Float = repo.get(char).overallFor(script[char])
 }

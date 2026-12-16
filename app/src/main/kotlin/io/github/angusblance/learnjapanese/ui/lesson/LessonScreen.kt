@@ -49,7 +49,8 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close lesson", tint = Garden.MossMuted) }
       ScoreBar(vm.progress, Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
       val counter = vm.stages?.let { "Stage ${minOf(vm.stageIndex + 1, it.size)} / ${it.size}" }
-        ?: "${minOf(vm.index + 1, vm.exercises.size)} / ${vm.exercises.size}"
+        ?: vm.run?.let { if (vm.current is Exercise.Run) vm.runCounter else "Reading run" }
+        ?: "${minOf(vm.index + 1, vm.total)} / ${vm.total}"
       Text(counter, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
     }
     vm.stage?.takeIf { !vm.finished }?.let { StageHeader(it.title, vm.stagePoints[vm.stageIndex]) }
@@ -70,6 +71,9 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
           is Exercise.Pairs -> PairsExercise(exercise, vm::record, vm::complete)
           is Exercise.TypeSequence -> TypeExercise(exercise, answered, vm::record, vm::complete)
           is Exercise.Draw -> DrawExercise(exercise, app.strokes.getValue(exercise.target.char), answered, vm::recordDrawing, vm::complete)
+          is Exercise.Run -> ReadingRunExercise(exercise, answered, vm::runToken, vm::record, vm::complete) { p, label ->
+            vm.runProgress = p; vm.runCounter = label
+          }
         }
       }
     }
@@ -108,12 +112,16 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
         .verticalScroll(rememberScrollState()),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Text("Session done", style = MaterialTheme.typography.headlineMedium)
-      Text("${vm.correctCount} of ${vm.exercises.size} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
+      Text(if (vm.run != null) "Run done" else "Session done", style = MaterialTheme.typography.headlineMedium)
+      Text(
+        if (vm.run != null) "${vm.kanaRight} of ${vm.kanaAnswered} kana right" else "${vm.correctCount} of ${vm.total} right",
+        style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted,
+      )
       vm.stages?.let {
         Text("All ${it.size} stages cleared", style = MaterialTheme.typography.titleSmall, color = Garden.DarkMatcha)
       }
-      vm.pool.forEach { kana ->
+      // A run can use every kana you've started: list only the ones it asked.
+      vm.pool.filter { vm.run == null || it.char in vm.asked }.forEach { kana ->
         val before = vm.before[kana.char] ?: 0f
         val now = vm.overallNow(kana.char)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

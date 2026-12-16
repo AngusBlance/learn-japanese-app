@@ -14,6 +14,9 @@ sealed interface Exercise {
 
   /** Draw the character on a grid, with or without the faint ghost guide. */
   data class Draw(val target: Kana, val ghost: Boolean) : Exercise
+
+  /** A reading run (S-026): one continuous stream of kana to type, made as you go, for [length]. */
+  data class Run(val length: RunLength) : Exercise
 }
 
 enum class ChoiceMode { KANA_TO_ROMAJI, ROMAJI_TO_KANA, SOUND_TO_KANA }

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | ready |
-| **Branch** | `feat/questions-by-mastery` (from `main`) |
-| **PR** | - |
+| **Status** | merged (PR #7) |
+| **Branch** | `feat/reading-runs` (shared with S-024 and S-026 so the owner gets one preview) |
+| **PR** | #7 (S-021, S-024, S-025, S-026 together) |
 | **Related** | S-024 (mastery engine: streaks and multiplying penalties make "comes back when you get it wrong" faster; both change `lesson/SessionBuilder.kt`, so build whichever is second on top of the first), S-004 (Stages), S-020 (custom lessons), S-010 (daily review) |
 
 ## Goal
@@ -71,38 +71,44 @@ One rule in one place: `QuestionPolicy` (or constants in `SessionBuilder`'s comp
 
 ## Open questions (each with a recommendation)
 
-1. **Where's the line?** The % at which kana → romaji and romaji → kana stop. *Recommendation:* 60% (the same point that unlocks the next kana), tune after a few days of use. (answer: pending)
-2. **Stages mode too?** Its first stages are exactly these questions. *Recommendation:* leave Stages as it is; it's the "drill every type" mode, and you choose it on purpose. (answer: pending)
-3. **Should typing and drawing count towards Reading/Recall** once the easy questions stop? *Recommendation:* yes. Typing the romaji for a kana is harder reading, and drawing from memory is harder recall. Otherwise a known kana's % gets stuck below 100. (answer: pending)
-4. **Pairs (match kana to romaji)** is also an easy reading exercise. Same rule? *Recommendation:* yes: Pairs uses only kana still under the line, and becomes a long typing run when there aren't enough. (answer: pending)
-5. **Listening (sound → kana)** is multiple choice too, but you didn't mention it. *Recommendation:* keep it for known kana; it trains a different thing (hearing). (answer: pending)
+1. **Where's the line?** The % at which kana → romaji and romaji → kana stop. *Recommendation:* 60% (the same point that unlocks the next kana), tune after a few days of use. (answer 2026-12-16: the recommendation)
+2. **Stages mode too?** Its first stages are exactly these questions. *Recommendation:* leave Stages as it is; it's the "drill every type" mode, and you choose it on purpose. (answer 2026-12-16: the recommendation)
+3. **Should typing and drawing count towards Reading/Recall** once the easy questions stop? *Recommendation:* yes. Typing the romaji for a kana is harder reading, and drawing from memory is harder recall. Otherwise a known kana's % gets stuck below 100. (answer 2026-12-16: the recommendation)
+4. **Pairs (match kana to romaji)** is also an easy reading exercise. Same rule? *Recommendation:* yes: Pairs uses only kana still under the line, and becomes a long typing run when there aren't enough. (answer 2026-12-16: the recommendation)
+5. **Listening (sound → kana)** is multiple choice too, but you didn't mention it. *Recommendation:* keep it for known kana; it trains a different thing (hearing). (answer 2026-12-16: the recommendation, asked together with Q4)
 
 ## Decisions
 
-- (none yet)
+- 2026-12-16: Owner picked every recommendation: line at 60% (`Tuning.CHOICE_UNTIL`), Stages unchanged, typing/drawing credit Reading/Recall, Pairs follow the rule, Listening stays.
+- 2026-12-16: The credit applies when the kana is at or above the line **before** the answer, so a wrong typing also cuts Reading until it's back under; then only Typing moves. Drawing from memory credits Recall; tracing doesn't.
+- 2026-12-16: Built on top of S-024/S-026 on `feat/reading-runs` (both change `SessionBuilder`), one preview for the owner.
 
 ## Checklist
 
-- [ ] Ask the owner the open questions (or go with the recommendations if they say so); record the answers here
-- [ ] `CHOICE_UNTIL` in one place; `single()` drops kana → romaji / romaji → kana for kana at or above it; unit tests from the worked examples with a seeded `Random` (e.g. "a 77% kana never gets a Choice exercise in 200 picks"; "after 3 wrong typings it can again")
-- [ ] Typing/drawing credit Reading/Recall (if Q3 is yes) in `KanaProgress.record` / `LessonViewModel.record`; unit test that a known kana's Reading moves with typing answers
-- [ ] Pairs / custom / Stages handled per answers 2 and 4; `CustomLessonsTest` covers "only choice types picked → still asked"
-- [ ] `LearningLogicTest` / `CustomLessonsTest` updated where behaviour intentionally changed; golden snapshot regenerated (`./gradlew testDebugUnitTest -Pgolden.update=true`) and the diff **reviewed and described** in the PR (`GoldenBehaviourTest`)
+- [x] Ask the owner the open questions (or go with the recommendations if they say so); record the answers here
+- [x] `CHOICE_UNTIL` in one place; `single()` drops kana → romaji / romaji → kana for kana at or above it; unit tests from the worked examples with a seeded `Random` (e.g. "a 77% kana never gets a Choice exercise in 200 picks"; "after 3 wrong typings it can again")
+- [x] Typing/drawing credit Reading/Recall (if Q3 is yes) in `KanaProgress.record` / `LessonViewModel.record`; unit test that a known kana's Reading moves with typing answers
+- [x] Pairs / custom / Stages handled per answers 2 and 4; `CustomLessonsTest` covers "only choice types picked → still asked"
+- [x] `LearningLogicTest` / `CustomLessonsTest` updated where behaviour intentionally changed; golden snapshot regenerated (`./gradlew testDebugUnitTest -Pgolden.update=true`) and the diff **reviewed and described** in the PR (`GoldenBehaviourTest`)
 - [ ] Emulator (`emulator-test` skill): play several lessons with `tools/lesson_bot.py --perfect` until a row is past the line, and check from the bot's log that its kana stop getting "Which sound is this?" / "Which kana is this?"; then play without `--perfect` (deliberate typos) and check they come back. Screenshots of both
-- [ ] `CLAUDE.md` (`lesson/` bullet: how question types are picked), `add-exercise` skill (new types must say if they're "easy" choice types), glossary ("the choice line"), `decisions.md`
+- [x] `CLAUDE.md` (`lesson/` bullet: how question types are picked), `add-exercise` skill (new types must say if they're "easy" choice types), glossary ("the choice line"), `decisions.md`
 - [ ] Ship with the `ship-release` skill (branch, PR, preview APK)
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "sure then release push merge and whatever, just merge all branches in" (2026-12-16, after preview v0.1.23-pr7 was built; said before trying it on the phone)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
 - 2026-12-16: Story written from the owner's request (quoted in Goal), during S-017 round 2. Grounded in `lesson/SessionBuilder.kt` (`single()`, `buildCustom()`, `stageExercise()`, `pairs()`), `lesson/Stages.kt` (`Stage` enum: each stage's skill) and the S-024 story (scoring rule and weights). Key finding: question types are picked per skill score, never by the kana's overall %, and Reading/Recall have the highest weights, so known kana keep getting them. Worked example arithmetic checked by hand.
+- 2026-12-16: Built. `Tuning.CHOICE_UNTIL = 0.6`; `SessionBuilder.single()` drops Reading/Recall past it (Typing always a candidate there), Mixed Pairs use `easy(pool)` or become a long run when fewer than 3; `custom()` limits `EASY_STAGES` to kana under the line only when a harder type was picked too; `stageQuestion` takes `targets`. `KanaProgress.record(kana, …)` + `HARDER_FORM_OF` (Typing → Reading, Writing → Recall); `ProgressRepository.record(kana, …)` used by `LessonViewModel`. No new saved fields.
+- 2026-12-16: `QuestionsByMasteryTest` (12 tests): worked example = 77%; 5 seeds × 50 questions never give か an easy question; it's typed, heard and drawn; all-known pools get runs not Pairs; credit only past the line; **with S-024's scoring two wrong typings take か to 57.6%** (Typing 80→60→36, Reading 90→67.5→40.5) and choice questions come back; combinations; custom only-easy / mixed; Stages unchanged. Existing tests unchanged.
+- 2026-12-16: Golden snapshot regenerated. Diff: only sessions where kana pass 60% while the snapshot plays them "all right" change: easy questions (choice + Pairs) drop, typing goes up (e.g. combos s=1 n=50: 39 easy / 14 typing → 20 / 33). Lessons on new kana look the same.
+- 2026-12-16: Owner signed off (quoted in the sign-off block) and asked to merge every branch; PR #7 merged to `main` with S-021, S-024, S-025 and S-026, which releases v0.1.<run>.
