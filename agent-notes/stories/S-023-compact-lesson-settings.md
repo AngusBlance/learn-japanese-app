@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged |
 | **Branch** | `fix/kana-screen-layout` (with S-022) |
-| **PR** | #5 (preview v0.1.15-pr5) |
+| **PR** | #5 (merged 2026-12-16, release v0.1.17) |
 | **Related** | S-020 (custom lessons, added the Practise row), S-004 (Stages), S-003 (length picker), S-022 |
 
 ## Goal
@@ -53,10 +53,11 @@ Done looks like: the header, the two lesson buttons and **one** line that sums u
 - [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
 - [x] Branch pushed and PR open, **not merged**
 - [x] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] **Owner signed off** in their own words: "Push and merge so I can test the apk" (2026-12-16)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
 - 2026-12-16: Story opened from the owner's feedback on v0.1.13.
 - 2026-12-16: Built. The Kana tab top is now: title + script dropdown + % known; Auto practice / Choose kana; one "Custom lesson" line ("Mixed · Writing only · 20 questions", Change). The grid starts at about 25% of the screen height at default size, down from about 40% (`images/21-kana-screen-default-after.png`). `QuestionTypesSheet.kt` became `LessonSettingsSheet.kt` (`LessonSettingsSheet`, `describeSettings`); `QuestionGroup` and `describeTypes` are unchanged. The "Auto works on what you know least…" hint moved into the sheet; "Tap any kana for its stats" was dropped.
+- 2026-12-16: Owner said "Push and merge so I can test the apk". PR #5 merged into `main` (merge commit `086aa12`); release v0.1.17.

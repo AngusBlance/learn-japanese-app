@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged |
 | **Branch** | `fix/kana-screen-layout` (with S-023) |
-| **PR** | #5 (preview v0.1.15-pr5) |
+| **PR** | #5 (merged 2026-12-16, release v0.1.17) |
 | **Related** | S-015 (round 2, merged in PR #4 as v0.1.13), S-023 (lesson settings take less room) |
 
 ## Goal
@@ -49,8 +49,8 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
 - [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
 - [x] Branch pushed and PR open, **not merged**
 - [x] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] **Owner signed off** in their own words: "Push and merge so I can test the apk" (2026-12-16)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
@@ -61,3 +61,4 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
   - Voiced heading is now "Dakuten and handakuten (が, ぱ)".
   - Checked at large and default sizes: basic, voiced and combination rows (g/j/p/y descenders clear), choose mode, katakana. Screenshots `images/19`–`21`.
   - `lesson_bot.py`: the row-letter search area starts higher (the grid moved up).
+- 2026-12-16: Owner said "Push and merge so I can test the apk". PR #5 merged into `main` (merge commit `086aa12`); release v0.1.17.

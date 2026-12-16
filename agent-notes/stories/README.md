@@ -27,5 +27,5 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
 | [S-020](S-020-custom-lessons.md) | Custom lessons: pick the question types (e.g. only writing) for the kana you choose | merged | PR #4, v0.1.13 |
 | [S-021](S-021-app-icon.md) | App icon (Matcha Garden adaptive icon, themed, splash) | backlog | - |
-| [S-022](S-022-bug-fixes-3.md) | Bug fixes, round 3 (running list, add new bugs here) | awaiting sign-off | PR #5 (preview v0.1.15-pr5) |
-| [S-023](S-023-compact-lesson-settings.md) | Lesson settings take less room (one line + one sheet) | awaiting sign-off | PR #5 (preview v0.1.15-pr5) |
+| [S-022](S-022-bug-fixes-3.md) | Bug fixes, round 3 (running list, add new bugs here; reopen for the next batch) | merged | PR #5, v0.1.17 |
+| [S-023](S-023-compact-lesson-settings.md) | Lesson settings take less room (one line + one sheet) | merged | PR #5, v0.1.17 |
