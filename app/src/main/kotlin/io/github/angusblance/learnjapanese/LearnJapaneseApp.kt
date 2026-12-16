@@ -58,6 +58,23 @@ class LearnJapaneseApp : Application() {
       ?.let { name -> ScriptId.entries.firstOrNull { it.name == name } } ?: ScriptId.HIRAGANA
     set(value) = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE).edit { putString("script", value.name) }
 
+  /** The lesson settings as strings, for a progress backup file. */
+  fun settingsSnapshot(): Map<String, String> = mapOf(
+    "sessionLength" to sessionLength.toString(),
+    "stagesMode" to stagesMode.toString(),
+    "lessonTypes" to lessonTypes.joinToString(",") { it.name },
+    "script" to script.name,
+  )
+
+  /** Applies settings from a backup; unknown or unreadable values are skipped. */
+  fun restoreSettings(settings: Map<String, String>) {
+    settings["sessionLength"]?.toIntOrNull()?.takeIf { it in SessionBuilder.LENGTHS }?.let { sessionLength = it }
+    settings["stagesMode"]?.toBooleanStrictOrNull()?.let { stagesMode = it }
+    settings["lessonTypes"]?.split(',')?.mapNotNull { n -> Stage.entries.firstOrNull { it.name == n } }?.toSet()
+      ?.takeIf { it.isNotEmpty() }?.let { lessonTypes = it }
+    settings["script"]?.let { n -> ScriptId.entries.firstOrNull { it.name == n } }?.let { script = it }
+  }
+
   /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */
   val strokes: Map<String, List<Stroke>> by lazy {
     Scripts.shown.mapNotNull { it.strokeAsset }.fold(emptyMap()) { all, asset ->

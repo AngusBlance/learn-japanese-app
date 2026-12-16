@@ -37,6 +37,12 @@ class ProgressRepository(
     save()
   }
 
+  /** Replaces all progress with [kana] (restoring a backup) and saves it. */
+  fun replaceAll(kana: Map<String, KanaProgress>) {
+    _progress.value = kana
+    save()
+  }
+
   private fun load(): Map<String, KanaProgress> =
     runCatching { file?.takeIf { it.exists() }?.readText()?.let { json.decodeFromString<SavedProgress>(it).kana } }
       .getOrNull() ?: emptyMap()

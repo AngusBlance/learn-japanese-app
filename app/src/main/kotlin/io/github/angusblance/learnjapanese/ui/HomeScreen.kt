@@ -27,6 +27,7 @@ import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
+import io.github.angusblance.learnjapanese.ui.progress.ProgressScreen
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 enum class Tab(val glyph: String, val label: String) {
@@ -65,7 +66,7 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
         }
         Tab.WORDS -> Placeholder("言葉", "Words", "Vocabulary built from the kana you know.")
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
-        Tab.PROGRESS -> Placeholder("庭", "Progress", "Your streaks and how your garden is growing.")
+        Tab.PROGRESS -> ProgressScreen(onRestored = { script = app.script })
       }
     }
   }
