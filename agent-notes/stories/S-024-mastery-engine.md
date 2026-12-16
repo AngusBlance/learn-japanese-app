@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in review (one PR with S-026) |
+| **Status** | merged (PR #7) |
 | **Branch** | `feat/mastery-engine` (from `main`) |
-| **PR** | - |
+| **PR** | #7 (S-021, S-024, S-025, S-026 together) |
 | **Related** | S-010 (daily review / spaced repetition: this engine is its base), S-004 (Stages), S-020 (custom lessons), S-017 (progress must survive; don't break the saved format) |
 
 ## Goal
@@ -109,12 +109,12 @@ A `LessonFocus` (or `FocusQueue`) object living for one lesson:
 ### Sign-off (every story; do not remove)
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "sure then release push merge and whatever, just merge all branches in" (2026-12-16, after preview v0.1.23-pr7 was built; said before trying it on the phone)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
@@ -123,3 +123,4 @@ A `LessonFocus` (or `FocusQueue`) object living for one lesson:
 - Golden snapshot: regenerated; **only the two "stages" runs changed** (they answer wrong every 7th question, so re-asks and the new scoring show up). Every generated Mixed/custom session, auto pool and single Stages question is identical, which proves the incremental refactor changes nothing when there are no misses. `CustomLessonsTest` now plays lessons through before inspecting them. New `MasteryEngineTest` (worked examples, bounds, counters, drawings, v1 file loads, staleness, focus, and a lesson where え is always missed and keeps coming back).
 - 2026-12-16: Emulator, bot without `--perfect`: after a typo on お, お came back in later questions; but one long run was お five times in 8 (boosted kana piling up), so long runs now never repeat a kana back to back (golden regenerated: long runs lose their doubles, later questions shift). Bigger % drops on the grid after wrongs not separately screenshotted (covered by the worked-example tests).
 - 2026-12-16: Owner asked when Auto adds new kana; answer: only when fewer than 5 started kana are under 80%. Owner: "maybe up it to fewer than 8. Also uping stuff like this in the code should be simple as just changing a number fyi." Added `Tuning.kt` (root package) with every teaching number (pool, known/unlock, new per lesson, scoring, focus, Stages points); the old constant names now point at it. `IN_PROGRESS` = 8; new kana per lesson stays 3 (5 when the pool is bigger than 8, i.e. 50-question lessons). Tests and golden unchanged.
+- 2026-12-16: Owner signed off (quoted in the sign-off block) and asked to merge every branch; PR #7 merged to `main` with S-021, S-024, S-025 and S-026, which releases v0.1.<run>.

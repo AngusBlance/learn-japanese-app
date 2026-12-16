@@ -26,9 +26,9 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-018](S-018-character-sets-as-data.md) | Character sets as data (katakana etc. without code bloat) | merged | #3 |
 | [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
 | [S-020](S-020-custom-lessons.md) | Custom lessons: pick the question types (e.g. only writing) for the kana you choose | merged | PR #4, v0.1.13 |
-| [S-021](S-021-app-icon.md) | App icon (Matcha Garden adaptive icon, themed, splash) | in review (PR #7, with S-024, S-025, S-026) | `feat/reading-runs` |
+| [S-021](S-021-app-icon.md) | App icon (Matcha Garden adaptive icon, themed, splash) | merged (PR #7) | `feat/reading-runs` |
 | [S-022](S-022-bug-fixes-3.md) | Bug fixes, round 3 (running list, add new bugs here; reopen for the next batch) | merged | PR #5, v0.1.17 |
 | [S-023](S-023-compact-lesson-settings.md) | Lesson settings take less room (one line + one sheet) | merged | PR #5, v0.1.17 |
-| [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | in review (with S-025, S-026) | `feat/mastery-engine` |
-| [S-025](S-025-questions-by-mastery.md) | Questions fit how well you know a kana: easy kana ↔ romaji choices only while learning, back when you slip | in review (with S-024, S-026) | `feat/reading-runs` |
-| [S-026](S-026-reading-runs.md) | Reading runs: a one-tap mode that streams kana to type, no stop between them | in review (with S-024, S-025) | `feat/reading-runs` |
+| [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | merged (PR #7) | `feat/reading-runs` |
+| [S-025](S-025-questions-by-mastery.md) | Questions fit how well you know a kana: easy kana ↔ romaji choices only while learning, back when you slip | merged (PR #7) | `feat/reading-runs` |
+| [S-026](S-026-reading-runs.md) | Reading runs: a one-tap mode that streams kana to type, no stop between them | merged (PR #7) | `feat/reading-runs` |

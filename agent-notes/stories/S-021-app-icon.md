@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in review |
+| **Status** | merged (PR #7) |
 | **Branch** | `feat/reading-runs` (with S-024, S-025, S-026: one preview) |
-| **PR** | #7 |
+| **PR** | #7 (S-021, S-024, S-025, S-026 together) |
 | **Related** | `agent-notes/vision.md` and `agent-notes/images/01-vibe-matcha-garden.png` (the look), S-019 (animations: maybe an animated splash) |
 
 ## Goal
@@ -62,12 +62,12 @@ Done looks like:
 ### Sign-off (every story; do not remove)
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "sure then release push merge and whatever, just merge all branches in" (2026-12-16, after preview v0.1.23-pr7 was built; said before trying it on the phone)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Scope
 
@@ -77,3 +77,4 @@ May change: `app/src/main/res/` (drawable, mipmap-*, values: strings, themes), `
 
 - 2026-12-15: Story written at the owner's request. The app still has the template robot icon from the scaffold.
 - 2026-12-16: Made option 1 without an options round, as asked: あ from KanjiVG strokes (round caps), Rice `#F6F4EC` on Matcha `#6E8B3D`, 50 of 108 units tall (inside the safe zone). `tools/make_icon.py` writes the foreground/background vectors (foreground doubles as the monochrome layer, as before) and the legacy webp mipmaps (rounded square and circle) with Pillow, so no new tooling. The template robot is gone. Android 12+ splash uses the adaptive icon automatically; no separate splash work. Seen in the emulator's app drawer.
+- 2026-12-16: Owner signed off (quoted in the sign-off block) and asked to merge every branch; PR #7 merged to `main` with S-021, S-024, S-025 and S-026, which releases v0.1.<run>.

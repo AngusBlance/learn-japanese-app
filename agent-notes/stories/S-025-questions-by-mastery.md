@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in review |
+| **Status** | merged (PR #7) |
 | **Branch** | `feat/reading-runs` (shared with S-024 and S-026 so the owner gets one preview) |
-| **PR** | #7 (with S-024, S-026, S-021) |
+| **PR** | #7 (S-021, S-024, S-025, S-026 together) |
 | **Related** | S-024 (mastery engine: streaks and multiplying penalties make "comes back when you get it wrong" faster; both change `lesson/SessionBuilder.kt`, so build whichever is second on top of the first), S-004 (Stages), S-020 (custom lessons), S-010 (daily review) |
 
 ## Goal
@@ -98,12 +98,12 @@ One rule in one place: `QuestionPolicy` (or constants in `SessionBuilder`'s comp
 ### Sign-off (every story; do not remove)
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
-- [ ] Merged into `origin` only after the line above is ticked
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "sure then release push merge and whatever, just merge all branches in" (2026-12-16, after preview v0.1.23-pr7 was built; said before trying it on the phone)
+- [x] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
@@ -111,3 +111,4 @@ One rule in one place: `QuestionPolicy` (or constants in `SessionBuilder`'s comp
 - 2026-12-16: Built. `Tuning.CHOICE_UNTIL = 0.6`; `SessionBuilder.single()` drops Reading/Recall past it (Typing always a candidate there), Mixed Pairs use `easy(pool)` or become a long run when fewer than 3; `custom()` limits `EASY_STAGES` to kana under the line only when a harder type was picked too; `stageQuestion` takes `targets`. `KanaProgress.record(kana, …)` + `HARDER_FORM_OF` (Typing → Reading, Writing → Recall); `ProgressRepository.record(kana, …)` used by `LessonViewModel`. No new saved fields.
 - 2026-12-16: `QuestionsByMasteryTest` (12 tests): worked example = 77%; 5 seeds × 50 questions never give か an easy question; it's typed, heard and drawn; all-known pools get runs not Pairs; credit only past the line; **with S-024's scoring two wrong typings take か to 57.6%** (Typing 80→60→36, Reading 90→67.5→40.5) and choice questions come back; combinations; custom only-easy / mixed; Stages unchanged. Existing tests unchanged.
 - 2026-12-16: Golden snapshot regenerated. Diff: only sessions where kana pass 60% while the snapshot plays them "all right" change: easy questions (choice + Pairs) drop, typing goes up (e.g. combos s=1 n=50: 39 easy / 14 typing → 20 / 33). Lessons on new kana look the same.
+- 2026-12-16: Owner signed off (quoted in the sign-off block) and asked to merge every branch; PR #7 merged to `main` with S-021, S-024, S-025 and S-026, which releases v0.1.<run>.
