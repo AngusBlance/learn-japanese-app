@@ -210,16 +210,14 @@ private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, se
 private fun SettingsLine(summary: String, onClick: () -> Unit) {
   Row(
     Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Garden.Card)
-      .clickable(onClickLabel = "Change custom lesson", onClick = onClick)
+      .clickable(onClickLabel = "Customise lessons", onClick = onClick)
       .padding(horizontal = 16.dp, vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Column(Modifier.weight(1f)) {
-      Text("Custom lesson", style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
-      Text(summary, style = MaterialTheme.typography.labelLarge, color = Garden.Moss)
-    }
-    Text("Change", style = MaterialTheme.typography.labelLarge, color = Garden.Matcha)
+    // The current settings, then the action: a label like "Custom lesson" read as if one were switched on.
+    Text(summary, style = MaterialTheme.typography.labelLarge, color = Garden.Moss, modifier = Modifier.weight(1f))
+    Text("Customise ›", style = MaterialTheme.typography.labelLarge, color = Garden.Matcha, maxLines = 1)
   }
 }
 

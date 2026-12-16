@@ -34,11 +34,12 @@ Done looks like: the header, the two lesson buttons and **one** line that sums u
 
 - 2026-12-16: The script switch is a dropdown button ("ひらがな ▾" opening ひらがな Hiragana / カタカナ Katakana) - owner: "Picking hirigana and katakana is not clear, it is not clearly a button. Maybe a drop down menu?" It also frees room in the header at large text sizes.
 - 2026-12-16: The line and the sheet are called "Custom lesson" - owner: "For the choosing what to do it could be "custom lessons" or similar".
+- 2026-12-16: ~~"Custom lesson" label~~ → the line shows the settings with "Customise ›" on the right, and the sheet is "Customise lessons". Owner, on the emulator screenshot: "this makes it look like custom lesson is selected is this right?" It did: the label was there even with Everything picked. A verb reads as an action, not a state.
 
 ## Checklist
 
-- [x] "Custom lesson" line under the lesson buttons, opens the sheet
-- [x] Custom lesson sheet: Style with a one-line explanation, Questions (hidden for Stages), Practise groups and types (as toggle chips instead of checkboxes); changes save as before
+- [x] One settings line under the lesson buttons ("… · Customise ›"), opens the sheet
+- [x] Customise lessons sheet: Style with a one-line explanation, Questions (hidden for Stages), Practise groups and types (as toggle chips instead of checkboxes); changes save as before
 - [x] Script dropdown instead of the two coloured words
 - [x] Choose mode still shows its hint and the Study button states
 - [x] Emulator screenshots: Kana tab before/after, the sheet, the dropdown, at default and large sizes

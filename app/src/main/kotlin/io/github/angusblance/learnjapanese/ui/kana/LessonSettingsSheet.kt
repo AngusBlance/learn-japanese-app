@@ -77,7 +77,7 @@ fun LessonSettingsSheet(
       Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Text("Custom lesson", style = MaterialTheme.typography.headlineSmall)
+      Text("Customise lessons", style = MaterialTheme.typography.headlineSmall)
       Text(
         "How your lessons run. Auto practice picks the kana you know least; Choose kana lets you pick them.",
         style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
