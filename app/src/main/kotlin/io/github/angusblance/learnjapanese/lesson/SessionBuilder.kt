@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese.lesson
 
+import io.github.angusblance.learnjapanese.Tuning
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaScript
@@ -25,7 +26,7 @@ class SessionBuilder(
 
   /** Tells the focus how a question on [k] went, so a missed kana comes back a few questions later. */
   fun noteAnswer(k: Kana, correct: Boolean) {
-    val gap = if (!correct || k.char in focus.struggling) LessonFocus.GAP.random(random) else 0
+    val gap = if (!correct || k.char in focus.struggling) Tuning.REASK_GAP.random(random) else 0
     focus.onAnswer(k.char, correct, question, gap)
   }
 
@@ -41,7 +42,7 @@ class SessionBuilder(
 
   /**
    * Automatic mode: the characters you're currently learning that you know least, topped up with
-   * the next new unlocked characters in table order (basic, then が…ぽ, then きゃ…; at most [MAX_NEW]
+   * the next new unlocked characters in table order (basic, then が…ぽ, then きゃ…; at most [Tuning.MAX_NEW]
    * per session, a few more in long sessions) and weak reviews.
    */
   fun autoPool(size: Int = TARGET_POOL, only: (Kana) -> Boolean = { true }): List<Kana> {
@@ -50,7 +51,7 @@ class SessionBuilder(
       .filter { !progressOf(it.char).isNew && known(it) < KNOWN }
       .sortedBy(::known)
       .take(size + 1)
-    val newCount = (size - learning.size).coerceIn(0, maxOf(MAX_NEW, size / 2))
+    val newCount = (size - learning.size).coerceIn(0, if (size > Tuning.IN_PROGRESS) Tuning.MAX_NEW_LONG else Tuning.MAX_NEW)
     val fresh = items.filter { progressOf(it.char).isNew && unlocked(it) }.take(newCount)
     val pool = learning + fresh
     if (pool.size >= size) return pool
@@ -280,20 +281,17 @@ class SessionBuilder(
     return items.last()
   }
 
+  /** The numbers live in [Tuning]; these names are kept for the code that uses them. */
   companion object {
-    const val KNOWN = 0.8f
-    /** How well the base kana must be known before Auto practice brings in が/きゃ-style ones made from it. */
-    const val UNLOCK = 0.6f
-    const val MAX_NEW = 3
-    const val TARGET_POOL = 5
-    /** In a reading run, about one piece in this many is a real word. */
-    const val RUN_WORD_EVERY = 10
-    const val DEFAULT_LENGTH = 20
-    val LENGTHS = listOf(10, 20, 30, 50)
-    /** Tracing score at which the ghost guide is dropped and you draw from memory. */
-    const val GHOST_UNTIL = 0.5f
+    const val KNOWN = Tuning.KNOWN
+    const val UNLOCK = Tuning.UNLOCK
+    const val TARGET_POOL = Tuning.IN_PROGRESS
+    const val RUN_WORD_EVERY = Tuning.RUN_WORD_EVERY
+    const val DEFAULT_LENGTH = Tuning.DEFAULT_LENGTH
+    val LENGTHS = Tuning.LESSON_LENGTHS
+    const val GHOST_UNTIL = Tuning.GHOST_UNTIL
 
     /** Longer sessions spread over a few more kana so they don't get repetitive. */
-    fun poolSizeFor(length: Int) = (length / 5).coerceIn(TARGET_POOL, 10)
+    fun poolSizeFor(length: Int) = (length / 5).coerceIn(Tuning.IN_PROGRESS, maxOf(Tuning.IN_PROGRESS, Tuning.MAX_POOL))
   }
 }

@@ -1,5 +1,7 @@
 package io.github.angusblance.learnjapanese.lesson
 
+import io.github.angusblance.learnjapanese.Tuning
+
 /**
  * Within one lesson, brings back the kana you get wrong (S-024): a missed kana is due again a few
  * questions later, in between the others, and stays boosted until you get it right [RIGHTS_TO_CLEAR]
@@ -43,12 +45,10 @@ class LessonFocus {
     return pick
   }
 
+  /** The numbers live in [Tuning]. */
   companion object {
-    /** Right answers in this lesson that stop a missed kana being pushed. */
-    const val RIGHTS_TO_CLEAR = 2
-    const val MISSED_BOOST = 4f
-    /** Re-asks are at least this many questions apart (about 1 in 3 at most). */
-    const val REASK_SPACING = 3
-    val GAP = 2..4
+    const val RIGHTS_TO_CLEAR = Tuning.RIGHTS_TO_CLEAR
+    const val MISSED_BOOST = Tuning.MISSED_BOOST
+    const val REASK_SPACING = Tuning.REASK_SPACING
   }
 }

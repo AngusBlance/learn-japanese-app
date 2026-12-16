@@ -1,28 +1,26 @@
 package io.github.angusblance.learnjapanese.data
 
+import io.github.angusblance.learnjapanese.Tuning
 import kotlin.math.min
 import kotlin.math.pow
 
-/**
- * The tunable numbers for [MasteryEngine] (S-024), in one place. Change them here and update the
- * worked examples in MasteryEngineTest.
- */
+/** The numbers for [MasteryEngine] (S-024). Defaults come from [Tuning]: change them there. */
 data class MasteryParams(
   /** Share of the gap to 100% that a first right answer closes. */
-  val baseGain: Float = 0.20f,
+  val baseGain: Float = Tuning.BASE_GAIN,
   /** Each right answer already in a row adds this much of [baseGain] again. */
-  val streakBoost: Float = 0.25f,
-  val maxGain: Float = 0.5f,
+  val streakBoost: Float = Tuning.STREAK_BOOST,
+  val maxGain: Float = Tuning.MAX_GAIN,
   /** Share of the score a first wrong answer takes away. */
-  val baseLoss: Float = 0.25f,
+  val baseLoss: Float = Tuning.BASE_LOSS,
   /** Each wrong answer already in a row multiplies the loss by this. */
-  val missMultiplier: Float = 1.6f,
-  val maxLoss: Float = 0.7f,
+  val missMultiplier: Float = Tuning.MISS_MULTIPLIER,
+  val maxLoss: Float = Tuning.MAX_LOSS,
   /** A score this high counts as known: dropping from here is a lapse. */
-  val known: Float = 0.8f,
+  val known: Float = Tuning.KNOWN,
   /** Kana not practised for this many days come up more often (never fades the score itself). */
-  val staleAfterDays: Int = 3,
-  val staleBoost: Float = 1.5f,
+  val staleAfterDays: Int = Tuning.STALE_AFTER_DAYS,
+  val staleBoost: Float = Tuning.STALE_BOOST,
 )
 
 /**

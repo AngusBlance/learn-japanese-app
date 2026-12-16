@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese.lesson
 
+import io.github.angusblance.learnjapanese.Tuning
 import io.github.angusblance.learnjapanese.data.ScriptId
 import io.github.angusblance.learnjapanese.data.Skill
 import kotlinx.serialization.Serializable
@@ -41,9 +42,9 @@ enum class Stage(val title: String, val skill: Skill) {
 }
 
 object StagePoints {
-  const val TARGET = 100
-  const val RIGHT = 5
-  const val WRONG = 15
+  const val TARGET = Tuning.STAGE_TARGET
+  const val RIGHT = Tuning.STAGE_RIGHT
+  const val WRONG = Tuning.STAGE_WRONG
 
   fun apply(points: Int, correct: Boolean): Int =
     if (correct) minOf(TARGET, points + RIGHT) else maxOf(0, points - WRONG)
