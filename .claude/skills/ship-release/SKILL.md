@@ -5,7 +5,7 @@ description: How a change reaches the owner's phone - branches, PR preview APKs,
 
 # Shipping
 
-The owner installs the app from GitHub Releases on their Android phone. `main` is what they run, so it only gets work the owner has signed off.
+The owner installs the app from GitHub Releases on their Android phone. They can use Obtainium (watches the releases with a read-only token on the phone; setup in `agent-notes/stories/S-017-app-updates.md`) or install the APK by hand; the version shows under the Kana grid. Every build must stay installable over the last: same key, rising `versionCode`. `main` is what they run, so it only gets work the owner has signed off.
 
 ## Flow
 

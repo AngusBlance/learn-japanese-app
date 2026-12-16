@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert KanjiVG stroke SVGs into the app's stroke asset.
 
-Usage: kanjivg_to_json.py <dir with KanjiVG svg files> <output json>
+Usage: kanjivg_to_json.py <dir with KanjiVG svg files> <output json> [hiragana|katakana]
 
 KanjiVG (https://kanjivg.tagaini.net, CC BY-SA 3.0, Ulrich Apel) stores each
 character as SVG paths, one per stroke, in stroke order, on a 109x109 canvas.
@@ -20,7 +20,10 @@ POINTS = 24
 # Single kana that have drawing exercises (basic and が-style), from the app's table
 # (tools/kana_table.json, written by KanaTableExportTest). Combinations like きゃ aren't drawn.
 TABLE = json.loads((Path(__file__).parent / "kana_table.json").read_text(encoding="utf-8"))
-HIRAGANA = "".join(k["char"] for k in TABLE if k["script"] == "hiragana" and k["group"] != "combo")
+
+
+def singles(script):
+    return "".join(k["char"] for k in TABLE if k["script"] == script and k["group"] != "combo")
 
 
 def tokens(d):
@@ -99,9 +102,9 @@ def resample(pts, n=POINTS):
     return out
 
 
-def main(src, dst):
+def main(src, dst, script="hiragana"):
     result = {}
-    for ch in HIRAGANA:
+    for ch in singles(script):
         svg = (Path(src) / f"{ord(ch):05x}.svg").read_text(encoding="utf-8")
         strokes = re.findall(r'<path id="kvg:[0-9a-f]+-s(\d+)"[^>]* d="([^"]+)"', svg)
         strokes.sort(key=lambda s: int(s[0]))
@@ -112,4 +115,4 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

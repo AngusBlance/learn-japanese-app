@@ -10,7 +10,7 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-002](S-002-drawing-scoring.md) | Score drawings against KanjiVG stroke order | merged (before stories) | `3186bea` |
 | [S-003](S-003-writing-and-length.md) | Regular writing practice + session length picker | merged (before stories) | `ccad512` |
 | [S-004](S-004-stages-mode.md) | Stages mode | merged | `feat/stages-mode` |
-| [S-005](S-005-katakana.md) | Katakana | backlog | - |
+| [S-005](S-005-katakana.md) | Katakana | awaiting sign-off | `feat/katakana-custom-lessons` |
 | [S-006](S-006-dakuten-yoon.md) | Complete hiragana: が/ぱ, きゃ-style pairs, small っ (from the owner's book) | merged | #3 |
 | [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book (greetings first) | backlog (first words received) | - |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
@@ -20,10 +20,10 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-012](S-012-notes-and-quizzes.md) | Notes with quizzes | backlog | - |
 | [S-013](S-013-bug-fixes.md) | Bug fixes, round 1: typing repeated letters, drawing marking | merged | PR #2 (v0.1.8) |
 | [S-014](S-014-listen-and-type.md) | Listen-and-type stage | backlog | - |
-| [S-015](S-015-bug-fixes-2.md) | Bug fixes, round 2 (running list, add new bugs here) | backlog | - |
+| [S-015](S-015-bug-fixes-2.md) | Bug fixes, round 2 (running list, add new bugs here) | awaiting sign-off | `feat/katakana-custom-lessons` |
 | [S-016](S-016-hiragana-theory.md) | Hiragana theory lessons: small っ, long vowels, ん, dropped vowels, pitch | backlog | - |
-| [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall) | backlog | - |
+| [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall) | awaiting sign-off | `feat/katakana-custom-lessons` |
 | [S-018](S-018-character-sets-as-data.md) | Character sets as data (katakana etc. without code bloat) | merged | #3 |
 | [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
-| [S-020](S-020-custom-lessons.md) | Custom lessons: pick the question types (e.g. only writing) for the kana you choose | backlog | - |
+| [S-020](S-020-custom-lessons.md) | Custom lessons: pick the question types (e.g. only writing) for the kana you choose | awaiting sign-off | `feat/katakana-custom-lessons` |
 | [S-021](S-021-app-icon.md) | App icon (Matcha Garden adaptive icon, themed, splash) | backlog | - |

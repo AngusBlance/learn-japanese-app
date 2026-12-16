@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +43,8 @@ import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
 import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.KanaScript
+import io.github.angusblance.learnjapanese.data.ScriptId
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.StagePoints
@@ -52,11 +56,13 @@ import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 /** The grid and lesson buttons for one kana [script]. */
 @Composable
-fun KanaScreen(script: KanaScript, onStartLesson: (List<String>, LessonOptions) -> Unit) {
+fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLesson: (List<String>, LessonOptions) -> Unit) {
   val app = LocalContext.current.app
   var length by rememberSaveable { mutableStateOf(app.sessionLength) }
   var stagesMode by rememberSaveable { mutableStateOf(app.stagesMode) }
-  val options = LessonOptions(length, stagesMode, script.id)
+  var types by remember { mutableStateOf(app.lessonTypes) }
+  var pickingTypes by rememberSaveable { mutableStateOf(false) }
+  val options = LessonOptions(length, stagesMode, script.id, types)
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -72,18 +78,32 @@ fun KanaScreen(script: KanaScript, onStartLesson: (List<String>, LessonOptions) 
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Kana", style = MaterialTheme.typography.headlineLarge)
-        Text(script.nativeTitle, style = MaterialTheme.typography.titleLarge, color = Garden.Matcha, modifier = Modifier.padding(bottom = 4.dp))
+        Scripts.shown.forEach { s ->
+          Text(
+            s.nativeTitle,
+            style = MaterialTheme.typography.titleLarge,
+            color = if (s == script) Garden.Matcha else Garden.Sand,
+            modifier = Modifier.padding(bottom = 4.dp).clip(RoundedCornerShape(8.dp))
+              .clickable(role = Role.Tab, onClickLabel = "Show ${s.nativeTitle}") { if (s != script) onScriptChange(s.id) },
+          )
+        }
         Spacer(Modifier.weight(1f))
         Text("${known.asPercent()} known", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.padding(bottom = 6.dp))
       }
       if (selecting) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           SecondaryButton("Cancel", { selecting = false; selected = emptyList() }, Modifier.weight(1f))
+          // Writing-only lessons need something drawable: きゃ-style combinations aren't drawn.
+          val nothingToDraw = options.drawingOnly && selected.isNotEmpty() && selected.none { script[it].drawable }
           PrimaryButton(
-            if (selected.isEmpty()) "Pick kana" else "Study ${selected.size}",
+            when {
+              selected.isEmpty() -> "Pick kana"
+              nothingToDraw -> "Can't draw these"
+              else -> "Study ${selected.size}"
+            },
             { onStartLesson(script.items.map { it.char }.filter { it in selected }, options); selecting = false; selected = emptyList() },
             Modifier.weight(1f),
-            enabled = selected.isNotEmpty(),
+            enabled = selected.isNotEmpty() && !nothingToDraw,
           )
         }
         Text("Tap kana, or a row letter to take the whole row", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
@@ -97,6 +117,7 @@ fun KanaScreen(script: KanaScript, onStartLesson: (List<String>, LessonOptions) 
       Pills("Style", listOf("Mixed", "Stages"), if (stagesMode) "Stages" else "Mixed") {
         stagesMode = it == "Stages"; app.stagesMode = stagesMode
       }
+      Pills("Practise", listOf("${describeTypes(types)}  ▾"), if (options.custom) "${describeTypes(types)}  ▾" else "") { pickingTypes = true }
       if (stagesMode) {
         Text(
           "Every question type is a stage: +${StagePoints.RIGHT} right, −${StagePoints.WRONG} wrong, ${StagePoints.TARGET} to clear. Ends when all are cleared.",
@@ -131,7 +152,17 @@ fun KanaScreen(script: KanaScript, onStartLesson: (List<String>, LessonOptions) 
           }
         }
       }
+      // S-017: so it's always clear which build is installed.
+      Text(
+        "Learn Japanese ${app.versionName}",
+        style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted,
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp), textAlign = TextAlign.Center,
+      )
     }
+  }
+
+  if (pickingTypes) {
+    QuestionTypesSheet(types, onChange = { types = it; app.lessonTypes = it }, onDismiss = { pickingTypes = false })
   }
 
   detail?.let { char ->
@@ -169,19 +200,23 @@ private fun RowLabel(row: KanaRow, active: Boolean, allSelected: Boolean, onClic
 @Composable
 private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, selecting: Boolean, onClick: () -> Unit) {
   val shape = RoundedCornerShape(14.dp)
-  Column(
+  // A Box, not a Column: the bar is pinned to the bottom so it always gets its full height. In a
+  // Column it came last and was squeezed to a hairline when the text filled the tile (S-015).
+  Box(
     Modifier.fillMaxWidth().aspectRatio(if (kana.group == KanaGroup.COMBO) 1.6f else 0.95f).clip(shape)
       .background(if (isSelected) Garden.MatchaSoft else Garden.Card)
       .border(2.dp, if (isSelected) Garden.Matcha else Color.Transparent, shape)
       .clickable(role = if (selecting) Role.Checkbox else Role.Button, onClick = onClick)
       .padding(horizontal = 8.dp, vertical = 6.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
   ) {
-    Text(kana.char, fontSize = 24.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 30.sp)
-    Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
-    Spacer(Modifier.height(4.dp))
-    ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth())
+    Column(
+      Modifier.align(Alignment.Center).padding(bottom = 8.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(kana.char, fontSize = 24.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 28.sp)
+      Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
+    }
+    ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth().align(Alignment.BottomCenter), height = 6.dp, track = Garden.Sand)
   }
 }
 

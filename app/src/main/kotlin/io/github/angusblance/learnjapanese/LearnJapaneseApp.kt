@@ -1,14 +1,17 @@
 package io.github.angusblance.learnjapanese
 
+import androidx.core.content.edit
 import android.app.Application
 import android.content.Context
 import io.github.angusblance.learnjapanese.data.HandwritingReader
 import io.github.angusblance.learnjapanese.data.ProgressRepository
+import io.github.angusblance.learnjapanese.data.ScriptId
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
+import io.github.angusblance.learnjapanese.lesson.Stage
 import java.io.File
 
 class LearnJapaneseApp : Application() {
@@ -24,12 +27,29 @@ class LearnJapaneseApp : Application() {
   /** How many questions a session has, chosen on the Kana screen. */
   var sessionLength: Int
     get() = getSharedPreferences("settings", MODE_PRIVATE).getInt("sessionLength", SessionBuilder.DEFAULT_LENGTH)
-    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit().putInt("sessionLength", value).apply()
+    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit { putInt("sessionLength", value) }
 
   /** Whether lessons run as Stages (clear every question type) instead of a fixed mix. */
   var stagesMode: Boolean
     get() = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("stagesMode", false)
-    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("stagesMode", value).apply()
+    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit { putBoolean("stagesMode", value) }
+
+  /** "v0.1.12" for CI builds, "dev" for local ones. */
+  val versionName: String by lazy {
+    packageManager.getPackageInfo(packageName, 0).versionName?.let { if (it == "dev") it else "v$it" } ?: "dev"
+  }
+
+  /** The question types lessons use (S-020); all of them unless the learner picked some. */
+  var lessonTypes: Set<Stage>
+    get() = getSharedPreferences("settings", MODE_PRIVATE).getString("lessonTypes", null)
+      ?.split(',')?.mapNotNull { name -> Stage.entries.firstOrNull { it.name == name } }?.toSet()?.ifEmpty { null } ?: Stage.entries.toSet()
+    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit { putString("lessonTypes", value.joinToString(",") { it.name }) }
+
+  /** The script the Kana tab shows (ひらがな or カタカナ). */
+  var script: ScriptId
+    get() = getSharedPreferences("settings", MODE_PRIVATE).getString("script", null)
+      ?.let { name -> ScriptId.entries.firstOrNull { it.name == name } } ?: ScriptId.HIRAGANA
+    set(value) = getSharedPreferences("settings", MODE_PRIVATE).edit { putString("script", value.name) }
 
   /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */
   val strokes: Map<String, List<Stroke>> by lazy {

@@ -19,9 +19,11 @@ from pathlib import Path
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 RAW = ROOT / "app/build/handwriting-bench"
-# Single kana the app's judge accepts as readings (basic and が-style), from tools/kana_table.json.
-TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
-BASIC = {k["char"] for k in TABLE if k["group"] != "combo"}
+# Single kana the app's judge accepts as readings (basic and が-style) per script, from tools/kana_table.json.
+TABLE = json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8"))
+SCRIPT = {k["char"]: k["script"] for k in TABLE}
+SINGLES = {sc: {k["char"] for k in TABLE if k["script"] == sc and k["group"] != "combo"} for sc in set(SCRIPT.values())}
+BASIC = SINGLES["hiragana"]
 BASE = {k["char"]: k["base"] for k in TABLE}
 PASS_CATS = ["clean", "natural", "owner"]
 FAIL_CATS = ["wrong_order", "reversed", "missing", "extra", "wrong_kana"]
@@ -42,15 +44,16 @@ def load(dataset: Path):
     return samples, marks
 
 
-def top_basic(cands):
-    return [c for c in cands if c in BASIC]
+def top_basic(cands, target="あ"):
+    """Guesses that are single kana of the target's script (the app skips everything else)."""
+    return [c for c in cands if c in SINGLES[SCRIPT[target]]]
 
 
 def readable(marks, name, s):
     r = marks[name].get(s["id"])
     if r is None:
         return None
-    t = top_basic(r.get("candidates", []))
+    t = top_basic(r.get("candidates", []), s["target"])
     # Like the app's DrawingJudge: for が-style kana, reading the plain kana (か) also counts.
     return bool(t) and t[0] in (s["target"], BASE.get(s["target"]))
 
@@ -130,7 +133,7 @@ def report(dataset: Path):
             for s in owners:
                 r = marks[k][s["id"]]
                 if "candidates" in r and k in RECOGNISERS:
-                    top = top_basic(r["candidates"])[:3]
+                    top = top_basic(r["candidates"], s["target"])[:3]
                     cells.append(("✅ " if top and top[0] == s["target"] else "❌ ") + " ".join(top))
                 else:
                     cells.append(("✅ " if r["pass"] else "❌ ") + f"{r['score']:.0%}")

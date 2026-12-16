@@ -13,14 +13,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
@@ -33,6 +36,8 @@ enum class Tab(val glyph: String, val label: String) {
 @Composable
 fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
+  val app = LocalContext.current.app
+  var script by rememberSaveable { mutableStateOf(app.script) }
   Scaffold(
     containerColor = Garden.Rice,
     bottomBar = {
@@ -55,7 +60,9 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
   ) { padding ->
     Box(Modifier.padding(padding)) {
       when (tab) {
-        Tab.KANA -> KanaScreen(Scripts.shown.first(), onStartLesson)
+        Tab.KANA -> key(script) {
+          KanaScreen(Scripts[script], onScriptChange = { script = it; app.script = it }, onStartLesson = onStartLesson)
+        }
         Tab.WORDS -> Placeholder("言葉", "Words", "Vocabulary built from the kana you know.")
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
         Tab.PROGRESS -> Placeholder("庭", "Progress", "Your streaks and how your garden is growing.")

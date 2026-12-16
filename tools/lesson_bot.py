@@ -4,6 +4,7 @@
 Usage (with the app open on the Kana tab, Android tools on PATH):
   tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect] [--choose=z,d,ky]
 
+--katakana switches the Kana tab to カタカナ first (--hiragana switches back).
 --choose picks whole rows by their row letter (e.g. "z" for ざ…, "ky" for きゃ…) with
 Choose kana instead of starting Auto practice.
 
@@ -20,17 +21,24 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STROKES = json.loads((ROOT / "app/src/main/assets/strokes/hiragana.json").read_text(encoding="utf-8"))
+STROKES = {k: v for f in ("hiragana", "katakana")
+           for k, v in json.loads((ROOT / f"app/src/main/assets/strokes/{f}.json").read_text(encoding="utf-8")).items()}
 # The app's kana table (written by KanaTableExportTest), so the bot knows every item the app does.
-TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+TABLE = json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8"))  # hiragana and katakana
 R = {k["char"]: k["romaji"] for k in TABLE}  # kana -> romaji
 ROMAJI = set(R.values())
 BASE = {k["char"]: k["base"] for k in TABLE}
 
 
+SCRIPT = {k["char"]: k["script"] for k in TABLE}
+
+
 def kana_for(rom, els, drawable=False):
-    """The kana for a romaji prompt. じ/ぢ (and ず/づ) share one; the app then shows "(し + ゛)"."""
-    options = [c for c, r in R.items() if r == rom and (not drawable or c in STROKES)]
+    """The kana for a romaji prompt, in the script on screen. じ/ぢ (and ず/づ) share one; the app then shows "(し + ゛)"."""
+    # Drawing prompts only show romaji, so the script comes from the flag (or kana on screen).
+    on_screen = "katakana" if any(SCRIPT.get(t) == "katakana" for _, _, t in els) else "hiragana"
+    script = "katakana" if "--katakana" in sys.argv else on_screen
+    options = [c for c, r in R.items() if r == rom and SCRIPT[c] == script and (not drawable or c in STROKES)]
     if len(options) > 1:
         hint = next((t for _, _, t in els if t.startswith("(") and "゛" in t), "")
         options = [c for c in options if BASE[c] and BASE[c] in hint] or options
@@ -109,6 +117,10 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
     def shot(name):
         subprocess.run(["android", "screen", "capture", "-o", str(shots / f"{name}.png")], capture_output=True, timeout=90)
 
+    for flag, title in (("--katakana", "カタカナ"), ("--hiragana", "ひらがな")):
+        if flag in sys.argv and find(dump(), title):
+            tap(find(dump(), title))
+            time.sleep(1)
     start = find(dump(), "Auto practice")
     if start and rows:
         choose(rows)

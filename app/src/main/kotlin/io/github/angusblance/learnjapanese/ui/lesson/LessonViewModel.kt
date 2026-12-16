@@ -34,11 +34,17 @@ class LessonViewModel(
 
   val auto = chars.isEmpty()
   val pool: List<Kana> =
-    if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length))
+    if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length)) { !options.drawingOnly || it.drawable }
     else chars.map { script[it] }
 
   /** Stages mode only: the stages to clear, in order, and the points earned in each. */
-  val stages: List<Stage>? = if (options.stages) Stage.forLesson(pool.size, listeningAvailable, drawable = script.hasStrokes && pool.any { it.drawable }, hasWords = script.words.isNotEmpty()) else null
+  /**
+   * The picked question types this lesson can actually use. If none work (only listening but no
+   * Japanese voice, only drawing for きゃ-style kana), every type that works is used instead.
+   */
+  private val types: Set<Stage> = builder.possibleTypes(pool).filter { it in options.types }.ifEmpty { builder.possibleTypes(pool) }.toSet()
+
+  val stages: List<Stage>? = if (options.stages) builder.possibleTypes(pool).filter { it in types } else null
   val stagePoints = mutableStateListOf<Int>().apply { stages?.forEach { _ -> add(0) } }
   var stageIndex by mutableIntStateOf(0)
     private set
@@ -46,7 +52,7 @@ class LessonViewModel(
 
   /** Mixed mode: the whole session up front. Stages mode: grows one question at a time. */
   val exercises = mutableStateListOf<Exercise>().apply {
-    if (stages == null) addAll(builder.build(pool, options.length))
+    if (stages == null) addAll(if (options.custom) builder.buildCustom(pool, options.length, types) else builder.build(pool, options.length))
     else { addAll(builder.intros(pool)); add(builder.stageExercise(stages.first(), pool)) }
   }
 

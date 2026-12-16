@@ -23,23 +23,24 @@ class SessionBuilder(
    * the next new unlocked characters in table order (basic, then が…ぽ, then きゃ…; at most [MAX_NEW]
    * per session, a few more in long sessions) and weak reviews.
    */
-  fun autoPool(size: Int = TARGET_POOL): List<Kana> {
-    val learning = script.items
+  fun autoPool(size: Int = TARGET_POOL, only: (Kana) -> Boolean = { true }): List<Kana> {
+    val items = script.items.filter(only)
+    val learning = items
       .filter { !progressOf(it.char).isNew && known(it) < KNOWN }
       .sortedBy(::known)
       .take(size + 1)
     val newCount = (size - learning.size).coerceIn(0, maxOf(MAX_NEW, size / 2))
-    val fresh = script.items.filter { progressOf(it.char).isNew && unlocked(it) }.take(newCount)
+    val fresh = items.filter { progressOf(it.char).isNew && unlocked(it) }.take(newCount)
     val pool = learning + fresh
     if (pool.size >= size) return pool
-    val review = script.items
+    val review = items
       .filter { it !in pool && !progressOf(it.char).isNew }
       .sortedBy(::known)
       .take(size - pool.size)
     return pool + review
   }
 
-  /** Builds exactly [length] exercises (new-kana introductions count towards it). */
+  /** Builds [length] questions, after a "New kana!" card for each new kana in [pool]. */
   fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> {
     require(pool.isNotEmpty())
     val out = mutableListOf<Exercise>()
@@ -53,7 +54,10 @@ class SessionBuilder(
     var last: Kana? = null
     var slot = 0
     val drawable = pool.filter { it.drawable }
-    while (out.size < length) {
+    // Introductions come on top of the [length] questions, or choosing many new kana left a
+    // lesson that was nearly all "New kana!" cards (S-015).
+    val total = out.size + length
+    while (out.size < total) {
       slot++
       out += when {
         slot % 5 == 0 && pool.size >= 3 -> pairs(pool)
@@ -82,15 +86,39 @@ class SessionBuilder(
   private var lastStageTarget: Kana? = null
 
   /** The next question for a stage in Stages mode, aimed at the pool kana weakest in that skill. */
-  fun stageExercise(stage: Stage, pool: List<Kana>): Exercise {
-    val skill = when (stage) {
-      Stage.KANA_TO_ROMAJI, Stage.PAIRS -> Skill.RECOGNIZE
-      Stage.ROMAJI_TO_KANA -> Skill.RECALL
-      Stage.TYPE, Stage.WORDS, Stage.LONG_RUN -> Skill.TYPE
-      Stage.LISTEN -> Skill.LISTEN
-      Stage.TRACE -> Skill.DRAW_GUIDED
-      Stage.DRAW -> Skill.DRAW
+  /** The question types [pool] can have here: no listening without a voice, no drawing without strokes, etc. */
+  fun possibleTypes(pool: List<Kana>): List<Stage> =
+    Stage.forLesson(pool.size, listeningAvailable, drawable = script.hasStrokes && pool.any { it.drawable }, hasWords = script.words.isNotEmpty())
+
+  /**
+   * A Mixed lesson with only the question [types] the learner picked (S-020). Each question's type
+   * is weighted towards the skill the pool is weakest in. If both Trace and Draw are picked, they
+   * share one slot that traces until Tracing is solid, like [build]. New kana are introduced first,
+   * on top of the [length] questions.
+   */
+  fun buildCustom(pool: List<Kana>, length: Int, types: Set<Stage>): List<Exercise> {
+    require(pool.isNotEmpty())
+    val usable = possibleTypes(pool).filter { it in types }
+    require(usable.isNotEmpty()) { "none of $types work for this lesson" }
+    val bothWriting = Stage.TRACE in usable && Stage.DRAW in usable
+    val kinds = if (bothWriting) usable - Stage.TRACE else usable
+    // Intros don't count here: "10 writing questions" means 10 drawings, even with 10 new kana.
+    val out = intros(pool).toMutableList()
+    val total = out.size + length
+    var prev: Stage? = null
+    while (out.size < total) {
+      val stage = weighted(kinds.filter { it != prev }.ifEmpty { kinds }) { s ->
+        1.1f - pool.map { progressOf(it.char).score(s.skill) }.average().toFloat()
+      }
+      prev = stage
+      val ex = stageExercise(stage, pool)
+      out += if (bothWriting && ex is Exercise.Draw) ex.copy(ghost = progressOf(ex.target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL) else ex
     }
+    return out
+  }
+
+  fun stageExercise(stage: Stage, pool: List<Kana>): Exercise {
+    val skill = stage.skill
     // Combinations like きゃ aren't drawn, so the drawing stages only use single kana.
     val candidates = if (stage == Stage.TRACE || stage == Stage.DRAW) pool.filter { it.drawable }.ifEmpty { pool } else pool
     val target = weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) { 1.1f - progressOf(it.char).score(skill) }

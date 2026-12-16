@@ -136,15 +136,15 @@ class KanaScript(
 }
 
 object Scripts {
-  val hiragana = KanaScript(ScriptId.HIRAGANA, "ひらがな", "strokes/hiragana.json", Words.all) { it }
+  val hiragana = KanaScript(ScriptId.HIRAGANA, "ひらがな", "strokes/hiragana.json", Words.hiragana) { it }
 
-  /** Defined and tested; shown in the app once it has stroke data and the Kana-screen toggle (S-005). */
-  val katakana = KanaScript(ScriptId.KATAKANA, "カタカナ", null, emptyList(), ::toKatakana)
+  /** The same table in katakana (S-005): its own strokes and words, everything else shared. */
+  val katakana = KanaScript(ScriptId.KATAKANA, "カタカナ", "strokes/katakana.json", Words.katakana, ::toKatakana)
 
   val all = listOf(hiragana, katakana)
 
-  /** The scripts the app shows today. */
-  val shown = listOf(hiragana)
+  /** The scripts the app shows, in the order of the Kana tab's switch. */
+  val shown = listOf(hiragana, katakana)
 
   operator fun get(id: ScriptId): KanaScript = all.first { it.id == id }
 
