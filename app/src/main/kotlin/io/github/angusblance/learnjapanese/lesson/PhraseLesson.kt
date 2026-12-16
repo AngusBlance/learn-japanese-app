@@ -1,0 +1,163 @@
+package io.github.angusblance.learnjapanese.lesson
+
+import io.github.angusblance.learnjapanese.Tuning
+import io.github.angusblance.learnjapanese.data.KanaProgress
+import io.github.angusblance.learnjapanese.data.Phrase
+import io.github.angusblance.learnjapanese.data.Skill
+import kotlin.random.Random
+
+/** How a phrase question asks (S-007). */
+enum class PhraseMode(val skill: Skill) {
+  /** See the phrase in kana, pick its meaning. */
+  MEANING(Skill.RECOGNIZE),
+  /** See the meaning, pick the phrase. */
+  PHRASE(Skill.RECALL),
+  /** Hear it, pick the phrase. */
+  LISTEN(Skill.LISTEN),
+}
+
+/** One question in a Words practice lesson. */
+sealed interface PhraseExercise {
+  /** "New phrase": shown with its meaning and note before its first question. Not scored. */
+  data class Intro(val phrase: Phrase) : PhraseExercise
+  data class Choice(val target: Phrase, val options: List<Phrase>, val mode: PhraseMode) : PhraseExercise
+  /** See the phrase in kana, type its romaji. */
+  data class Type(val target: Phrase) : PhraseExercise
+}
+
+/**
+ * A Words practice lesson over one section's [phrases], made a question at a time (S-007). It runs
+ * on the same engine as the kana: answers are scored by [io.github.angusblance.learnjapanese.data.MasteryEngine],
+ * each question is a card (phrase × skill) picked by [CardWeights], weak phrases come back through a
+ * [WorkingSet] with learning steps, [Tuning.OUTSIDE_SHARE] of questions come from every started
+ * phrase, plus a [Tuning.LUCKY_DIP]; new phrases come in, in book order, while fewer than
+ * [Tuning.IN_PROGRESS] are under [Tuning.CHOICE_UNTIL], at most [Tuning.MAX_NEW] a lesson.
+ * Phrases unseen for [Tuning.CHECKUP_DAYS] join the working set at the start.
+ */
+class PhraseLesson(
+  private val phrases: List<Phrase>,
+  private val progressOf: (String) -> KanaProgress,
+  private val listening: Boolean,
+  val length: Int,
+  private val random: Random = Random.Default,
+  private val now: () -> Long = System::currentTimeMillis,
+) {
+  val set = WorkingSet(random = random)
+  private val byId = phrases.associateBy { it.id }
+  private val introduced = mutableSetOf<String>()
+  private val wantIn = ArrayDeque<String>()
+  private val queue = ArrayDeque<PhraseExercise>()
+  private var made = 0
+  private var last: Phrase? = null
+  private var target: Phrase? = null
+  private var introsShown = 0
+  private val maxNew = if (length >= 50) Tuning.MAX_NEW_LONG else Tuning.MAX_NEW
+
+  init {
+    require(phrases.isNotEmpty())
+    val t = now()
+    started.filter { p(it).lastPracticed > 0 && t - p(it).lastPracticed >= Tuning.CHECKUP_DAYS * CardWeights.DAY_MS }
+      .sortedBy { p(it).lastPracticed }.take(Tuning.MAX_CHECKUPS).forEach { wantIn += it.id }
+  }
+
+  private fun p(ph: Phrase) = progressOf(ph.key)
+
+  /** % known for [ph]: the weighted average of its skills ([PHRASE_SKILLS]). */
+  fun known(ph: Phrase): Float = known(p(ph))
+
+  val started: List<Phrase> get() = phrases.filter { !p(it).isNew || it.id in introduced }
+  val members: List<Phrase> get() = set.chars.mapNotNull { byId[it] }
+
+  /** Questions plus "New phrase" cards so far. */
+  val total: Int get() = length + introsShown
+  val done: Boolean get() = made >= length && queue.isEmpty()
+
+  fun next(): PhraseExercise {
+    queue.removeFirstOrNull()?.let { return it }
+    made++
+    val newcomers = fill()
+    val ex = question()
+    if (newcomers.isEmpty()) return ex
+    introsShown += newcomers.size
+    queue.addAll(newcomers.drop(1).map { PhraseExercise.Intro(it) }); queue.add(ex)
+    return PhraseExercise.Intro(newcomers.first())
+  }
+
+  /** How a question on [ph] went: a miss brings it back soon; outside the set it joins. */
+  fun onAnswer(ph: Phrase, correct: Boolean) {
+    if (set.onAnswer(ph.id, correct, made, counts = ph == target) && ph.id !in wantIn) wantIn += ph.id
+  }
+
+  /** The skills [ph] has cards for now: Reading and Recall first, Typing once Reading is 30%, Listening at 50% (with a voice). */
+  fun skills(ph: Phrase): List<Skill> = buildList {
+    add(Skill.RECOGNIZE); add(Skill.RECALL)
+    val reading = p(ph).score(Skill.RECOGNIZE)
+    if (reading >= 0.3f) add(Skill.TYPE)
+    if (listening && reading >= 0.5f) add(Skill.LISTEN)
+  }
+
+  fun weight(ph: Phrase): Float =
+    skills(ph).sumOf { CardWeights.weight(p(ph).stat(it), now(), set.boost(ph.id)).toDouble() }.toFloat() * CardWeights.boost(p(ph), now())
+
+  /** Joins phrases while there's room; returns the new ones (they need their "New phrase" card). */
+  private fun fill(): List<Phrase> {
+    var joined = 0
+    while (wantIn.isNotEmpty()) wantIn.removeFirst().let { if (it !in set) set.join(it, made + 2 * joined++) }
+    val newcomers = mutableListOf<Phrase>()
+    while (set.hasRoom) {
+      val ph = newPhrase()?.also { introduced += it.id; newcomers += it } ?: poolDraw() ?: break
+      set.join(ph.id, made + 2 * joined++)
+    }
+    return newcomers
+  }
+
+  private fun newPhrase(): Phrase? {
+    if (introduced.size >= maxNew) return null
+    if (started.count { known(it) < Tuning.CHOICE_UNTIL } >= Tuning.IN_PROGRESS) return null
+    return phrases.firstOrNull { p(it).isNew && it.id !in introduced }
+  }
+
+  private fun poolDraw(): Phrase? {
+    val outside = started.filter { it.id !in set }
+    val fresh = outside.filter { it.id !in set.settled }
+    if (fresh.isNotEmpty()) return random.weighted(fresh, ::weight)
+    return if (set.chars.isEmpty() && outside.isNotEmpty()) random.weighted(outside, ::weight) else null
+  }
+
+  private fun question(): PhraseExercise {
+    val pool = started.ifEmpty { phrases.take(1) }
+    val others = pool.filter { it != last }.ifEmpty { pool }
+    val due = set.due(made, last?.id)?.let { byId[it] }
+    val r = random.nextFloat()
+    val inSet = members.filter { it != last }
+    val ph = when {
+      due != null -> due
+      r < Tuning.LUCKY_DIP -> others.random(random)
+      r < Tuning.LUCKY_DIP + Tuning.OUTSIDE_SHARE || inSet.isEmpty() -> random.weighted(others, ::weight)
+      else -> random.weighted(inSet, ::weight)
+    }
+    val skill = random.weighted(skills(ph)) { CardWeights.weight(p(ph).stat(it), now(), set.boost(ph.id)) }
+    last = ph; target = ph
+    return when (skill) {
+      Skill.TYPE -> PhraseExercise.Type(ph)
+      Skill.RECALL -> PhraseExercise.Choice(ph, options(ph), PhraseMode.PHRASE)
+      Skill.LISTEN -> PhraseExercise.Choice(ph, options(ph), PhraseMode.LISTEN)
+      else -> PhraseExercise.Choice(ph, options(ph), PhraseMode.MEANING)
+    }
+  }
+
+  /** 4 options with [ph]: phrases being worked on first, then the rest of the section. */
+  private fun options(ph: Phrase): List<Phrase> {
+    val near = (members + started).distinct().filter { it != ph }.shuffled(random)
+    val rest = phrases.filter { it != ph && it !in near }.shuffled(random)
+    return ((near + rest).distinctBy { it.meaning }.filter { it.meaning != ph.meaning }.take(3) + ph).shuffled(random)
+  }
+
+  companion object {
+    /** The skills a phrase is scored in: no drawing (yet). */
+    val PHRASE_SKILLS = listOf(Skill.RECOGNIZE, Skill.RECALL, Skill.TYPE, Skill.LISTEN)
+
+    /** % known for a phrase's progress: like kana, every skill counts (Listening too). */
+    fun known(progress: KanaProgress): Float = progress.overall(PHRASE_SKILLS)
+  }
+}
