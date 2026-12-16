@@ -28,7 +28,9 @@ class CustomLessonsTest {
 
   @Test fun `writing only gives only drawing after the new-kana cards`() {
     val v = vm(listOf("か", "き", "く"), LessonOptions(20, stages = false, types = setOf(Stage.TRACE, Stage.DRAW)))
-    assertEquals(20, v.exercises.size)
+    // The 3 new kana are introduced on top of the 20 drawings.
+    assertEquals(3, v.exercises.count { it.isIntro })
+    assertEquals(20, v.exercises.count { it.isDrawing })
     assertTrue(v.exercises.filterNot { it.isIntro }.all { it.isDrawing })
     // New kana are traced first (with the ghost), like normal lessons.
     assertTrue(v.exercises.filterIsInstance<Exercise.Draw>().first().ghost)
@@ -43,14 +45,14 @@ class CustomLessonsTest {
     val v = vm(listOf("さ", "し", "す"), LessonOptions(10, stages = false, types = setOf(Stage.LISTEN)))
     assertTrue(v.exercises.filterNot { it.isIntro }.all { it is Exercise.Choice && it.mode == ChoiceMode.SOUND_TO_KANA })
     val noVoice = vm(listOf("さ", "し", "す"), LessonOptions(10, stages = false, types = setOf(Stage.LISTEN)), listening = false)
-    assertEquals(10, noVoice.exercises.size)
+    assertEquals(10, noVoice.exercises.count { !it.isIntro })
     assertFalse(noVoice.exercises.any { it is Exercise.Choice && it.mode == ChoiceMode.SOUND_TO_KANA })
   }
 
   @Test fun `every type on its own builds a lesson, in Mixed and Stages`() {
     Stage.entries.forEach { t ->
       val mixed = vm(listOf("な", "に", "ぬ", "ね", "の"), LessonOptions(10, stages = false, types = setOf(t)))
-      assertEquals(t.name, 10, mixed.exercises.size)
+      assertEquals(t.name, 10, mixed.exercises.count { !it.isIntro })
       val stages = vm(listOf("な", "に", "ぬ", "ね", "の"), LessonOptions(10, stages = true, types = setOf(t)))
       assertEquals(t.name, listOf(t), stages.stages)
     }
@@ -63,7 +65,7 @@ class CustomLessonsTest {
 
   @Test fun `combinations with drawing only fall back to the types that work`() {
     val v = vm(listOf("きゃ", "きゅ"), LessonOptions(10, stages = false, types = setOf(Stage.DRAW)))
-    assertEquals(10, v.exercises.size)
+    assertEquals(10, v.exercises.count { !it.isIntro })
     assertFalse(v.exercises.any { it.isDrawing })
   }
 

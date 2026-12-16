@@ -200,19 +200,23 @@ private fun RowLabel(row: KanaRow, active: Boolean, allSelected: Boolean, onClic
 @Composable
 private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, selecting: Boolean, onClick: () -> Unit) {
   val shape = RoundedCornerShape(14.dp)
-  Column(
+  // A Box, not a Column: the bar is pinned to the bottom so it always gets its full height. In a
+  // Column it came last and was squeezed to a hairline when the text filled the tile (S-015).
+  Box(
     Modifier.fillMaxWidth().aspectRatio(if (kana.group == KanaGroup.COMBO) 1.6f else 0.95f).clip(shape)
       .background(if (isSelected) Garden.MatchaSoft else Garden.Card)
       .border(2.dp, if (isSelected) Garden.Matcha else Color.Transparent, shape)
       .clickable(role = if (selecting) Role.Checkbox else Role.Button, onClick = onClick)
       .padding(horizontal = 8.dp, vertical = 6.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
   ) {
-    Text(kana.char, fontSize = 24.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 30.sp)
-    Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
-    Spacer(Modifier.height(4.dp))
-    ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth(), height = 7.dp, track = Garden.Sand)  // S-015: thicker and easier to see
+    Column(
+      Modifier.align(Alignment.Center).padding(bottom = 8.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(kana.char, fontSize = 24.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 28.sp)
+      Text(kana.romaji, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
+    }
+    ScoreBar(progress.overallFor(kana), Modifier.fillMaxWidth().align(Alignment.BottomCenter), height = 6.dp, track = Garden.Sand)
   }
 }
 

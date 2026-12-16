@@ -35,7 +35,9 @@ SCRIPT = {k["char"]: k["script"] for k in TABLE}
 
 def kana_for(rom, els, drawable=False):
     """The kana for a romaji prompt, in the script on screen. じ/ぢ (and ず/づ) share one; the app then shows "(し + ゛)"."""
-    script = "katakana" if any(SCRIPT.get(t) == "katakana" for _, _, t in els) else "hiragana"
+    # Drawing prompts only show romaji, so the script comes from the flag (or kana on screen).
+    on_screen = "katakana" if any(SCRIPT.get(t) == "katakana" for _, _, t in els) else "hiragana"
+    script = "katakana" if "--katakana" in sys.argv else on_screen
     options = [c for c, r in R.items() if r == rom and SCRIPT[c] == script and (not drawable or c in STROKES)]
     if len(options) > 1:
         hint = next((t for _, _, t in els if t.startswith("(") and "゛" in t), "")

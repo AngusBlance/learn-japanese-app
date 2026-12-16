@@ -40,7 +40,7 @@ class SessionBuilder(
     return pool + review
   }
 
-  /** Builds exactly [length] exercises (new-kana introductions count towards it). */
+  /** Builds [length] questions, after a "New kana!" card for each new kana in [pool]. */
   fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> {
     require(pool.isNotEmpty())
     val out = mutableListOf<Exercise>()
@@ -54,7 +54,10 @@ class SessionBuilder(
     var last: Kana? = null
     var slot = 0
     val drawable = pool.filter { it.drawable }
-    while (out.size < length) {
+    // Introductions come on top of the [length] questions, or choosing many new kana left a
+    // lesson that was nearly all "New kana!" cards (S-015).
+    val total = out.size + length
+    while (out.size < total) {
       slot++
       out += when {
         slot % 5 == 0 && pool.size >= 3 -> pairs(pool)
@@ -90,7 +93,8 @@ class SessionBuilder(
   /**
    * A Mixed lesson with only the question [types] the learner picked (S-020). Each question's type
    * is weighted towards the skill the pool is weakest in. If both Trace and Draw are picked, they
-   * share one slot that traces until Tracing is solid, like [build]. New kana are introduced first.
+   * share one slot that traces until Tracing is solid, like [build]. New kana are introduced first,
+   * on top of the [length] questions.
    */
   fun buildCustom(pool: List<Kana>, length: Int, types: Set<Stage>): List<Exercise> {
     require(pool.isNotEmpty())
@@ -98,9 +102,11 @@ class SessionBuilder(
     require(usable.isNotEmpty()) { "none of $types work for this lesson" }
     val bothWriting = Stage.TRACE in usable && Stage.DRAW in usable
     val kinds = if (bothWriting) usable - Stage.TRACE else usable
+    // Intros don't count here: "10 writing questions" means 10 drawings, even with 10 new kana.
     val out = intros(pool).toMutableList()
+    val total = out.size + length
     var prev: Stage? = null
-    while (out.size < length) {
+    while (out.size < total) {
       val stage = weighted(kinds.filter { it != prev }.ifEmpty { kinds }) { s ->
         1.1f - pool.map { progressOf(it.char).score(s.skill) }.average().toFloat()
       }

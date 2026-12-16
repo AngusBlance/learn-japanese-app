@@ -124,10 +124,15 @@ class LearningLogicTest {
     assertTrue(session.filterIsInstance<Exercise.Draw>().none { it.ghost })
   }
 
-  @Test fun `sessions have exactly the chosen number of questions`() {
+  @Test fun `sessions have exactly the chosen number of questions, plus a card per new kana`() {
     SessionBuilder.LENGTHS.forEach { n ->
       val builder = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(n))
-      assertEquals(n, builder.build(builder.autoPool(SessionBuilder.poolSizeFor(n)), n).size)
+      val session = builder.build(builder.autoPool(SessionBuilder.poolSizeFor(n)), n)
+      val intros = session.count { it is io.github.angusblance.learnjapanese.lesson.Exercise.Choice && it.intro }
+      assertEquals(n, session.size - intros)
     }
+    // Choosing 16 new kana for 20 questions used to leave 4 real questions (S-015).
+    val all = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(1)).build(Hiragana.items.take(16), 20)
+    assertEquals(36, all.size)
   }
 }

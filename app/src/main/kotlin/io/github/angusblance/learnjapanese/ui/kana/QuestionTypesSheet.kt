@@ -85,7 +85,7 @@ fun QuestionTypesSheet(types: Set<Stage>, onChange: (Set<Stage>) -> Unit, onDism
               checked = on, onCheckedChange = null, enabled = !on || types.size > 1,
               colors = CheckboxDefaults.colors(checkedColor = Garden.Moss, checkmarkColor = Garden.Rice),
             )
-            Text(t.title, style = MaterialTheme.typography.bodyLarge)
+            Text(t.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 4.dp))
           }
         }
       }
