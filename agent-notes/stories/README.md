@@ -29,6 +29,6 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-021](S-021-app-icon.md) | App icon (Matcha Garden adaptive icon, themed, splash) | backlog | - |
 | [S-022](S-022-bug-fixes-3.md) | Bug fixes, round 3 (running list, add new bugs here; reopen for the next batch) | merged | PR #5, v0.1.17 |
 | [S-023](S-023-compact-lesson-settings.md) | Lesson settings take less room (one line + one sheet) | merged | PR #5, v0.1.17 |
-| [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | ready | `feat/mastery-engine` |
+| [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | in review (with S-026) | `feat/mastery-engine` |
 | [S-025](S-025-questions-by-mastery.md) | Questions fit how well you know a kana: easy kana ↔ romaji choices only while learning, back when you slip | ready | `feat/questions-by-mastery` |
-| [S-026](S-026-reading-runs.md) | Reading runs: a one-tap mode that streams kana to type, no stop between them | ready | `feat/reading-runs` |
+| [S-026](S-026-reading-runs.md) | Reading runs: a one-tap mode that streams kana to type, no stop between them | in review (with S-024) | `feat/reading-runs` |

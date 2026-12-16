@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | ready (answers in; build after S-024, whose per-kana likelihood it uses) |
-| **Branch** | `feat/reading-runs` (from `main`) |
+| **Status** | in review (one PR with S-024) |
+| **Branch** | `feat/reading-runs` (on top of `feat/mastery-engine`; one PR for both, at the owner's request) |
 | **PR** | - |
 | **Related** | S-020 (custom lessons: long runs only is already possible, but buried), S-023 (lesson settings sheet: new settings go there), S-024 (mastery engine: which kana to pick), S-025 (choice questions only while learning), S-007 (words) |
 
@@ -66,15 +66,15 @@ Done looks like:
 ## Checklist
 
 - [x] Owner answers the questions (or says go with the recommendations); record them here
-- [ ] `LessonOptions` + saved `lessonStyle` (default Mixed, old installs load fine; included in the backup file's settings)
-- [ ] `SessionBuilder.readingRun`: unit tests with a seeded `Random` (only started kana; weighted to weakest; never twice in a row; Choose kana respected; words only from started kana)
-- [ ] `ReadingRun` screen: continuous, scrolls, no Continue until the end; the summary shows right/total, kana per minute and misses
-- [ ] Customise sheet Style "Reading run" + length chips; the Kana screen line
+- [x] `LessonOptions` + saved `lessonStyle` (default Mixed, old installs load fine; included in the backup file's settings)
+- [x] `SessionBuilder.readingRun`: unit tests with a seeded `Random` (only started kana; weighted to weakest; never twice in a row; Choose kana respected; words only from started kana)
+- [x] `ReadingRun` screen: continuous, scrolls, no Continue until the end; the summary shows right/total, kana per minute and misses
+- [x] Customise sheet Style "Reading run" + length chips; the Kana screen line
 - [ ] Golden snapshot unchanged for Mixed/Stages (`GoldenBehaviourTest`)
 - [ ] Emulator (`emulator-test` skill): teach `tools/lesson_bot.py` to play a run; screenshots of the run mid-way and the summary, at default and large text (font scale 1.3, density 480)
-- [ ] `CLAUDE.md` (lesson + ui bullets), glossary ("reading run"), `decisions.md`
+- [x] `CLAUDE.md` (lesson + ui bullets), glossary ("reading run"), `decisions.md`
 - [ ] Ship with the `ship-release` skill (branch, PR, preview APK)
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
@@ -90,3 +90,5 @@ Done looks like:
 
 - 2026-12-16: Story written from the owner's message (quoted in Goal). Grounded in `SessionBuilder.longRun`/`word`, `ui/lesson/Exercises.kt` `TypeExercise`, `ui/kana/LessonSettingsSheet.kt` (`QuestionGroup`, Style chips) and `LessonOptions` (`lesson/Stages.kt`). Key finding: long-runs-only lessons are already possible through Customise, but they're 8 kana at a time with a stop after each, from a 5–10 kana pool. The ask is a continuous, one-tap mode.
 - 2026-12-16: Owner answered: Style in Customise; length by count **or** time, both customisable; kana picked by a per-kana likelihood (weak more likely, a bit of everything); words mixed in; no speed. Build after S-024 (the likelihood comes from its engine).
+- 2026-12-16: Built on `feat/reading-runs` (stacked on S-024; the owner asked to "merg everything into pre", so one PR/preview has both). `RunLength` (kana or minutes; `CHOICES` 50/100/200 kana, 1/2/5 min) in `LessonOptions.run`; `Exercise.Run`; `SessionBuilder.runPool` (started kana, topped up with new ones when fewer than 5) and `runToken` (likelihood pick, never the same kana twice, about every 10th a word made only from run kana); `ui/lesson/ReadingRun.kt` (6 kana a line, as many lines as fit, the line before dimmed, words on a light band, "That one was …" line, timer from the first keystroke); Customise Style "Reading run" + Length chips; settings saved and in the backup file. The setting was stored as `readingRun` (boolean next to `stagesMode`) rather than a `lessonStyle` string, so old installs need nothing. Summary: "Run done", "48 of 50 kana right", only the kana the run asked.
+- Emulator: Reading run · 50 kana: continuous, counter 11 / 50, a missed い came back a few kana later, words いい/あお shown; finished "Not quite · 48 of 50 right" with misses; summary right. Large text: first try clipped the miss line, so lines now fit the space; rechecked. Typed with a small script reading "current kana X" (`tools/lesson_bot.py` doesn't play runs yet: not done). Timed runs (minutes) only unit-tested for parsing; not played on the emulator.

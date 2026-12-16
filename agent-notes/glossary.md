@@ -29,4 +29,5 @@
 | streak / misses | Right / wrong answers in a row for one skill of one kana. Streaks make right answers gain more; misses make wrong answers cost more (S-024) |
 | lapse | A skill score falling from known (≥ 80%) after a wrong answer; counted for spaced review later (S-010) |
 | focus | `LessonFocus`: within one lesson, a missed kana is boosted and comes back a few questions later until it's right twice |
+| reading run | The Reading run style (S-026): one continuous stream of kana (and a few words) to type, by count or time |
 | likelihood | How likely a kana is to be asked next (`SessionBuilder.likelihood`); reading runs (S-026) use it too |
