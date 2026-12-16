@@ -59,11 +59,13 @@ object MasteryEngine {
         attempts = old.attempts + 1, lastPracticed = now,
         streak = 0, misses = old.misses + 1,
         lapses = old.lapses + if (old.score >= p.known) 1 else 0,
+        lastLapse = if (old.score >= p.known) now else old.lastLapse,
       )
     }
 
   /**
-   * How much more likely a kana is to be asked because it hasn't been practised for a while.
+   * How much more likely a kana is to be asked in Stages mode because it hasn't been practised for a
+   * while (Mixed lessons, custom lessons and runs use the card weights' overdue term instead, S-028).
    * Never-practised kana (lastPracticed 0) get no boost: they come in through "new kana" instead.
    */
   fun staleness(lastPracticed: Long, now: Long, p: MasteryParams = DEFAULT): Float {

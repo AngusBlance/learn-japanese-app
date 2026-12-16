@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | ready (owner agreed the design 2026-12-16; two small open questions below) |
+| **Status** | done |
 | **Branch** | `feat/likelihood-auto` (from `main`) |
 | **PR** | - |
 | **Related** | S-024 (MasteryEngine, `LessonFocus` re-asks, `likelihood`), S-025 (question types by mastery, `CHOICE_UNTIL`), S-026 (reading runs use `likelihood`), S-010 (spaced repetition + reminders: this story is its spacing part for kana; reminders stay in S-010), S-007 (Words: words should become cards with the same formula later) |
@@ -133,8 +133,8 @@ The owner (2026-12-16): "is this a question picker generator thing? Is this like
 
 ## Open questions (each with a recommendation)
 
-1. **Reading runs and custom lessons:** use the new kana weight (§1) for picking there too? *Recommendation:* yes for reading runs (replace `likelihood` so there's one formula); custom lessons pick kana by the same weight but keep their own type choice; Stages unchanged. (answer: pending)
-2. **Recent-slip rule (§3.3)** needs to know when a lapse happened. Store a `lastLapse` timestamp per skill (new field, default 0), or approximate from `lastPracticed`? *Recommendation:* store it; it's one defaulted field and the load-old-file test covers it together with mix-ups. (answer: pending)
+1. **Reading runs and custom lessons:** use the new kana weight (§1) for picking there too? *Recommendation:* yes for reading runs (replace `likelihood` so there's one formula); custom lessons pick kana by the same weight but keep their own type choice; Stages unchanged. (answer 2026-12-16: "Yes, one formula", as recommended)
+2. **Recent-slip rule (§3.3)** needs to know when a lapse happened. Store a `lastLapse` timestamp per skill (new field, default 0), or approximate from `lastPracticed`? *Recommendation:* store it; it's one defaulted field and the load-old-file test covers it together with mix-ups. (answer 2026-12-16: "Store lastLapse", as recommended)
 
 Everything else was agreed by the owner ("I like everything you're suggesting", 2026-12-16): the formula and numbers, the six rules, the working set and learning steps, ~20% outside the set, 7-day check-ups, mix-ups with a new saved field.
 
@@ -144,30 +144,47 @@ Everything else was agreed by the owner ("I like everything you're suggesting", 
 
 ## Checklist
 
-- [ ] Ask the two open questions (with recommendations); record answers
-- [ ] Refactor first, behaviour unchanged (Design §4): move exercise building into `ExerciseFactory`; golden snapshot **unchanged**; own commit
-- [ ] `Tuning.kt`: every number in Design (REST_BASE, OVERDUE_WEIGHT, W_MAX, WEAKNESS_POWER, WORKING_SET, RIGHTS_TO_SETTLE, LEARNING_STEPS, OUTSIDE_SHARE, CHECKUP_DAYS, MAX_CHECKUPS, LAPSE_BOOST, LAPSE_LESSONS, LUCKY_DIP, MAX_OVERDUE_FOR_NEW, DRAW_MIN_EVERY/MAX_EVERY), each with a comment
-- [ ] Card weight formula as a pure function (e.g. `lesson/CardPicker.kt`) + table-driven test from the worked examples (`./gradlew testDebugUnitTest`)
-- [ ] Working set + learning steps (rework `LessonFocus`); tests with a seeded `Random`: a missed kana is back within 2–3 questions, then 4, then 8; a settled kana leaves and another joins; never the same kana twice running
-- [ ] Rules §3.1–3.7, each with a unit test (check-up after 7 days; never-tried Writing card asked once; slip boost; mix-up pair offered as options; lucky dip reaches a known kana; new kana gating by under-60% count and overdue count; drawing between 1-in-5 and 1-in-3)
-- [ ] New saved fields (mix-ups, maybe lastLapse) with defaults + load-old-file test (copy the S-024 v1-file test in `MasteryEngineTest`)
-- [ ] **Simulation test** (JVM, < 30 s): a simple simulated learner (right with probability ≈ its score + 0.2) plays ~30 Auto lessons of 20 from scratch. Report and assert loosely: kana started after 10 and 30 lessons (should beat today's, measure today's first), distinct kana per lesson (~10–12), median gap between repeats of a weak kana (≤ 4), review share of questions on kana ≥ 80% (≈ 15–30%). Write the numbers in the context log
-- [ ] `CustomLessonsTest`, `LearningLogicTest`, `ReadingRunTest`, `QuestionsByMasteryTest` updated where behaviour intentionally changed; golden snapshot regenerated, diff **reviewed and described** in the PR
-- [ ] Emulator (`emulator-test` skill, keep runs short: 1–2 lessons of 20, seed progress with `run-as` rather than playing for ages): a lesson with seeded progress (some kana known, some weak, one not seen for 10 days) shows the check-up early, the weak kana coming back within a few questions, and new kana joining; default and large text sizes (font scale 1.3, density 480) if any UI changed
-- [ ] Docs: `CLAUDE.md` (`lesson/` bullet: how Auto picks), glossary (card, working set, learning steps, check-up, rest), `decisions.md`, `add-exercise` skill (new skills get cards), S-010 story (note that kana spacing is done here)
-- [ ] Ship with the `ship-release` skill (branch, PR, preview APK)
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] Ask the two open questions (with recommendations); record answers
+- [x] Refactor first, behaviour unchanged (Design §4): move exercise building into `ExerciseFactory`; golden snapshot **unchanged**; own commit
+- [x] `Tuning.kt`: every number in Design (REST_BASE, OVERDUE_WEIGHT, W_MAX, WEAKNESS_POWER, WORKING_SET, RIGHTS_TO_SETTLE, LEARNING_STEPS, OUTSIDE_SHARE, CHECKUP_DAYS, MAX_CHECKUPS, LAPSE_BOOST, LAPSE_LESSONS, LUCKY_DIP, MAX_OVERDUE_FOR_NEW, DRAW_MIN_EVERY/MAX_EVERY), each with a comment
+- [x] Card weight formula as a pure function (e.g. `lesson/CardPicker.kt`) + table-driven test from the worked examples (`./gradlew testDebugUnitTest`)
+- [x] Working set + learning steps (rework `LessonFocus`); tests with a seeded `Random`: a missed kana is back within 2–3 questions, then 4, then 8; a settled kana leaves and another joins; never the same kana twice running
+- [x] Rules §3.1–3.7, each with a unit test (check-up after 7 days; never-tried Writing card asked once; slip boost; mix-up pair offered as options; lucky dip reaches a known kana; new kana gating by under-60% count and overdue count; drawing between 1-in-5 and 1-in-3)
+- [x] New saved fields (mix-ups, maybe lastLapse) with defaults + load-old-file test (copy the S-024 v1-file test in `MasteryEngineTest`)
+- [x] **Simulation test** (JVM, < 30 s): a simple simulated learner (right with probability ≈ its score + 0.2) plays ~30 Auto lessons of 20 from scratch. Report and assert loosely: kana started after 10 and 30 lessons (should beat today's, measure today's first), distinct kana per lesson (~10–12), median gap between repeats of a weak kana (≤ 4), review share of questions on kana ≥ 80% (≈ 15–30%). Write the numbers in the context log
+- [x] `CustomLessonsTest`, `LearningLogicTest`, `ReadingRunTest`, `QuestionsByMasteryTest` updated where behaviour intentionally changed; golden snapshot regenerated, diff **reviewed and described** in the PR
+- [x] Emulator (`emulator-test` skill, keep runs short: 1–2 lessons of 20, seed progress with `run-as` rather than playing for ages): a lesson with seeded progress (some kana known, some weak, one not seen for 10 days) shows the check-up early, the weak kana coming back within a few questions, and new kana joining; default and large text sizes (font scale 1.3, density 480) if any UI changed
+- [x] Docs: `CLAUDE.md` (`lesson/` bullet: how Auto picks), glossary (card, working set, learning steps, check-up, rest), `decisions.md`, `add-exercise` skill (new skills get cards), S-010 story (note that kana spacing is done here)
+- [x] Ship with the `ship-release` skill (branch, PR, preview APK)
+- [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
-- [ ] Everything above is ticked, and the whole test suite and lint pass
+- [x] Everything above is ticked, and the whole test suite and lint pass
 - [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
-- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
-- [ ] **Owner signed off** in their own words: "..." (date)
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] Branch pushed and PR open, **not merged**
+- [x] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [x] **Owner signed off** in their own words: "merge in. I want everything pushed and to see everything in the apk" (2026-12-16)
 - [ ] Merged into `origin` only after the line above is ticked
 
 ## Context log
 
 - 2026-12-16: Story written from a conversation with the owner (quoted in Goal) right after v0.1.25. Grounded in `SessionBuilder` (`autoPool`, `Lesson.mixed`, `pickWeak`, `likelihood`, `single`), `LessonFocus`, `LessonViewModel` (pool chosen once at lesson start), `Tuning.kt`, `Progress.kt` (`SkillStat` already has per-skill `lastPracticed`, `streak`, `lapses`). Worked-example arithmetic checked (rest = 15^s; e.g. 15^0.9 = 11.44). The ~20–25% review share and "10–12 kana per lesson" are estimates: the simulation test must measure them.
+- 2026-12-16 (build): Owner picked the recommended answers to both open questions. Built on `feat/likelihood-auto` in two commits: `refactor(lesson)` (ExerciseFactory, golden unchanged) then the behaviour.
+  - Code: `lesson/Card.kt` (`Card`, `CardWeights`), `lesson/WorkingSet.kt`, `lesson/QuestionPicker.kt` (`Pick` = Single card / Pairs / Word / LongRun), `ExerciseFactory`; `SessionBuilder.autoLesson`/`autoCandidates`/`buildAuto`; `Lesson.next()` slips a "New kana!" card in front of a kana that joins mid-lesson (so `total` can grow). `LessonFocus` stays for Stages, custom lessons and runs. Saved data: `SkillStat.lastLapse`, `KanaProgress.mixUps` (char → time), both defaulted; test loads a v0.1.25 file.
+  - Choices a later session might question: slip boost lasts `LAPSE_DAYS = 2` days (we don't count lessons); mix-ups are recorded from choice questions only (not Pairs); the new-kana overdue gate counts only overdue **known** (≥ 80%) cards, because weak cards go "overdue" after a day and blocked new kana for any learner still learning; check-ups go before due working-set kana (otherwise due kana starved them); the first drawing can come at question 3 and comes by question 5; Stages keeps its old rule and the 3-day stale boost (`stagesLikelihood`), so its golden lines are unchanged; the working set has no global re-ask spacing guard (gaps are at least 2 and never the same kana twice running instead).
+  - Simulation (`AutoSimulationTest`, 3 seeds, 20-question lessons every 12 h; before = v0.1.25 code, same test):
+    | Learner | Before | After |
+    |---|---|---|
+    | slow (right ≈ score + 0.2): kana started after 10 / 30 lessons | 8 / 8 | 8 / 12 |
+    | quick (score + 0.4): kana started after 10 / 30 | 8 / 13 | 10 / 20 |
+    | quick: distinct kana per lesson | 7.8 | 10.5 |
+    | established (46 kana, ⅓ known, ⅓ half, ⅓ weak): distinct kana per lesson | 8.9 | 15.6 |
+    | established: share of one-kana questions on kana ≥ 80% | 0% | 10% |
+    | median questions until a weak kana is asked again | 2–3 | 3 |
+    The slow learner barely gets past 60% in any skill with this scoring, so the 60% gate (not Auto) is its limit. Established learners touch more than the estimated 10–12 kana because Pairs (5 kana), words and long runs (8) count too.
+  - Golden snapshot: grids, items, auto pools and every Stages line unchanged; chosen-kana Mixed sessions changed (working set + steps), and a new `autolesson` section shows Auto lessons for each learner.
+  - Scope: besides the listed files, `ui/lesson/Exercises.kt` (`ChoiceExercise` reports a wrong pick as a mix-up) and `ui/lesson/LessonScreen.kt` (passes that on; the summary lists only kana asked in Auto lessons, since the pool is now every started kana).
+  - Emulator (1 bot lesson of 20, seeded: あ–こ at 90% (う last seen 10 days ago), さ row at 30%): 3 "New kana!" cards (た ち つ, since only 5 kana were under 60%); う came up as question 2 (check-up); the bot's typo sent it into the working set and it came back at questions 4 and 7; the summary listed the 12 kana asked. No layout changed, so no large-font pass.
+- 2026-12-16: Owner signed off ("merge in. I want everything pushed and to see everything in the apk") and asked to merge without waiting for a preview; merged after the PR checks passed, together with `chore/one-release` (one release kept on the Releases page).

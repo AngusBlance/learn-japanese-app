@@ -72,12 +72,14 @@ class MasteryEngineTest {
     assertEquals(0.83f, stat.score); assertEquals(5, stat.attempts); assertEquals(0, stat.streak); assertEquals(0, stat.misses)
   }
 
-  @Test fun `kana not practised for days are more likely, the score never fades`() {
+  @Test fun `kana not practised for a long time are more likely, the score never fades`() {
     val day = 24L * 60 * 60 * 1000
     val p = KanaProgress().record(Skill.RECOGNIZE, true, now = 1 * day)
     val b = { now: Long -> SessionBuilder(Hiragana, { p }, false, Random(1), now = { now }) }
     val a = Hiragana["あ"]
-    assertEquals(b(2 * day).likelihood(a) * 1.5f, b(5 * day).likelihood(a), 0.0001f)
+    // Reading at 20% rests 15^0.2 ≈ 1.7 days; after that its card is overdue and weighs more (S-028).
+    assertEquals(b(2 * day).likelihood(a), b(1 * day).likelihood(a), 0.0001f)
+    assertTrue(b(10 * day).likelihood(a) > b(2 * day).likelihood(a))
     assertEquals(0.2f, p.score(Skill.RECOGNIZE))
   }
 

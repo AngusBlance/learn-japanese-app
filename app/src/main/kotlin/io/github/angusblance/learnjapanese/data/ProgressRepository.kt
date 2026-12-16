@@ -43,6 +43,17 @@ class ProgressRepository(
     save()
   }
 
+  /** A choice question on [target] was answered with [picked]: remember the mix-up on both (S-028). */
+  fun noteMixUp(target: Kana, picked: Kana) {
+    if (target == picked) return
+    val now = clock()
+    _progress.update {
+      it + (target.char to (it[target.char] ?: KanaProgress()).mixedUpWith(picked.char, now)) +
+        (picked.char to (it[picked.char] ?: KanaProgress()).mixedUpWith(target.char, now))
+    }
+    save()
+  }
+
   /** Replaces all progress with [kana] (restoring a backup) and saves it. */
   fun replaceAll(kana: Map<String, KanaProgress>) {
     _progress.value = kana

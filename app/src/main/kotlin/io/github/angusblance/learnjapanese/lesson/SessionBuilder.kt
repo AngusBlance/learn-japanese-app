@@ -18,24 +18,37 @@ class SessionBuilder(
 ) {
   private fun known(k: Kana): Float = progressOf(k.char).overallFor(k)
 
+  /** Builds the exercises once the kana and question type are chosen (S-028 §4). */
+  private val make = ExerciseFactory(script, progressOf, random, now)
+  private val pickKana: KanaPick = { pool, avoid -> pickWeak(pool, avoid) }
+  /** Stages keeps its own rule (S-028 leaves it unchanged): weaker overall, missed, or not seen for days. */
+  private val pickKanaStages: KanaPick = { pool, avoid -> pickWeak(pool, avoid, ::stagesLikelihood) }
+
+  private fun stagesLikelihood(k: Kana): Float =
+    (1.1f - known(k)) * focus.boost(k.char) * MasteryEngine.staleness(progressOf(k.char).lastPracticed, now())
+
   /** Brings back kana missed in this lesson (S-024). One builder is used per lesson. */
   val focus = LessonFocus()
 
   /** Questions made so far in this lesson (intros not counted): the focus's clock. */
   private var question = 0
 
-  /** Tells the focus how a question on [k] went, so a missed kana comes back a few questions later. */
+  /** The Mixed lesson being played, if any: its question picker hears about answers too. */
+  private var current: Lesson? = null
+
+  /** Tells the lesson how a question on [k] went, so a missed kana comes back a few questions later. */
   fun noteAnswer(k: Kana, correct: Boolean) {
+    current?.picker?.let { it.onAnswer(k, correct); return }
     val gap = if (!correct || k.char in focus.struggling) Tuning.REASK_GAP.random(random) else 0
     focus.onAnswer(k.char, correct, question, gap)
   }
 
   /**
-   * How likely [k] is to be asked next (S-024): weaker kana more, kana missed in this lesson much
-   * more, and kana you haven't practised for a few days a bit more. Every kana keeps some chance.
+   * How likely [k] is to be asked next in a reading run or custom typing run (S-028): its kana
+   * weight (the sum of its cards' weights, see [CardWeights]), much more if missed this run.
    */
   fun likelihood(k: Kana): Float =
-    (1.1f - known(k)) * focus.boost(k.char) * MasteryEngine.staleness(progressOf(k.char).lastPracticed, now())
+    CardWeights.kanaWeight(k, progressOf(k.char), now(), listeningAvailable) * focus.boost(k.char)
 
   /** Whether Auto practice may introduce [k]: が once か is known well enough, きゃ once き and や are. */
   fun unlocked(k: Kana): Boolean = script.prerequisites(k).all { known(it) >= UNLOCK }
@@ -45,6 +58,18 @@ class SessionBuilder(
    * the next new unlocked characters in table order (basic, then が…ぽ, then きゃ…; at most [Tuning.MAX_NEW]
    * per session, a few more in long sessions) and weak reviews.
    */
+  /**
+   * Mixed Auto practice (S-028): every started kana (in [only]) plus the next new unlocked kana in
+   * table order it may bring in. The question picker chooses from these as the lesson goes.
+   */
+  fun autoCandidates(length: Int = DEFAULT_LENGTH, only: (Kana) -> Boolean = { true }): List<Kana> {
+    val items = script.items.filter(only)
+    val started = items.filter { !progressOf(it.char).isNew }
+    val fresh = items.filter { progressOf(it.char).isNew && unlocked(it) }.take(maxNewFor(length))
+    return items.filter { it in started || it in fresh }
+  }
+
+  /** Stages and custom Auto lessons: a fixed group of kana for the whole lesson. */
   fun autoPool(size: Int = TARGET_POOL, only: (Kana) -> Boolean = { true }): List<Kana> {
     val items = script.items.filter(only)
     val learning = items
@@ -67,16 +92,21 @@ class SessionBuilder(
    * null, else a custom lesson with only those question types (S-020). [intros] ("New kana!" cards)
    * come first, on top of the [length] questions.
    */
-  inner class Lesson internal constructor(private val pool: List<Kana>, val length: Int, private val types: Set<Stage>?) {
+  inner class Lesson internal constructor(
+    private val pool: List<Kana>,
+    val length: Int,
+    private val types: Set<Stage>?,
+    /** Mixed lessons: chooses each card (S-028). Custom lessons pick by type instead. */
+    internal val picker: QuestionPicker?,
+  ) {
     val intros: List<Exercise>
-    private val introduced: Set<String>
     private val kinds: List<Stage>
     private val bothWriting: Boolean
-    private val drawable = pool.filter { it.drawable }
     private var made = 0
-    private var slot = 0
-    private var last: Kana? = null
     private var prevStage: Stage? = null
+    /** Questions waiting behind a "New kana!" card for a kana that just joined. */
+    private val queue = ArrayDeque<Exercise>()
+    private var introsLater = 0
 
     init {
       require(pool.isNotEmpty())
@@ -88,38 +118,35 @@ class SessionBuilder(
         bothWriting = Stage.TRACE in usable && Stage.DRAW in usable
         kinds = if (bothWriting) usable - Stage.TRACE else usable
       }
-      intros = intros(pool)
-      introduced = pool.filter { progressOf(it.char).isNew }.map { it.char }.toSet()
+      intros = if (picker != null) picker.takeNewcomers().map { make.intro(it, optionsPool()) } else intros(pool)
     }
 
-    val total: Int get() = intros.size + length
-    val done: Boolean get() = made >= length
+    /** Questions plus "New kana!" cards so far (grows when a new kana joins mid-lesson). */
+    val total: Int get() = intros.size + introsLater + length
+    val done: Boolean get() = made >= length && queue.isEmpty()
 
     fun next(): Exercise {
+      queue.removeFirstOrNull()?.let { return it }
       made++; question++
-      return if (types == null) mixed() else custom()
+      if (picker == null) return custom()
+      val ex = mixed(picker)
+      val newcomers = picker.takeNewcomers()
+      if (newcomers.isEmpty()) return ex
+      // A new kana joined: its "New kana!" card comes before the question.
+      introsLater += newcomers.size
+      val cards = newcomers.map { make.intro(it, optionsPool()) }
+      queue.addAll(cards.drop(1)); queue.add(ex)
+      return cards.first()
     }
 
-    private fun mixed(): Exercise {
-      slot++
-      return when {
-        // Pairs is an easy reading exercise, so it only uses kana under the choice line (S-025).
-        slot % 5 == 0 && pool.size >= 3 -> easy(pool).let { if (it.size >= 3) pairs(it) else longRun(pool) }
-        slot % 7 == 0 -> if (slot % 14 == 0) longRun(pool) else word(pool)
-        // Writing gets its own regular slot so it isn't drowned out by quicker
-        // exercises (about 1 in 4 overall): tracing with the ghost until that's solid, then drawing from memory.
-        slot % 3 == 2 && drawable.isNotEmpty() -> {
-          val target = focus.due(drawable.map { it.char }, last?.char, question)?.let { c -> drawable.first { it.char == c } }
-            ?: weighted(drawable.filter { it != last }.ifEmpty { drawable }) { (1.1f - drawingScore(it)) * focus.boost(it.char) }
-          last = target
-          Exercise.Draw(target, ghost = progressOf(target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
-        }
-        else -> {
-          val target = pickWeak(pool, avoid = last)
-          last = target
-          single(target, pool, target.char in introduced)
-        }
-      }
+    /** Distractors for choice questions come from the kana being worked on. */
+    private fun optionsPool(): List<Kana> = picker?.members?.ifEmpty { null } ?: pool
+
+    private fun mixed(picker: QuestionPicker): Exercise = when (val pick = picker.next()) {
+      is Pick.Single -> make.forSkill(pick.card.kana, pick.card.skill, (optionsPool() + pick.card.kana).distinct())
+      is Pick.Pairs -> make.pairs(pick.kana)
+      is Pick.Word -> make.word(pick.kana, picker::runPick)
+      is Pick.LongRun -> make.longRun(pick.kana, pick = picker::runPick)
     }
 
     private fun custom(): Exercise {
@@ -132,20 +159,40 @@ class SessionBuilder(
         1.1f - pool.map { progressOf(it.char).score(s.skill) }.average().toFloat()
       }
       prevStage = stage
-      val ex = stageQuestion(stage, pool, targets = if (limitEasy && stage in EASY_STAGES) easyKana else pool)
-      return if (bothWriting && ex is Exercise.Draw) ex.copy(ghost = progressOf(ex.target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL) else ex
+      val ex = stageQuestion(stage, pool, targets = if (limitEasy && stage in EASY_STAGES) easyKana else pool, byCard = true)
+      return if (bothWriting && ex is Exercise.Draw) make.draw(ex.target) else ex
     }
   }
 
-  /** A Mixed lesson over [pool], made as you go. */
-  fun lesson(pool: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson = Lesson(pool, length, null)
+  /** A Mixed lesson over the kana the learner chose, made as you go: any of them may join the working set. */
+  fun lesson(pool: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson =
+    Lesson(pool, length, null, QuestionPicker(pool, progressOf, listeningAvailable, random, now, gateNew = false, maxNew = Int.MAX_VALUE))
+      .also { current = it }
+
+  /**
+   * A Mixed Auto lesson (S-028) over [candidates] (from [autoCandidates]): new kana come in only
+   * while few kana are in progress, at most [Tuning.MAX_NEW] (more in long lessons).
+   */
+  fun autoLesson(candidates: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson =
+    Lesson(candidates, length, null, QuestionPicker(candidates, progressOf, listeningAvailable, random, now, gateNew = true, maxNew = maxNewFor(length), unlocked = ::unlocked))
+      .also { current = it }
 
   /** A lesson with only the question [types] the learner picked (S-020), made as you go. */
-  fun customLesson(pool: List<Kana>, length: Int, types: Set<Stage>): Lesson = Lesson(pool, length, types)
+  fun customLesson(pool: List<Kana>, length: Int, types: Set<Stage>): Lesson = Lesson(pool, length, types, null).also { current = null }
 
-  /** A whole Mixed lesson up front (as if every answer were right): for tests and the golden snapshot. */
-  fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> =
-    lesson(pool, length).let { l -> l.intros + List(length) { l.next() } }
+  /** A whole Mixed lesson up front, as if every answer were right: for tests and the golden snapshot. */
+  fun build(pool: List<Kana>, length: Int = DEFAULT_LENGTH): List<Exercise> = lesson(pool, length).playAllRight()
+
+  /** A whole Mixed Auto lesson up front, as if every answer were right. */
+  fun buildAuto(length: Int = DEFAULT_LENGTH): List<Exercise> = autoLesson(autoCandidates(length), length).playAllRight()
+
+  private fun Lesson.playAllRight(): List<Exercise> = intros + buildList {
+    while (!done) {
+      val ex = next().also(::add)
+      if (ex is Exercise.Choice && ex.intro) continue
+      ex.kana().forEach { noteAnswer(it, true) }
+    }
+  }
 
   /**
    * The kana a reading run uses (S-026): every kana you've started (in [only]), with the next new
@@ -170,12 +217,12 @@ class SessionBuilder(
       val words = script.words.mapNotNull { w -> script.split(w.kana)?.takeIf { ks -> ks.size > 1 && ks.all { it in pool } } }
       if (words.isNotEmpty()) return words.random(random)
     }
+    if (random.nextFloat() < Tuning.LUCKY_DIP) return listOf(pool.filter { it != last }.ifEmpty { pool }.random(random))
     return listOf(pickWeak(pool, avoid = last))
   }
 
   /** Introductions (answer shown first) for every kana in [pool] that hasn't been practised yet. */
-  fun intros(pool: List<Kana>): List<Exercise> = pool.filter { progressOf(it.char).isNew }
-    .map { Exercise.Choice(it, options(it, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI, intro = true) }
+  fun intros(pool: List<Kana>): List<Exercise> = pool.filter { progressOf(it.char).isNew }.map { make.intro(it, pool) }
 
   private var lastStageTarget: Kana? = null
 
@@ -197,101 +244,30 @@ class SessionBuilder(
   }
 
   /** [pool] gives the options and words; the question is about one of [targets]. */
-  private fun stageQuestion(stage: Stage, pool: List<Kana>, targets: List<Kana> = pool): Exercise {
+  private fun stageQuestion(stage: Stage, pool: List<Kana>, targets: List<Kana> = pool, byCard: Boolean = false): Exercise {
     val skill = stage.skill
     // Combinations like きゃ aren't drawn, so the drawing stages only use single kana.
     val candidates = if (stage == Stage.TRACE || stage == Stage.DRAW) targets.filter { it.drawable }.ifEmpty { targets } else targets
     val target = focus.due(candidates.map { it.char }, lastStageTarget?.char, question)?.let { c -> candidates.first { it.char == c } }
-      ?: weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) { (1.1f - progressOf(it.char).score(skill)) * focus.boost(it.char) }
+      ?: weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) {
+        // Custom lessons pick kana by card weight (S-028); Stages keeps its own rule.
+        if (byCard) CardWeights.weight(progressOf(it.char).stat(skill), now(), focus.boost(it.char))
+        else (1.1f - progressOf(it.char).score(skill)) * focus.boost(it.char)
+      }
     lastStageTarget = target
-    return when (stage) {
-      Stage.KANA_TO_ROMAJI -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
-      Stage.ROMAJI_TO_KANA -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.ROMAJI_TO_KANA)
-      Stage.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
-      Stage.PAIRS -> pairs(targets.takeIf { it.size >= 3 } ?: pool)
-      Stage.TYPE -> Exercise.TypeSequence(listOf(target))
-      Stage.WORDS -> word(pool)
-      Stage.LONG_RUN -> longRun(pool)
-      Stage.TRACE -> Exercise.Draw(target, ghost = true)
-      Stage.DRAW -> Exercise.Draw(target, ghost = false)
-    }
-  }
-
-  private fun single(target: Kana, pool: List<Kana>, justIntroduced: Boolean): Exercise {
-    val p = progressOf(target.char)
-    // Past the choice line a kana skips the easy kana → romaji / romaji → kana questions (S-025).
-    val easyOk = known(target) < CHOICE_UNTIL
-    val unlocked = buildList {
-      if (easyOk) add(Skill.RECOGNIZE)
-      if (justIntroduced || !easyOk || p.score(Skill.RECOGNIZE) >= 0.3f) { if (easyOk) add(Skill.RECALL); add(Skill.TYPE) }
-      if (listeningAvailable && p.score(Skill.RECOGNIZE) >= 0.5f) add(Skill.LISTEN)
-    }
-    val skill = weighted(unlocked) { (1.05f - p.score(it)) * it.weight }
-    return when (skill) {
-      Skill.RECOGNIZE -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
-      Skill.RECALL -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.ROMAJI_TO_KANA)
-      Skill.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
-      Skill.TYPE -> Exercise.TypeSequence(listOf(target))
-      Skill.DRAW_GUIDED, Skill.DRAW -> Exercise.Draw(target, ghost = p.score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
-    }
+    return make.forStage(stage, target, pool, targets, if (byCard) pickKana else pickKanaStages)
   }
 
   /** Kana still under the choice line: the ones that get the easy multiple-choice questions (S-025). */
   fun easy(pool: List<Kana>): List<Kana> = pool.filter { known(it) < CHOICE_UNTIL }
 
-  private fun pairs(pool: List<Kana>): Exercise.Pairs {
-    // じ and ぢ (and ず/づ) are both read the same, so a pair set never has two with one reading.
-    val chosen = pool.shuffled(random).sortedBy(::known).distinctBy { it.romaji }.take(5).shuffled(random)
-    return Exercise.Pairs(chosen, chosen.shuffled(random))
-  }
-
-  private fun word(pool: List<Kana>): Exercise {
-    val words = script.words.mapNotNull { w -> script.split(w.kana)?.takeIf { ks -> ks.all { it in pool } }?.let { w to it } }
-    if (words.isEmpty()) return longRun(pool, 3)
-    val (w, chars) = words.random(random)
-    return Exercise.TypeSequence(chars, meaning = w.meaning)
-  }
-
-  /** Kana to type in a row, never the same one twice running (a missed kana is boosted, so it would pile up). */
-  private fun longRun(pool: List<Kana>, size: Int = 8): Exercise {
-    var last: Kana? = null
-    return Exercise.TypeSequence(List(size) { pickWeak(pool, avoid = last).also { last = it } })
-  }
-
-  /**
-   * 4 options including [target]: pool characters first, then look-alikes from the same table
-   * (same row or column, and the plain kana for が-style ones), then the rest of that table.
-   * Never two options with the same reading (じ/ぢ, ず/づ), or the question would have two answers.
-   */
-  private fun options(target: Kana, pool: List<Kana>, byRomaji: Boolean): List<Kana> {
-    val others = script.items.filter { it != target && it.romaji != target.romaji }
-    val fromPool = pool.filter { it in others }.shuffled(random)
-    val nearby = others
-      .filter { it !in pool && it.group == target.group && (it.row == target.row || it.column == target.column) }
-      .plus(listOfNotNull(script.base(target)))
-      .shuffled(random)
-    val rest = others.filter { it !in pool && it !in nearby }.sortedBy { it.group != target.group }
-    val distractors = (fromPool + nearby + rest)
-      .distinctBy { it.romaji }
-      .take(3)
-    return (distractors + target).shuffled(random)
-  }
-
-  private fun drawingScore(k: Kana): Float =
-    progressOf(k.char).let { (it.score(Skill.DRAW_GUIDED) + it.score(Skill.DRAW)) / 2 }
-
-  private fun pickWeak(pool: List<Kana>, avoid: Kana?): Kana {
+  private fun pickWeak(pool: List<Kana>, avoid: Kana?, weight: (Kana) -> Float = ::likelihood): Kana {
     focus.due(pool.map { it.char }, avoid?.char, question)?.let { c -> return pool.first { it.char == c } }
     val candidates = pool.filter { it != avoid }.ifEmpty { pool }
-    return weighted(candidates, ::likelihood)
+    return weighted(candidates, weight)
   }
 
-  private fun <T> weighted(items: List<T>, weight: (T) -> Float): T {
-    val weights = items.map { weight(it).coerceAtLeast(0.01f) }
-    var r = random.nextFloat() * weights.sum()
-    items.forEachIndexed { i, item -> r -= weights[i]; if (r <= 0f) return item }
-    return items.last()
-  }
+  private fun <T> weighted(items: List<T>, weight: (T) -> Float): T = random.weighted(items, weight)
 
   /** The numbers live in [Tuning]; these names are kept for the code that uses them. */
   companion object {
@@ -308,6 +284,18 @@ class SessionBuilder(
     val EASY_STAGES = setOf(Stage.KANA_TO_ROMAJI, Stage.ROMAJI_TO_KANA, Stage.PAIRS)
 
     /** Longer sessions spread over a few more kana so they don't get repetitive. */
+    /** Most new kana one lesson of [length] questions brings in. */
+    fun maxNewFor(length: Int) = if (length >= 50) Tuning.MAX_NEW_LONG else Tuning.MAX_NEW
+
     fun poolSizeFor(length: Int) = (length / 5).coerceIn(Tuning.IN_PROGRESS, maxOf(Tuning.IN_PROGRESS, Tuning.MAX_POOL))
   }
+}
+
+/** Which kana an exercise asks about (Pairs, words and runs: all of them; a "New kana!" card: none). */
+fun Exercise.kana(): List<Kana> = when (this) {
+  is Exercise.Choice -> if (intro) emptyList() else listOf(target)
+  is Exercise.Pairs -> kana
+  is Exercise.TypeSequence -> chars
+  is Exercise.Draw -> listOf(target)
+  is Exercise.Run -> emptyList()
 }

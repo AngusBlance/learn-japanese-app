@@ -14,7 +14,7 @@ As a learner, I want the app to bring back kana, words (S-007) and note quiz que
 
 ## Context
 
-- Scores never decay today, and auto practice only looks at low scores (weakest-first, not true spaced repetition).
+- Scores never decay today. **Kana spacing is done in S-028** (2026-12-16): each kana × skill is a card with a rest of 15^score days; overdue cards weigh more, kana unseen for 7 days get a check-up, and Auto picks from every started kana. What's left here: the same for words and note quizzes (S-007, S-012), and reminders.
 - The owner expects words and note quizzes to use "the same system as for memorising the hiragana". So build this on the shared item model from S-007, with one schedule per item **and skill** (reading and writing both ways are tracked separately).
 - Candidate algorithms: SM-2 (simple, Anki's classic) or FSRS (more accurate, open source). Either fits on top of the existing per-skill stats, plus a due date.
 - `SkillStat.lastPracticed` exists, which is enough to add time-based decay or due dates.
