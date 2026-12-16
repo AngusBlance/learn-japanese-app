@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off |
 | **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017) |
-| **PR** | - |
+| **PR** | #4 (preview v0.1.11-pr4) |
 | **Related** | S-004 (Stages), S-006 (complete hiragana: Choose kana covers the new rows), `add-exercise` skill |
 
 ## Goal

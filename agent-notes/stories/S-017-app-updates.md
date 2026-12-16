@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off |
 | **Branch** | `feat/katakana-custom-lessons` (with S-005, S-015, S-017, S-020) |
-| **PR** | - |
+| **PR** | #4 (preview v0.1.11-pr4) |
 | **Related** | `ship-release` skill, `.github/workflows/build.yml`, S-011 (gus-server) |
 
 ## Goal
