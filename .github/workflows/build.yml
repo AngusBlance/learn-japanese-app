@@ -57,6 +57,9 @@ jobs:
             --title "Preview $VERSION_NAME" \
             --notes "Preview of PR #${{ github.event.number }}: $PR_TITLE. Tap Update when Android asks: it installs over the current app and keeps your progress (don't uninstall first)." \
             --prerelease --latest=false
+          # Keep only the newest preview: delete older pre-releases and their tags.
+          gh release list --limit 500 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' \
+            | grep -vx "v$VERSION_NAME" | while read -r tag; do gh release delete "$tag" --cleanup-tag --yes; done
 
       - name: Publish GitHub release
         if: github.event_name != 'pull_request'
@@ -67,3 +70,6 @@ jobs:
             --title "Learn Japanese $VERSION_NAME" \
             --notes "Built from ${GITHUB_SHA::7}: $(git log -1 --pretty=%s). To update, open the APK and tap Update: your progress is kept. Don't uninstall first." \
             --latest
+          # Keep only this release: delete every older one (main releases and PR previews) and their tags.
+          gh release list --limit 500 --json tagName --jq '.[].tagName' \
+            | grep -vx "v$VERSION_NAME" | while read -r tag; do gh release delete "$tag" --cleanup-tag --yes; done
