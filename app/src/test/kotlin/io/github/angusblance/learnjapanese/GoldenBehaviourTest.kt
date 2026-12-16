@@ -65,6 +65,12 @@ class GoldenBehaviourTest {
       val b = SessionBuilder(Hiragana, p, listeningAvailable = true, random = Random(name.hashCode()))
       appendLine("auto $name: " + b.autoPool(5).joinToString(",") { it.char } + " / " + b.autoPool(10).joinToString(",") { it.char })
     }
+    // Mixed Auto lessons (S-028): the question picker over every started kana, all answers right.
+    learners.forEach { (name, p) ->
+      val b = SessionBuilder(Hiragana, p, listeningAvailable = true, random = Random(name.hashCode()), now = { 1_700_000_000_000L })
+      appendLine("autolesson $name")
+      b.buildAuto(20).forEach { appendLine("  " + describe(it)) }
+    }
     val pools = listOf(
       "basic" to "あいうえお", "row" to "かきくけこさ", "voiced" to "がぎじぢずづぱ", "mixed" to "かがきゃしゃじゃ", "combos" to "きゃきゅきょしゃ",
     ).map { (n, s) -> n to splitItems(s) }

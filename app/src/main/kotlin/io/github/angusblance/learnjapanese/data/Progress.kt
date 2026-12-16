@@ -29,10 +29,16 @@ data class SkillStat(
   val misses: Int = 0,
   /** Times the score fell from known (≥ 80%): for spaced review later (S-010). */
   val lapses: Int = 0,
+  /** When the score last fell from known (0 if never): such a kana comes up more for a couple of days (S-028). */
+  val lastLapse: Long = 0,
 )
 
 @Serializable
-data class KanaProgress(val skills: Map<Skill, SkillStat> = emptyMap()) {
+data class KanaProgress(
+  val skills: Map<Skill, SkillStat> = emptyMap(),
+  /** Kana this one was mixed up with in a choice question (picked instead, or picked for it), and when (S-028). */
+  val mixUps: Map<String, Long> = emptyMap(),
+) {
   fun stat(skill: Skill): SkillStat = skills[skill] ?: SkillStat()
 
   fun score(skill: Skill): Float = stat(skill).score
@@ -53,6 +59,9 @@ data class KanaProgress(val skills: Map<Skill, SkillStat> = emptyMap()) {
 
   /** When any skill was last practised (0 if never). */
   val lastPracticed: Long get() = skills.values.maxOfOrNull { it.lastPracticed } ?: 0L
+
+  /** Remembers that this kana was confused with [other] at [now]. Doesn't touch any score. */
+  fun mixedUpWith(other: String, now: Long): KanaProgress = copy(mixUps = mixUps + (other to now))
 
   /** One answer, scored by [MasteryEngine]. [quality] (0..1) grades answers like drawings. */
   fun record(skill: Skill, correct: Boolean, now: Long, quality: Float? = null): KanaProgress =

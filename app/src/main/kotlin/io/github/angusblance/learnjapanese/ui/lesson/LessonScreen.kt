@@ -67,7 +67,7 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
     ) {
       key(vm.index) {
         when (exercise) {
-          is Exercise.Choice -> ChoiceExercise(exercise, answered, app.speaker, vm::record, vm::complete)
+          is Exercise.Choice -> ChoiceExercise(exercise, answered, app.speaker, vm::record, vm::complete, vm::noteMixUp)
           is Exercise.Pairs -> PairsExercise(exercise, vm::record, vm::complete)
           is Exercise.TypeSequence -> TypeExercise(exercise, answered, vm::record, vm::complete)
           is Exercise.Draw -> DrawExercise(exercise, app.strokes.getValue(exercise.target.char), answered, vm::recordDrawing, vm::complete)
@@ -120,8 +120,8 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
       vm.stages?.let {
         Text("All ${it.size} stages cleared", style = MaterialTheme.typography.titleSmall, color = Garden.DarkMatcha)
       }
-      // A run can use every kana you've started: list only the ones it asked.
-      vm.pool.filter { vm.run == null || it.char in vm.asked }.forEach { kana ->
+      // Runs and Auto lessons can use every kana you've started: list only the ones asked.
+      vm.pool.filter { !vm.auto || it.char in vm.asked }.forEach { kana ->
         val before = vm.before[kana.char] ?: 0f
         val now = vm.overallNow(kana.char)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

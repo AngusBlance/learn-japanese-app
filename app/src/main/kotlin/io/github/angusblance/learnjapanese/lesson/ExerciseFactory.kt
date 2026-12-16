@@ -19,6 +19,7 @@ class ExerciseFactory(
   private val script: KanaScript,
   private val progressOf: (String) -> KanaProgress,
   private val random: Random,
+  private val now: () -> Long = System::currentTimeMillis,
 ) {
   private fun known(k: Kana): Float = progressOf(k.char).overallFor(k)
 
@@ -77,16 +78,18 @@ class ExerciseFactory(
    * 4 options including [target]: pool characters first, then look-alikes from the same table
    * (same row or column, and the plain kana for が-style ones), then the rest of that table.
    * Never two options with the same reading (じ/ぢ, ず/づ), or the question would have two answers.
+   * Kana recently mixed up with [target] come before all of those (S-028 §3.4).
    */
   fun options(target: Kana, pool: List<Kana>, byRomaji: Boolean): List<Kana> {
     val others = script.items.filter { it != target && it.romaji != target.romaji }
-    val fromPool = pool.filter { it in others }.shuffled(random)
+    val mixed = CardWeights.recentMixUps(progressOf(target.char), now()).mapNotNull { c -> others.firstOrNull { it.char == c } }
+    val fromPool = pool.filter { it in others && it !in mixed }.shuffled(random)
     val nearby = others
       .filter { it !in pool && it.group == target.group && (it.row == target.row || it.column == target.column) }
       .plus(listOfNotNull(script.base(target)))
       .shuffled(random)
     val rest = others.filter { it !in pool && it !in nearby }.sortedBy { it.group != target.group }
-    val distractors = (fromPool + nearby + rest)
+    val distractors = (mixed + fromPool + nearby + rest)
       .distinctBy { it.romaji }
       .take(3)
     return (distractors + target).shuffled(random)

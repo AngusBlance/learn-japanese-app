@@ -90,7 +90,10 @@ fun PromptHeader(text: String, onReveal: (() -> Unit)? = null) {
 // ---------- Multiple choice: kana→romaji, romaji→kana, sound→kana ----------
 
 @Composable
-fun ChoiceExercise(ex: Exercise.Choice, answered: Boolean, speaker: Speaker, record: Record, complete: Complete) {
+fun ChoiceExercise(
+  ex: Exercise.Choice, answered: Boolean, speaker: Speaker, record: Record, complete: Complete,
+  mixUp: (target: Kana, picked: Kana) -> Unit = { _, _ -> },
+) {
   var picked by remember { mutableStateOf<Kana?>(null) }
   var revealed by remember { mutableStateOf(ex.intro) }
   val skill = when (ex.mode) {
@@ -105,6 +108,7 @@ fun ChoiceExercise(ex: Exercise.Choice, answered: Boolean, speaker: Speaker, rec
     picked = option
     val right = option == ex.target
     if (!ex.intro) record(ex.target, skill, right)
+    if (!ex.intro && !right) mixUp(ex.target, option)
     speaker.speak(ex.target.char)
     complete(
       Feedback(

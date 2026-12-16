@@ -36,8 +36,11 @@ class LessonViewModel(
   val auto = chars.isEmpty()
   /** A reading run (S-026): one continuous stream of kana instead of separate questions. */
   val run = options.run
+  /** Mixed Auto (S-028): the question picker chooses from every started kana as the lesson goes. */
+  private val autoMixed = auto && run == null && !options.stages && !options.custom
   val pool: List<Kana> =
     if (auto && run != null) builder.runPool()
+    else if (autoMixed) builder.autoCandidates(options.length)
     else if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length)) { !options.drawingOnly || it.drawable }
     else chars.map { script[it] }
 
@@ -57,7 +60,9 @@ class LessonViewModel(
   /** Mixed and custom lessons: made one question at a time, so missed kana can come back (S-024). */
   private val lesson: SessionBuilder.Lesson? =
     if (stages != null || run != null) null
-    else if (options.custom) builder.customLesson(pool, options.length, types) else builder.lesson(pool, options.length)
+    else if (options.custom) builder.customLesson(pool, options.length, types)
+    else if (autoMixed) builder.autoLesson(pool, options.length)
+    else builder.lesson(pool, options.length)
 
   /** Grows one question at a time in every mode: the next one is made when you move on to it. */
   val exercises = mutableStateListOf<Exercise>().apply {
@@ -105,7 +110,11 @@ class LessonViewModel(
     score(correct)
   }
 
+  /** A choice question on [target] was answered with [picked]: they're remembered as a mix-up (S-028). */
+  fun noteMixUp(target: Kana, picked: Kana) = repo.noteMixUp(target, picked)
+
   fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) {
+    if (kana.char !in asked) asked += kana.char
     repo.record(kana, skill, match.passed, Scoring.drawingTarget(match.score))
     builder.noteAnswer(kana, match.passed)
     score(match.passed)

@@ -8,6 +8,7 @@ import io.github.angusblance.learnjapanese.data.Words
 import io.github.angusblance.learnjapanese.lesson.Exercise
 import io.github.angusblance.learnjapanese.lesson.RomajiInput
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
+import io.github.angusblance.learnjapanese.lesson.kana
 import io.github.angusblance.learnjapanese.lesson.TypedResult
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -125,14 +126,18 @@ class LearningLogicTest {
   }
 
   @Test fun `sessions have exactly the chosen number of questions, plus a card per new kana`() {
+    val isIntro = { e: Exercise -> e is Exercise.Choice && e.intro }
     SessionBuilder.LENGTHS.forEach { n ->
-      val builder = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(n))
-      val session = builder.build(builder.autoPool(SessionBuilder.poolSizeFor(n)), n)
-      val intros = session.count { it is io.github.angusblance.learnjapanese.lesson.Exercise.Choice && it.intro }
-      assertEquals(n, session.size - intros)
+      val session = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(n)).buildAuto(n)
+      assertEquals(n, session.count { !isIntro(it) })
+      assertEquals("at most MAX_NEW new kana", SessionBuilder.maxNewFor(n), session.count(isIntro))
     }
-    // Choosing 16 new kana for 20 questions used to leave 4 real questions (S-015).
+    // Choosing 16 new kana for 20 questions used to leave 4 real questions (S-015). Now they join the
+    // working set a few at a time (S-028): 20 questions, and a card for each new kana that came in.
     val all = SessionBuilder(Hiragana, { KanaProgress() }, true, Random(1)).build(Hiragana.items.take(16), 20)
-    assertEquals(36, all.size)
+    assertEquals(20, all.count { !isIntro(it) })
+    val introduced = all.filter(isIntro).map { (it as Exercise.Choice).target }.toSet()
+    assertTrue("${introduced.size} introduced", introduced.size >= 5)
+    assertTrue(all.filterNot(isIntro).all { ex -> ex.kana().all { it in introduced } })
   }
 }
