@@ -77,4 +77,4 @@ May change: `app/src/main/res/` (drawable, mipmap-*, values: strings, themes), `
 
 - 2026-12-15: Story written at the owner's request. The app still has the template robot icon from the scaffold.
 - 2026-12-16: Made option 1 without an options round, as asked: あ from KanjiVG strokes (round caps), Rice `#F6F4EC` on Matcha `#6E8B3D`, 50 of 108 units tall (inside the safe zone). `tools/make_icon.py` writes the foreground/background vectors (foreground doubles as the monochrome layer, as before) and the legacy webp mipmaps (rounded square and circle) with Pillow, so no new tooling. The template robot is gone. Android 12+ splash uses the adaptive icon automatically; no separate splash work. Seen in the emulator's app drawer.
-- 2026-12-16: Owner signed off (quoted in the sign-off block) and asked to merge every branch; PR #7 merged to `main` with S-021, S-024, S-025 and S-026, which releases v0.1.<run>.
+- 2026-12-16: Owner signed off (quoted in the sign-off block) and asked to merge every branch; PR #7 merged to `main` with S-021, S-024, S-025 and S-026, released as v0.1.25.

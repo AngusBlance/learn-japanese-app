@@ -39,6 +39,12 @@ python3 -I tools/lesson_bot.py <shots dir> [sessions] [--perfect] [--reverse-sec
 - It prints a JSON log of the exercise titles it saw. Use it to count how often each type comes up.
 - It can't hear. For listening it taps the eye (reveal), which counts as wrong. To test Stages end to end, turn the voice off so the listening stage is skipped: `adb shell pm disable-user --user 0 com.google.android.tts` (and `enable` afterwards).
 - A full Stages lesson takes ~15 min. Run it in the background.
+- **Keep bot runs short.** The owner (2026-12-16): "feel free to make the tests shorter if they take a long time, not crazy short but a decent bit shorter if things are taking like 20 mins". Aim for about 5–10 minutes:
+  - Use 1–2 sessions of 10–20 questions (set Questions in Customise first), not 4 × 50.
+  - To test behaviour that needs a progress state (e.g. a kana past 60%), don't play lessons until you reach it. Write `files/kana-progress.json` with `adb shell run-as io.github.angusblance.learnjapanese` (force-stop the app first), then play one short lesson.
+  - Unit tests are the main check of lesson logic; the bot only confirms the real screens work.
+- The bot can't play reading runs. If Style is saved as Reading run, set `readingRun` to false in `shared_prefs/settings.xml` (via `run-as`) first, or it stops at "unknown screen".
+- Start it with the app open (`adb shell monkey -p io.github.angusblance.learnjapanese -c android.intent.category.LAUNCHER 1`). From the launcher it stops at "unknown screen".
 
 ## Gotchas
 
