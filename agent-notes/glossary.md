@@ -19,7 +19,7 @@
 | Term | Meaning |
 |---|---|
 | Skill | One way of knowing a kana: Reading (kana→sound), Recall (sound→kana), Typing, Listening, Tracing (with ghost), Writing (from memory) |
-| score | A skill's 0–1 value, moving 30% of the way toward 1 (right) or 0 (wrong) per answer |
+| score | A skill's 0–1 value, moved by `MasteryEngine` (S-024): up by a share of what's left, down by a share of what you have |
 | overall / % known | Weighted average of a kana's skill scores |
 | pool | The kana a session draws questions from (auto-picked or chosen) |
 | intro | The first time a kana is seen: the answer is shown, nothing is scored |
@@ -27,6 +27,7 @@
 | Mixed mode | A fixed number of varied questions (10/20/30/50) |
 | Stages mode | One stage per question type, 100 points each, +5 / −15 |
 | streak / misses | Right / wrong answers in a row for one skill of one kana. Streaks make right answers gain more; misses make wrong answers cost more (S-024) |
+| choice line | `Tuning.CHOICE_UNTIL` (60% known). Below it a kana gets the easy multiple-choice questions (kana → romaji, romaji → kana, Pairs); at or above it, typing, listening and drawing instead (S-025) |
 | lapse | A skill score falling from known (≥ 80%) after a wrong answer; counted for spaced review later (S-010) |
 | focus | `LessonFocus`: within one lesson, a missed kana is boosted and comes back a few questions later until it's right twice |
 | reading run | The Reading run style (S-026): one continuous stream of kana (and a few words) to type, by count or time |

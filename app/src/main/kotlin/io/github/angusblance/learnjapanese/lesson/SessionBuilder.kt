@@ -103,7 +103,8 @@ class SessionBuilder(
     private fun mixed(): Exercise {
       slot++
       return when {
-        slot % 5 == 0 && pool.size >= 3 -> pairs(pool)
+        // Pairs is an easy reading exercise, so it only uses kana under the choice line (S-025).
+        slot % 5 == 0 && pool.size >= 3 -> easy(pool).let { if (it.size >= 3) pairs(it) else longRun(pool) }
         slot % 7 == 0 -> if (slot % 14 == 0) longRun(pool) else word(pool)
         // Writing gets its own regular slot so it isn't drowned out by quicker
         // exercises (about 1 in 4 overall): tracing with the ghost until that's solid, then drawing from memory.
@@ -122,11 +123,16 @@ class SessionBuilder(
     }
 
     private fun custom(): Exercise {
-      val stage = weighted(kinds.filter { it != prevStage }.ifEmpty { kinds }) { s ->
+      // With harder types picked too, the easy choice types only ask kana under the line (S-025).
+      // If only easy types were picked, the learner's choice wins and every kana gets them.
+      val easyKana = easy(pool)
+      val limitEasy = kinds.any { it !in EASY_STAGES }
+      val usable = if (!limitEasy) kinds else kinds.filter { it !in EASY_STAGES || easyKana.size >= (if (it == Stage.PAIRS) 3 else 1) }
+      val stage = weighted(usable.filter { it != prevStage }.ifEmpty { usable }) { s ->
         1.1f - pool.map { progressOf(it.char).score(s.skill) }.average().toFloat()
       }
       prevStage = stage
-      val ex = stageQuestion(stage, pool)
+      val ex = stageQuestion(stage, pool, targets = if (limitEasy && stage in EASY_STAGES) easyKana else pool)
       return if (bothWriting && ex is Exercise.Draw) ex.copy(ghost = progressOf(ex.target.char).score(Skill.DRAW_GUIDED) < GHOST_UNTIL) else ex
     }
   }
@@ -190,10 +196,11 @@ class SessionBuilder(
     return stageQuestion(stage, pool)
   }
 
-  private fun stageQuestion(stage: Stage, pool: List<Kana>): Exercise {
+  /** [pool] gives the options and words; the question is about one of [targets]. */
+  private fun stageQuestion(stage: Stage, pool: List<Kana>, targets: List<Kana> = pool): Exercise {
     val skill = stage.skill
     // Combinations like きゃ aren't drawn, so the drawing stages only use single kana.
-    val candidates = if (stage == Stage.TRACE || stage == Stage.DRAW) pool.filter { it.drawable }.ifEmpty { pool } else pool
+    val candidates = if (stage == Stage.TRACE || stage == Stage.DRAW) targets.filter { it.drawable }.ifEmpty { targets } else targets
     val target = focus.due(candidates.map { it.char }, lastStageTarget?.char, question)?.let { c -> candidates.first { it.char == c } }
       ?: weighted(candidates.filter { it != lastStageTarget }.ifEmpty { candidates }) { (1.1f - progressOf(it.char).score(skill)) * focus.boost(it.char) }
     lastStageTarget = target
@@ -201,7 +208,7 @@ class SessionBuilder(
       Stage.KANA_TO_ROMAJI -> Exercise.Choice(target, options(target, pool, byRomaji = true), ChoiceMode.KANA_TO_ROMAJI)
       Stage.ROMAJI_TO_KANA -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.ROMAJI_TO_KANA)
       Stage.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
-      Stage.PAIRS -> pairs(pool)
+      Stage.PAIRS -> pairs(targets.takeIf { it.size >= 3 } ?: pool)
       Stage.TYPE -> Exercise.TypeSequence(listOf(target))
       Stage.WORDS -> word(pool)
       Stage.LONG_RUN -> longRun(pool)
@@ -212,9 +219,11 @@ class SessionBuilder(
 
   private fun single(target: Kana, pool: List<Kana>, justIntroduced: Boolean): Exercise {
     val p = progressOf(target.char)
+    // Past the choice line a kana skips the easy kana → romaji / romaji → kana questions (S-025).
+    val easyOk = known(target) < CHOICE_UNTIL
     val unlocked = buildList {
-      add(Skill.RECOGNIZE)
-      if (justIntroduced || p.score(Skill.RECOGNIZE) >= 0.3f) { add(Skill.RECALL); add(Skill.TYPE) }
+      if (easyOk) add(Skill.RECOGNIZE)
+      if (justIntroduced || !easyOk || p.score(Skill.RECOGNIZE) >= 0.3f) { if (easyOk) add(Skill.RECALL); add(Skill.TYPE) }
       if (listeningAvailable && p.score(Skill.RECOGNIZE) >= 0.5f) add(Skill.LISTEN)
     }
     val skill = weighted(unlocked) { (1.05f - p.score(it)) * it.weight }
@@ -226,6 +235,9 @@ class SessionBuilder(
       Skill.DRAW_GUIDED, Skill.DRAW -> Exercise.Draw(target, ghost = p.score(Skill.DRAW_GUIDED) < GHOST_UNTIL)
     }
   }
+
+  /** Kana still under the choice line: the ones that get the easy multiple-choice questions (S-025). */
+  fun easy(pool: List<Kana>): List<Kana> = pool.filter { known(it) < CHOICE_UNTIL }
 
   private fun pairs(pool: List<Kana>): Exercise.Pairs {
     // じ and ぢ (and ず/づ) are both read the same, so a pair set never has two with one reading.
@@ -290,6 +302,10 @@ class SessionBuilder(
     const val DEFAULT_LENGTH = Tuning.DEFAULT_LENGTH
     val LENGTHS = Tuning.LESSON_LENGTHS
     const val GHOST_UNTIL = Tuning.GHOST_UNTIL
+    const val CHOICE_UNTIL = Tuning.CHOICE_UNTIL
+
+    /** The easy multiple-choice question types a kana stops getting past [CHOICE_UNTIL]. Listening isn't one: it trains hearing. */
+    val EASY_STAGES = setOf(Stage.KANA_TO_ROMAJI, Stage.ROMAJI_TO_KANA, Stage.PAIRS)
 
     /** Longer sessions spread over a few more kana so they don't get repetitive. */
     fun poolSizeFor(length: Int) = (length / 5).coerceIn(Tuning.IN_PROGRESS, maxOf(Tuning.IN_PROGRESS, Tuning.MAX_POOL))

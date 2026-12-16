@@ -100,13 +100,13 @@ class LessonViewModel(
   fun record(kana: Kana, skill: Skill, correct: Boolean) {
     kanaAnswered++; if (correct) kanaRight++
     if (kana.char !in asked) asked += kana.char
-    repo.record(kana.char, skill, correct)
+    repo.record(kana, skill, correct)
     builder.noteAnswer(kana, correct)
     score(correct)
   }
 
   fun recordDrawing(kana: Kana, skill: Skill, match: StrokeMatch) {
-    repo.record(kana.char, skill, match.passed, Scoring.drawingTarget(match.score))
+    repo.record(kana, skill, match.passed, Scoring.drawingTarget(match.score))
     builder.noteAnswer(kana, match.passed)
     score(match.passed)
   }

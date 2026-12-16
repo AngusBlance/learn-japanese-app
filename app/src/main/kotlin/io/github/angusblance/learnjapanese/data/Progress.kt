@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese.data
 
+import io.github.angusblance.learnjapanese.Tuning
 import kotlinx.serialization.Serializable
 
 /**
@@ -56,6 +57,22 @@ data class KanaProgress(val skills: Map<Skill, SkillStat> = emptyMap()) {
   /** One answer, scored by [MasteryEngine]. [quality] (0..1) grades answers like drawings. */
   fun record(skill: Skill, correct: Boolean, now: Long, quality: Float? = null): KanaProgress =
     copy(skills = skills + (skill to MasteryEngine.update(stat(skill), correct, now, quality)))
+
+  /**
+   * One answer on [kana] (S-025). Once it's past [Tuning.CHOICE_UNTIL] it no longer gets the easy
+   * Reading/Recall questions, so typing it also counts as reading it and drawing it from memory as
+   * recalling it; otherwise those scores would freeze and its % could never reach 100.
+   */
+  fun record(kana: Kana, skill: Skill, correct: Boolean, now: Long, quality: Float? = null): KanaProgress {
+    val also = HARDER_FORM_OF[skill]?.takeIf { overallFor(kana) >= Tuning.CHOICE_UNTIL && it in kana.skills }
+    val once = record(skill, correct, now, quality)
+    return if (also == null) once else once.record(also, correct, now, quality)
+  }
+
+  companion object {
+    /** Typing is harder reading; drawing from memory is harder recall. */
+    val HARDER_FORM_OF = mapOf(Skill.TYPE to Skill.RECOGNIZE, Skill.DRAW to Skill.RECALL)
+  }
 }
 
 object Scoring {

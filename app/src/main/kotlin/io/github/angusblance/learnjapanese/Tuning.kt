@@ -28,6 +28,12 @@ object Tuning {
   const val DEFAULT_LENGTH = 20
   /** Tracing score at which the ghost guide is dropped and you draw from memory. */
   const val GHOST_UNTIL = 0.5f
+  /**
+   * % known (0..1) at which a kana stops getting the easy multiple-choice questions (kana → romaji,
+   * romaji → kana, Pairs) in Mixed lessons and gets typing/listening/drawing instead (S-025). They
+   * come back if it drops below. Stages mode ignores this.
+   */
+  const val CHOICE_UNTIL = 0.6f
   /** In a reading run, about one piece in this many is a real word. */
   const val RUN_WORD_EVERY = 10
 
