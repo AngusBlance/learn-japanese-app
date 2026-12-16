@@ -32,3 +32,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-024](S-024-mastery-engine.md) | Mastery engine: streak boosts, multiplying penalties for wrong answers, re-asking missed kana in a lesson | merged (PR #7) | `feat/reading-runs` |
 | [S-025](S-025-questions-by-mastery.md) | Questions fit how well you know a kana: easy kana ↔ romaji choices only while learning, back when you slip | merged (PR #7) | `feat/reading-runs` |
 | [S-026](S-026-reading-runs.md) | Reading runs: a one-tap mode that streams kana to type, no stop between them | merged (PR #7) | `feat/reading-runs` |
+| [S-027](S-027-performance-tracking.md) | Track speed and size across releases: APK size and timings of each step, compared with the last few releases | backlog | - |
