@@ -75,4 +75,23 @@ class StagesTest {
     assertFalse(Stage.PAIRS in Stage.forLesson(poolSize = 1, listeningAvailable = true))
     assertFalse(Stage.LISTEN in Stage.forLesson(poolSize = 5, listeningAvailable = false))
   }
+
+  @Test fun `the words stage doesn't repeat one word over and over`() {
+    // Only な and つ started: なつ is the only word, so it takes turns with short typing runs.
+    val onlyNatsu = mapOf("な" to started, "つ" to started)
+    val b = SessionBuilder(Hiragana, { onlyNatsu[it] ?: io.github.angusblance.learnjapanese.data.KanaProgress() }, false, kotlin.random.Random(1))
+    val pool = listOf(Hiragana["な"], Hiragana["つ"])
+    val asked = List(10) { (b.stageExercise(Stage.WORDS, pool) as Exercise.TypeSequence).meaning }
+    assertTrue("$asked", asked.zipWithNext().none { (a, c) -> a != null && a == c })
+    assertTrue("$asked", asked.count { it == "summer" } in 4..6)
+    // With more kana started, words can use them too, and none comes back within 5.
+    val many = Hiragana.basic.associate { it.char to started }
+    val b2 = SessionBuilder(Hiragana, { many[it] ?: io.github.angusblance.learnjapanese.data.KanaProgress() }, false, kotlin.random.Random(2))
+    val words = List(30) { (b2.stageExercise(Stage.WORDS, pool) as Exercise.TypeSequence).chars.joinToString("") { it.char } }
+    words.windowed(6).forEach { w -> assertEquals("$w", 6, w.toSet().size) }
+  }
+
+  private val started = io.github.angusblance.learnjapanese.data.KanaProgress(
+    mapOf(io.github.angusblance.learnjapanese.data.Skill.RECOGNIZE to io.github.angusblance.learnjapanese.data.SkillStat(0.5f, 3, 2)),
+  )
 }

@@ -39,6 +39,8 @@ object Tuning {
   const val CHOICE_UNTIL = 0.6f
   /** In a reading run, about one piece in this many is a real word. */
   const val RUN_WORD_EVERY = 10
+  /** A word question doesn't repeat a word until this many others have come (fewer if there aren't that many). */
+  const val WORD_NO_REPEAT = 5
 
   // ---- Scoring (MasteryEngine, S-024) ----
   // right: s + G(1 − s), G = min(BASE_GAIN × (1 + STREAK_BOOST × rights in a row), MAX_GAIN)
