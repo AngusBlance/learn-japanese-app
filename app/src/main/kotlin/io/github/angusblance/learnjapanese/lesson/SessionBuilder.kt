@@ -213,8 +213,11 @@ class SessionBuilder(
     return Exercise.TypeSequence(chars, meaning = w.meaning)
   }
 
-  private fun longRun(pool: List<Kana>, size: Int = 8): Exercise =
-    Exercise.TypeSequence(List(size) { pickWeak(pool, avoid = null) })
+  /** Kana to type in a row, never the same one twice running (a missed kana is boosted, so it would pile up). */
+  private fun longRun(pool: List<Kana>, size: Int = 8): Exercise {
+    var last: Kana? = null
+    return Exercise.TypeSequence(List(size) { pickWeak(pool, avoid = last).also { last = it } })
+  }
 
   /**
    * 4 options including [target]: pool characters first, then look-alikes from the same table
