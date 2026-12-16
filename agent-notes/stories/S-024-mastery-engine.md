@@ -61,9 +61,9 @@ Update rule, replacing the flat `Scoring.next`:
 - **Wrong**: `loss = BASE_LOSS * MISS_MULTIPLIER^misses`, capped at `MAX_LOSS`; `score -= loss * score`; `misses++`, `streak = 0`; if score was ≥ KNOWN before, `lapses++`.
 - Graded drawings: below the pass mark counts as wrong (loss scaled by how bad), above as right with q = `drawingTarget(similarity)`.
 
-Starting numbers to tune (put them in one `MasteryParams` data class): `BASE_GAIN 0.20, STREAK_BOOST 0.25, MAX_GAIN 0.5, BASE_LOSS 0.25, MISS_MULTIPLIER 1.6, MAX_LOSS 0.7`. Worked examples to check in tests (fill in the real numbers once tuned):
-- New kana, right ×5 in a row: 0 → 20% → ~42% → ~65% → ~84% → ~95% (fast when you're on a roll).
-- Known at 100%, wrong once: → 75%; wrong again: → 75% × (1 − 0.40) = 45%; a third: → ~20% (the multiplying penalty the owner asked for).
+Starting numbers to tune (put them in one `MasteryParams` data class): `BASE_GAIN 0.20, STREAK_BOOST 0.25, MAX_GAIN 0.5, BASE_LOSS 0.25, MISS_MULTIPLIER 1.6, MAX_LOSS 0.7`. Worked examples with these numbers (checked by hand; make them table-driven tests and update them when tuning):
+- New kana, right ×5 in a row: 0 → 20% → 40% → 58% → 73% → 84% (each right answer in a streak adds more).
+- Known at 100%, wrong once: → 75%; wrong again: → 75% × (1 − 0.40) = 45%; a third: → ~16% (the multiplying penalty the owner asked for).
 - 100%, wrong once then right ×3: recovers to ~90% (one slip isn't a disaster).
 Write these as table-driven unit tests so tuning is visible.
 
