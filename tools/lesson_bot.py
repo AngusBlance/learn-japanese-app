@@ -98,7 +98,7 @@ def choose(rows):
     wait_for("Pick kana")
     for label in rows:
         for _ in range(12):
-            xy = next((xy for xy, _, t in dump() if t == label and xy[0] < 150 and 800 < xy[1] < 2050), None)
+            xy = next((xy for xy, _, t in dump() if t == label and xy[0] < 150 and 600 < xy[1] < 2050), None)  # below the header
             if xy:
                 tap(xy)
                 break
@@ -117,9 +117,19 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
     def shot(name):
         subprocess.run(["android", "screen", "capture", "-o", str(shots / f"{name}.png")], capture_output=True, timeout=90)
 
-    for flag, title in (("--katakana", "カタカナ"), ("--hiragana", "ひらがな")):
-        if flag in sys.argv and find(dump(), title):
-            tap(find(dump(), title))
+    for flag, name in (("--katakana", "Katakana"), ("--hiragana", "Hiragana")):
+        picker = find(dump(), "ひらがな") or find(dump(), "カタカナ")  # the script menu button
+        if flag in sys.argv and picker:
+            tap(picker)
+            time.sleep(1)
+            for _ in range(10):  # the English name is only in the menu, once it has opened
+                item = find(dump(), name)
+                if item:
+                    tap(item)
+                    break
+                time.sleep(0.5)
+            else:
+                sys.exit(f"{name!r} not in the script menu")
             time.sleep(1)
     start = find(dump(), "Auto practice")
     if start and rows:

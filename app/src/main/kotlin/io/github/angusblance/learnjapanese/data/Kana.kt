@@ -3,7 +3,7 @@ package io.github.angusblance.learnjapanese.data
 /** Which table an item belongs to, in the order they're learnt. */
 enum class KanaGroup(val title: String) {
   BASIC("Basic"),
-  VOICED("Dakuten ゛ and handakuten ゜"),
+  VOICED("Dakuten and handakuten (が, ぱ)"),
   COMBO("Combinations"),
 }
 
