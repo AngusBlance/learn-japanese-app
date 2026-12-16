@@ -39,7 +39,7 @@ import org.junit.runner.RunWith
 class MlKitInkBenchTest {
   @Test fun markDataset() {
     val dir = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)!!
-    val inputs = dir.listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") || f.name.startsWith("voiced_") }.orEmpty()
+    val inputs = dir.listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") || f.name.startsWith("voiced_") || f.name.startsWith("katakana_") }.orEmpty()
     assumeTrue("no dataset pushed", inputs.isNotEmpty())
 
     val model = DigitalInkRecognitionModel.builder(DigitalInkRecognitionModelIdentifier.fromLanguageTag("ja")!!).build()

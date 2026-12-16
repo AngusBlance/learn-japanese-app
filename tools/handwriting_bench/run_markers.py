@@ -22,7 +22,7 @@ def main():
     data = Path(args.pop(0)) if args and args[0].endswith(".json") else HERE / "data/dataset.json"
     wanted = args or ["zinnia", "kanjicanvas", "dollar_p", "hanzi_writer", "ours_v2"]
     samples = json.loads(data.read_text())["samples"]
-    raw = json.loads((ROOT / "app/src/main/assets/strokes/hiragana.json").read_text())
+    raw = {k: v for f in ("hiragana", "katakana") for k, v in json.loads((ROOT / f"app/src/main/assets/strokes/{f}.json").read_text()).items()}
     ref = {k: [[(s[i], s[i + 1]) for i in range(0, len(s), 2)] for s in v] for k, v in raw.items()}
     OUT.mkdir(parents=True, exist_ok=True)
     suffix = "" if data.name == "dataset.json" else "." + data.stem

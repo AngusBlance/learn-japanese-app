@@ -14,6 +14,7 @@ import kotlinx.serialization.json.float
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import io.github.angusblance.learnjapanese.data.Scripts
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -77,23 +78,42 @@ class HandwritingRegressionTest {
     assertTrue("rejected $reject of bad drawings", reject >= 0.90f)    // measured 0.93-0.94 (look-alike kana get through)
   }
 
-  @Test fun `voiced kana (が…ぽ) are marked as fairly as the basic ones`() {
-    val voiced = Json.parseToJsonElement(data.resolve("voiced_seed7.json").readText()).jsonObject.getValue("samples").jsonArray.map {
+  /** Good drawings accepted and bad ones rejected by the app's judge, with ML Kit's recorded answers. */
+  private fun judged(dataset: String, recorded: String): Pair<Float, Float> {
+    val samples = Json.parseToJsonElement(data.resolve(dataset).readText()).jsonObject.getValue("samples").jsonArray.map {
       val o = it.jsonObject
       Sample(
         o.getValue("id").jsonPrimitive.content, o.getValue("target").jsonPrimitive.content, o.getValue("category").jsonPrimitive.content,
         strokes(o.getValue("strokes")), o.getValue("expect").jsonObject.getValue("should_pass").jsonPrimitive.boolean,
       )
     }
-    val read = Json.parseToJsonElement(data.resolve("recorded_mlkit_voiced_seed7.json").readText()).jsonArray.associate {
+    val read = Json.parseToJsonElement(data.resolve(recorded).readText()).jsonArray.associate {
       it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject.getValue("candidates").jsonArray.map { c -> c.jsonPrimitive.content }
     }
-    fun passed(s: Sample) = DrawingJudge.judge(StrokeMatcher.match(s.strokes, ref.getValue(s.target)), Hiragana[s.target], read.getValue(s.id)).passed
-    val good = voiced.filter { it.category in setOf("clean", "natural") }
-    val bad = voiced.filter { !it.shouldPass && it.category != "messy" }
-    val accept = good.count(::passed) / good.size.toFloat()
-    val reject = bad.count { !passed(it) } / bad.size.toFloat()
+    fun passed(s: Sample): Boolean {
+      val kana = Scripts.all.firstNotNullOf { sc -> sc.items.firstOrNull { it.char == s.target } }
+      return DrawingJudge.judge(StrokeMatcher.match(s.strokes, allRef.getValue(s.target)), kana, read.getValue(s.id)).passed
+    }
+    val good = samples.filter { it.category in setOf("clean", "natural") }
+    val bad = samples.filter { !it.shouldPass && it.category != "messy" }
+    return good.count(::passed) / good.size.toFloat() to bad.count { !passed(it) } / bad.size.toFloat()
+  }
+
+  private val allRef by lazy {
+    Scripts.shown.fold(emptyMap<String, List<io.github.angusblance.learnjapanese.data.Stroke>>()) { all, sc ->
+      all + StrokeData.parse(File("src/main/assets/${sc.strokeAsset}").readText())
+    }
+  }
+
+  @Test fun `voiced kana (が…ぽ) are marked as fairly as the basic ones`() {
+    val (accept, reject) = judged("voiced_seed7.json", "recorded_mlkit_voiced_seed7.json")
     assertTrue("accepted $accept of good voiced drawings", accept >= 0.93f)  // measured 0.956
     assertTrue("rejected $reject of bad voiced drawings", reject >= 0.95f)   // measured 0.973
+  }
+
+  @Test fun `katakana are marked as fairly as hiragana`() {
+    val (accept, reject) = judged("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json")
+    assertTrue("accepted $accept of good katakana drawings", accept >= 0.93f)  // measured 0.953
+    assertTrue("rejected $reject of bad katakana drawings", reject >= 0.94f)   // measured 0.965
   }
 }

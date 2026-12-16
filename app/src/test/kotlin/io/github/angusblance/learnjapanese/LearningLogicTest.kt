@@ -95,7 +95,7 @@ class LearningLogicTest {
   }
 
   @Test fun `word list only uses basic hiragana`() {
-    Words.all.forEach { w -> assertTrue(w.kana, Hiragana.split(w.kana)?.all { it.group == KanaGroup.BASIC } == true) }
+    Words.hiragana.forEach { w -> assertTrue(w.kana, Hiragana.split(w.kana)?.all { it.group == KanaGroup.BASIC } == true) }
   }
 
   @OptIn(ExperimentalCoroutinesApi::class)

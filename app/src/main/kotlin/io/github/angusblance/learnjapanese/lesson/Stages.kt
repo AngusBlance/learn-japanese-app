@@ -1,6 +1,7 @@
 package io.github.angusblance.learnjapanese.lesson
 
 import io.github.angusblance.learnjapanese.data.ScriptId
+import io.github.angusblance.learnjapanese.data.Skill
 import kotlinx.serialization.Serializable
 
 /**
@@ -8,16 +9,18 @@ import kotlinx.serialization.Serializable
  * [StagePoints.TARGET] points; every answered item scores +[StagePoints.RIGHT] or
  * −[StagePoints.WRONG] (never below 0). The lesson ends when every stage is cleared.
  */
-enum class Stage(val title: String) {
-  KANA_TO_ROMAJI("Kana → romaji"),
-  ROMAJI_TO_KANA("Romaji → kana"),
-  PAIRS("Pairs"),
-  TYPE("Type the romaji"),
-  WORDS("Type words"),
-  LONG_RUN("Type long runs"),
-  LISTEN("Sound → kana"),
-  TRACE("Trace"),
-  DRAW("Draw from memory");
+enum class Stage(val title: String, val skill: Skill) {
+  KANA_TO_ROMAJI("Kana → romaji", Skill.RECOGNIZE),
+  ROMAJI_TO_KANA("Romaji → kana", Skill.RECALL),
+  PAIRS("Pairs", Skill.RECOGNIZE),
+  TYPE("Type the romaji", Skill.TYPE),
+  WORDS("Type words", Skill.TYPE),
+  LONG_RUN("Type long runs", Skill.TYPE),
+  LISTEN("Sound → kana", Skill.LISTEN),
+  TRACE("Trace", Skill.DRAW_GUIDED),
+  DRAW("Draw from memory", Skill.DRAW);
+
+  val drawing: Boolean get() = this == TRACE || this == DRAW
 
   companion object {
     /**
@@ -46,6 +49,19 @@ object StagePoints {
     if (correct) minOf(TARGET, points + RIGHT) else maxOf(0, points - WRONG)
 }
 
-/** How a lesson runs: a fixed number of mixed questions, or stages until all are cleared, in [script]. */
+/**
+ * How a lesson runs: a fixed number of mixed questions, or stages until all are cleared, in
+ * [script], using only the question [types] the learner picked (all by default; S-020).
+ */
 @Serializable
-data class LessonOptions(val length: Int, val stages: Boolean, val script: ScriptId = ScriptId.HIRAGANA)
+data class LessonOptions(
+  val length: Int,
+  val stages: Boolean,
+  val script: ScriptId = ScriptId.HIRAGANA,
+  val types: Set<Stage> = Stage.entries.toSet(),
+) {
+  val custom: Boolean get() = types != Stage.entries.toSet()
+
+  /** Only drawing questions: lessons then use kana that can be drawn (not きゃ-style). */
+  val drawingOnly: Boolean get() = types.isNotEmpty() && types.all { it.drawing }
+}

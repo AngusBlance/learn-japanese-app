@@ -1,6 +1,7 @@
 package io.github.angusblance.learnjapanese
 
 import io.github.angusblance.learnjapanese.data.Pt
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.StrokeData
 import io.github.angusblance.learnjapanese.lesson.StrokeMatcher
 import java.io.File
@@ -25,13 +26,13 @@ import org.junit.Test
  */
 class HandwritingBenchTest {
   @Test fun `mark the handwriting bench dataset`() {
-    val datasets = File("../tools/handwriting_bench/data").listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") || f.name.startsWith("voiced_") }
+    val datasets = File("../tools/handwriting_bench/data").listFiles { f -> f.name == "dataset.json" || f.name.startsWith("holdout_") || f.name.startsWith("voiced_") || f.name.startsWith("katakana_") }
     assumeTrue("no dataset", !datasets.isNullOrEmpty())
     datasets!!.forEach { mark(it) }
   }
 
   private fun mark(dataset: File) {
-    val ref = StrokeData.parse(File("src/main/assets/${Hiragana.strokeAsset!!}").readText())
+    val ref = Scripts.shown.fold(emptyMap<String, List<io.github.angusblance.learnjapanese.data.Stroke>>()) { all, s -> all + StrokeData.parse(File("src/main/assets/${s.strokeAsset!!}").readText()) }
     val samples = Json.parseToJsonElement(dataset.readText()).jsonObject.getValue("samples").jsonArray
     val out = buildJsonArray {
       samples.forEach { el ->

@@ -1,6 +1,7 @@
 package io.github.angusblance.learnjapanese
 
 import io.github.angusblance.learnjapanese.data.KanaGroup
+import io.github.angusblance.learnjapanese.data.KanaScript
 import io.github.angusblance.learnjapanese.data.ScriptId
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.StrokeData
@@ -50,11 +51,29 @@ class ScriptsTest {
   }
 
   @Test fun `a script without strokes or words skips those stages, and lessons still build`() {
-    val stages = Stage.forLesson(5, true, drawable = katakana.hasStrokes, hasWords = katakana.words.isNotEmpty())
+    val bare = KanaScript(ScriptId.KATAKANA, "カタカナ", null, emptyList(), Scripts::toKatakana)
+    val stages = Stage.forLesson(5, true, drawable = bare.hasStrokes, hasWords = bare.words.isNotEmpty())
     assertTrue(Stage.TRACE !in stages && Stage.DRAW !in stages && Stage.WORDS !in stages)
-    val b = SessionBuilder(katakana, { io.github.angusblance.learnjapanese.data.KanaProgress() }, true)
+    val b = SessionBuilder(bare, { io.github.angusblance.learnjapanese.data.KanaProgress() }, true)
     val pool = b.autoPool()
     assertEquals("ア", pool.first().char)
     stages.forEach { b.stageExercise(it, pool) }
+  }
+
+  @Test fun `katakana is shown, with its own strokes and words`() {
+    assertTrue(katakana in Scripts.shown)
+    val strokes = StrokeData.parse(File("src/main/assets/${katakana.strokeAsset}").readText())
+    // Counts from the standard stroke order, including the classic look-alikes.
+    mapOf("シ" to 3, "ツ" to 3, "ソ" to 2, "ン" to 2, "ネ" to 4, "ホ" to 4, "ロ" to 3, "ヲ" to 3, "セ" to 2, "ガ" to 4, "パ" to 3)
+      .forEach { (c, n) -> assertEquals(c, n, strokes.getValue(c).size) }
+    // Every word splits into katakana items (no ー), and a lesson on the か row can type カメラ-style words.
+    katakana.words.forEach { assertTrue(it.kana, katakana.split(it.kana) != null) }
+    assertEquals(listOf("シャ", "ツ"), katakana.split("シャツ")?.map { it.char })
+  }
+
+  @Test fun `katakana judging only counts katakana readings`() {
+    // ML Kit's Japanese model also knows kanji: ロ often comes back as 口 (mouth), カ as 力 (power).
+    assertEquals("ロ", io.github.angusblance.learnjapanese.lesson.DrawingJudge.topKana(listOf("口", "ロ", "ろ"), katakana))
+    assertEquals("カ", io.github.angusblance.learnjapanese.lesson.DrawingJudge.topKana(listOf("力", "か", "カ"), katakana))
   }
 }

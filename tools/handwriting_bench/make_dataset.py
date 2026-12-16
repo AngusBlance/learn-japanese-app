@@ -47,8 +47,8 @@ LOOKALIKES = {
 Pt = tuple[float, float]
 
 
-def load_kanjivg() -> dict[str, list[list[Pt]]]:
-    raw = json.loads(STROKES.read_text())
+def load_kanjivg(path=STROKES) -> dict[str, list[list[Pt]]]:
+    raw = json.loads(path.read_text())
     return {k: [[(s[i], s[i + 1]) for i in range(0, len(s), 2)] for s in v] for k, v in raw.items()}
 
 
@@ -188,28 +188,39 @@ def rounded(strokes):
 
 
 # The app's kana table (tools/kana_table.json, written by KanaTableExportTest).
-TABLE = [k for k in json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8")) if k["script"] == "hiragana"]
+ALL = json.loads((ROOT / "tools/kana_table.json").read_text(encoding="utf-8"))
+TABLE = [k for k in ALL if k["script"] == "hiragana"]
 BASIC = "".join(k["char"] for k in TABLE if k["group"] == "basic")
-ITEM = {k["char"]: k for k in TABLE}
+ITEM = {k["char"]: k for k in ALL}  # every script: characters never repeat across scripts
+
+# Katakana pairs people mix up: mostly the same strokes in another direction or slant.
+KATA_LOOKALIKES = {
+    "シ": "ツミ", "ツ": "シソ", "ソ": "ンリツ", "ン": "ソシ", "ク": "タケワ", "タ": "クヌ", "ワ": "ウフク",
+    "ウ": "ワフ", "フ": "ヌワ", "ヌ": "スフメ", "ス": "ヌ", "メ": "ナヌ", "ナ": "メチ", "チ": "テナ",
+    "テ": "チ", "コ": "ユロ", "ユ": "コヨ", "ロ": "コ", "ヨ": "ユ", "エ": "ユ", "ケ": "クナ", "ノ": "ソ",
+    "リ": "ソ", "マ": "ム", "ム": "マ", "ア": "マ", "ヤ": "セ", "セ": "ヤ", "ル": "レ", "レ": "ル",
+    "ハ": "ル", "ヘ": "ハ", "ホ": "オ", "オ": "ホ", "キ": "サ", "サ": "キ", "ヲ": "ラ", "ラ": "ヲ",
+}
 
 
 def voiced_lookalikes(kana):
-    """が → か (marks left off), ぎ/ぐ (same row); ぱ → ば (the other mark) and は."""
+    """が → か (marks left off), ぎ/ぐ (same row); ぱ → ば (the other mark) and は. Same for katakana."""
     k = ITEM[kana]
+    same = [o for o in ALL if o["script"] == k["script"]]
     if k["row"] == "PA":
-        ba = next(o["char"] for o in TABLE if o["row"] == "BA" and o["column"] == k["column"])
+        ba = next(o["char"] for o in same if o["row"] == "BA" and o["column"] == k["column"])
         return ba + k["base"]
-    row = [o["char"] for o in TABLE if o["row"] == k["row"] and o["char"] != kana]
+    row = [o["char"] for o in same if o["row"] == k["row"] and o["char"] != kana]
     return k["base"] + "".join(row)[:2]
 
 
-def main(seed=7, voiced=False):
+def main(seed=7, voiced=False, katakana=False):
     rng = random.Random(seed)
-    every = kvg_all = load_kanjivg()
+    every = kvg_all = load_kanjivg(STROKES.with_name("katakana.json") if katakana else STROKES)
     # The basic dataset must stay byte-for-byte the same (ML Kit's answers for it are recorded),
-    # so it only ever sees the basic 46, whatever else the stroke asset holds.
-    kvg = {k: v for k, v in every.items() if (k not in BASIC) == voiced}
-    lookalike_pool = every if voiced else kvg
+    # so it only ever sees the basic 46, whatever else the stroke asset holds. Katakana: all 71.
+    kvg = every if katakana else {k: v for k, v in every.items() if (k not in BASIC) == voiced}
+    lookalike_pool = every if voiced or katakana else kvg
     samples = []
 
     def add(kana, cat, strokes, readable, order_ok=True, dir_ok=True, count_ok=True, drawn=None):
@@ -231,7 +242,7 @@ def main(seed=7, voiced=False):
         if n >= 2:
             # Swapping only the two dakuten ticks isn't counted as wrong order (the app doesn't check it),
             # so voiced kana always swap at least one stroke of the plain kana. Basic kana: marks = 0, as before.
-            marks = len(ref) - len(kvg_all[ITEM[kana]["base"]]) if voiced else 0
+            marks = len(ref) - len(kvg_all[ITEM[kana]["base"]]) if ITEM[kana]["base"] and (voiced or katakana) else 0
             for _ in range(2):
                 d = distort(ref, rng, 1)
                 i = rng.randrange(min(n - 1, n - marks))
@@ -248,15 +259,18 @@ def main(seed=7, voiced=False):
         d = distort(ref, rng, 1)
         d.insert(rng.randrange(n + 1), stray(rng))
         add(kana, "extra", d, False, count_ok=False)
-        others = list(voiced_lookalikes(kana) if voiced else LOOKALIKES.get(kana, ""))
+        if ITEM[kana]["base"] and (voiced or katakana):
+            others = list(voiced_lookalikes(kana))
+        else:
+            others = list((KATA_LOOKALIKES if katakana else LOOKALIKES).get(kana, ""))
         others = [o for o in others if o in lookalike_pool] + rng.sample([k for k in kvg if k != kana], 3)
         for other in others[:3]:
             add(kana, "wrong_kana", distort(lookalike_pool[other], rng, 1), False, drawn=other)
 
-    for s in [] if voiced else json.loads(OWNER.read_text())["samples"]:
+    for s in [] if voiced or katakana else json.loads(OWNER.read_text())["samples"]:
         add(s["target"], "owner", [resample([tuple(p) for p in st], max(8, int(length([tuple(p) for p in st]) / 1.8))) for st in s["strokes"]], True)
 
-    out = OUT.with_name(f"voiced_seed{seed}.json") if voiced else OUT if seed == 7 else OUT.with_name(f"holdout_seed{seed}.json")
+    out = OUT.with_name(f"katakana_seed{seed}.json") if katakana else OUT.with_name(f"voiced_seed{seed}.json") if voiced else OUT if seed == 7 else OUT.with_name(f"holdout_seed{seed}.json")
     out.write_text(json.dumps(dict(seed=seed, canvas=109, samples=samples), ensure_ascii=False, separators=(",", ":")))
     cats = {}
     for s in samples:
@@ -265,4 +279,5 @@ def main(seed=7, voiced=False):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 7, voiced="--voiced" in sys.argv)
+    main(int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else 7, voiced="--voiced" in sys.argv,
+         katakana="--katakana" in sys.argv)
