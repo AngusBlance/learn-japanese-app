@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress (round 1: daily review) |
+| **Status** | awaiting sign-off (round 1: daily review) |
 | **Branch** | `feat/daily-review` (from `main`) |
-| **PR** | - |
+| **PR** | [#16](https://github.com/AngusBlance/learn-japanese-app/pull/16) |
 | **Related** | S-028 (card weights and rest: the schedule this reads), S-007 (Words tab), S-009 (Progress tab), S-011, S-012 |
 
 ## Goal
@@ -83,14 +83,14 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 ## Checklist
 
 - [x] Flesh out this story (scope, checklist); open question answered with the recommendation overnight
-- [ ] `lesson/Review.kt`: due dates, due cards in order, the review queue; unit tests with fixed clocks and seeded `Random` (`DailyReviewTest`)
-- [ ] Kana review lesson (`LessonOptions.review`, `SessionBuilder.reviewLesson`), falls back to Auto when nothing is due
-- [ ] Words review (`PhraseReview`, `PhraseSession`)
-- [ ] Review rows on the Kana and Words tabs
-- [ ] Golden snapshot unchanged (Auto, Stages, custom lessons untouched) (`GoldenBehaviourTest`)
-- [ ] Emulator (`emulator-test` skill): the row and a review played with `tools/lesson_bot.py --review`, at default and large text (font scale 1.3, density 480)
-- [ ] Docs: `CLAUDE.md` (`lesson/` bullet), glossary ("due", "review"), `decisions.md`
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] `lesson/Review.kt`: due dates, due cards in order, the review queue; unit tests with fixed clocks and seeded `Random` (`DailyReviewTest`)
+- [x] Kana review lesson (`LessonOptions.review`, `SessionBuilder.reviewLesson`), falls back to Auto when nothing is due
+- [x] Words review (`PhraseReview`, `PhraseSession`)
+- [x] Review rows on the Kana and Words tabs
+- [x] Golden snapshot unchanged (Auto, Stages, custom lessons untouched) (`GoldenBehaviourTest`)
+- [x] Emulator (`emulator-test` skill): the row and a review played with `tools/lesson_bot.py --review`, at default and large text (font scale 1.3, density 480)
+- [x] Docs: `CLAUDE.md` (`lesson/` bullet), glossary ("due", "review"), `decisions.md`
+- [x] Tests and lint pass (no new lint warnings)
 - [ ] Round 2 (later): opt-in daily reminder (WorkManager + notification permission), note quizzes (S-012) once they exist
 
 ### Sign-off (every story; do not remove)
@@ -98,7 +98,7 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 - [ ] Everything above is ticked, and the whole test suite and lint pass
 - [ ] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
+- [x] Branch pushed and PR open, **not merged**
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
@@ -107,3 +107,8 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 
 - 2026-12-15: Stub written while setting up stories.
 - 2026-12-18: Round 1 grounded in the code (S-028 schedule, Words tab) and planned; building on `feat/daily-review`.
+- 2026-12-18: Built. `DailyReviewTest` (15 tests, fixed clocks, seeded Random) green; golden snapshot and `PhrasesTest` unchanged; lint has only the 3 known warnings.
+- 2026-12-18: First queue version took cards strictly in order and bunched one kana's last cards at the end (あ あ in a row); now the item with the most cards left goes next, never the same twice if avoidable.
+- 2026-12-18: Muting mid-review left a due Listening card as a sound question you can't hear; it's now asked as Recall and stays due.
+- 2026-12-18: Emulator (shared, under the lock; emulator progress shifted 4 days back, then restored): the line at default and large text (font 1.3, density 480) on Kana and Words; `lesson_bot.py --hiragana --review --perfect` played a 20-card review (+3 re-asks of listening misses: the bot can't hear), "Review done", 3 left due after it (more than 20 were due); a katakana review (3 cards) left "Nothing to review today ✓"; a Words review opened at 1 / 5. The bot drew hiragana を for katakana ヲ without `--katakana` (old bot limit, not this story). Screenshots in `/data/android-dev/worktrees/s010-shots/`.
+- 2026-12-18: PR #16 opened, not merged; awaiting the owner's sign-off.
