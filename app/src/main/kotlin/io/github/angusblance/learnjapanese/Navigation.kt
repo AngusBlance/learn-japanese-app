@@ -9,6 +9,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.angusblance.learnjapanese.ui.HomeScreen
 import io.github.angusblance.learnjapanese.ui.lesson.LessonScreen
+import io.github.angusblance.learnjapanese.ui.words.PhraseLessonScreen
+import io.github.angusblance.learnjapanese.ui.words.SectionReadScreen
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import kotlinx.serialization.Serializable
 
@@ -20,15 +22,40 @@ import kotlinx.serialization.Serializable
  */
 @Serializable data class Lesson(val chars: List<String>, val options: LessonOptions, val session: Long = System.nanoTime()) : NavKey
 
+/** A Words section's Read page (S-007). */
+@Serializable data class WordReading(val sectionId: String) : NavKey
+
+/** A Words practice lesson for one section (S-007). */
+@Serializable data class WordLesson(val sectionId: String, val length: Int, val session: Long = System.nanoTime()) : NavKey
+
 @Composable
 fun MainNavigation() {
+  val app = androidx.compose.ui.platform.LocalContext.current.app
   val backStack = rememberNavBackStack(Home)
   NavDisplay(
     backStack = backStack,
     onBack = { backStack.removeLastOrNull() },
     entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
     entryProvider = entryProvider {
-      entry<Home> { HomeScreen(onStartLesson = { chars, options -> backStack.add(Lesson(chars, options)) }) }
+      entry<Home> {
+        HomeScreen(
+          onStartLesson = { chars, options -> backStack.add(Lesson(chars, options)) },
+          onReadWords = { backStack.add(WordReading(it)) },
+          onPractiseWords = { backStack.add(WordLesson(it, app.sessionLength)) },
+        )
+      }
+      entry<WordReading> { key ->
+        SectionReadScreen(key.sectionId, onClose = { backStack.removeLastOrNull() }, onPractise = {
+          backStack.removeLastOrNull(); backStack.add(WordLesson(key.sectionId, app.sessionLength))
+        })
+      }
+      entry<WordLesson> { key ->
+        PhraseLessonScreen(
+          key.sectionId, key.length,
+          onClose = { backStack.removeLastOrNull() },
+          onRestart = { backStack.removeLastOrNull(); backStack.add(WordLesson(key.sectionId, key.length)) },
+        )
+      }
       entry<Lesson> { key ->
         LessonScreen(
           chars = key.chars,

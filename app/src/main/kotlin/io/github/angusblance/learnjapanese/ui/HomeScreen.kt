@@ -28,6 +28,7 @@ import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
 import io.github.angusblance.learnjapanese.ui.progress.ProgressScreen
+import io.github.angusblance.learnjapanese.ui.words.WordsScreen
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 enum class Tab(val glyph: String, val label: String) {
@@ -35,7 +36,7 @@ enum class Tab(val glyph: String, val label: String) {
 }
 
 @Composable
-fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
+fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   val app = LocalContext.current.app
   var script by rememberSaveable { mutableStateOf(app.script) }
@@ -64,7 +65,7 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit) {
         Tab.KANA -> key(script) {
           KanaScreen(Scripts[script], onScriptChange = { script = it; app.script = it }, onStartLesson = onStartLesson)
         }
-        Tab.WORDS -> Placeholder("言葉", "Words", "Vocabulary built from the kana you know.")
+        Tab.WORDS -> WordsScreen(onRead = onReadWords, onPractise = onPractiseWords)
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
         Tab.PROGRESS -> ProgressScreen(onRestored = { script = app.script })
       }

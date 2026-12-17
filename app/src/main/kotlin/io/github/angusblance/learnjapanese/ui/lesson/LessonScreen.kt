@@ -104,7 +104,7 @@ fun MuteButton(muted: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun FeedbackBanner(f: Feedback) {
+internal fun FeedbackBanner(f: Feedback) {
   Column(
     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
       .background(if (f.correct) Garden.MatchaSoft else Garden.HojichaSoft)

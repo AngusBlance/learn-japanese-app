@@ -44,6 +44,24 @@ def same_sound(kata: str) -> str:
     return kata.replace("ヂ", "ジ").replace("ヅ", "ズ").replace("ヲ", "オ")
 
 
+O_SOUNDS = set("オコソトノホモヨロヲゴゾドボポョ")
+E_SOUNDS = set("エケセテネヘメレゲゼデベペ")
+
+
+def long_vowels(kata: str) -> str:
+    """おう and えい are said as a long お and え (さよう → sayō), so ウ after an o-sound reads as オ
+    and イ after an e-sound as エ."""
+    out = []
+    for c in kata:
+        prev = out[-1] if out else ""
+        out.append("オ" if c == "ウ" and prev in O_SOUNDS else "エ" if c == "イ" and prev in E_SOUNDS else c)
+    return "".join(out)
+
+
+def particles(kata: str) -> str:
+    return kata.replace("ハ", "ワ").replace("ヘ", "エ")
+
+
 def reading(query: dict) -> str:
     """The katakana the engine is going to say, mora by mora."""
     return "".join(m["text"] for p in query["accent_phrases"] for m in p["moras"])
@@ -54,9 +72,12 @@ def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
     from how it's written (は as a particle "wa", for one); if so, ask again with the katakana,
     which is read literally."""
     q = json.loads(post(engine, "/audio_query", {"text": text, "speaker": speaker}))
-    want = same_sound(to_katakana(text))
+    want = same_sound(to_katakana(text)).replace(" ", "")
     got = same_sound(reading(q))
     if got == want:
+        return q, "as written"
+    # In a word or phrase, は and へ are often particles said "wa" and "e" (こんにちは), which is right.
+    if len(text) > 2 and long_vowels(particles(got)) == long_vowels(particles(want)):
         return q, "as written"
     q = json.loads(post(engine, "/audio_query", {"text": to_katakana(text), "speaker": speaker}))
     got2 = same_sound(reading(q))
@@ -71,6 +92,7 @@ def main() -> None:
     ap.add_argument("--speaker", type=int, required=True, help="VOICEVOX style id (see GET /speakers)")
     ap.add_argument("--speed", type=float, default=0.9, help="a little slower than normal, for learners")
     ap.add_argument("--bitrate", default="32k")
+    ap.add_argument("--force", action="store_true", help="remake clips that already exist")
     args = ap.parse_args()
 
     texts = json.loads(TEXTS.read_text())
@@ -79,6 +101,8 @@ def main() -> None:
     for text in texts:
         name = hashlib.sha1(text.encode()).hexdigest()[:10] + ".ogg"
         index[text] = name
+        if (OUT / name).exists() and not args.force:
+            continue
         q, how = query_for(args.engine, args.speaker, text)
         if how != "as written":
             notes.append(f"{text}: {how}")
@@ -96,7 +120,7 @@ def main() -> None:
                        "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
                        "apad=pad_dur=0.08,loudnorm=I=-18:TP=-2:LRA=7",
                 "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", args.bitrate,
-                "-application", "voip", str(OUT / name),
+                "-application", "voip", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(OUT / name),
             ], check=True)
         print(f"{text} -> {name}", file=sys.stderr)
 
