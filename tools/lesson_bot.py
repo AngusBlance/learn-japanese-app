@@ -2,7 +2,10 @@
 """Plays kana lessons on a running emulator through the real UI, for end-to-end testing.
 
 Usage (with the app open on the Kana tab, Android tools on PATH):
-  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect] [--choose=z,d,ky]
+  tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--swap=ニ,に] [--perfect] [--choose=z,d,ky]
+
+--swap draws the listed kana with their first two strokes swapped, every time they come up (they
+should fail with "wrong order", S-031).
 
 --katakana switches the Kana tab to カタカナ first (--hiragana switches back).
 --choose picks whole rows by their row letter (e.g. "z" for ざ…, "ky" for きゃ…) with
@@ -72,10 +75,13 @@ def find(els, label):
     return next((xy for xy, _, t in els if t == label), None)
 
 
-def draw(bounds, char, reverse_first=False):
+def draw(bounds, char, reverse_first=False, swap_first_two=False):
     side = bounds[2] - bounds[0]
     cmds = []
-    for i, flat in enumerate(STROKES[char]):
+    strokes = list(STROKES[char])
+    if swap_first_two and len(strokes) >= 2:
+        strokes[0], strokes[1] = strokes[1], strokes[0]
+    for i, flat in enumerate(strokes):
         pts = [(bounds[0] + flat[j] * side / 109, bounds[1] + flat[j + 1] * side / 109) for j in range(0, len(flat), 2)]
         if reverse_first and i == 0:
             pts.reverse()
@@ -111,7 +117,7 @@ def choose(rows):
     wait_for("Close lesson")
 
 
-def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False, rows=None):
+def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False, rows=None, swap=()):
     seen, drawings, log = set(), 0, []
 
     def shot(name):
@@ -187,11 +193,13 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
             drawings += 1
             bounds = next(b for _, b, t in els if t == "Drawing area")
             rom = next(t for xy, _, t in els if t in ROMAJI and xy[1] < 800)
-            draw(bounds, kana_for(rom, els, drawable=True), reverse_first=reverse_second and drawings == 2)
+            kana = kana_for(rom, els, drawable=True)
+            draw(bounds, kana, reverse_first=reverse_second and drawings == 2, swap_first_two=kana in swap)
             time.sleep(0.5)
             tap(find(dump(), "Check"))
             time.sleep(1)
             shot(f"draw{drawings}-result")
+            log.append({"drew": kana + (" (strokes 1-2 swapped)" if kana in swap else ""), "result": [t for _, _, t in dump() if "%" in t or "order" in t or "backwards" in t][:3]})
         else:
             shot("unknown")
             log.append(("unknown screen", labels[:12]))
@@ -205,4 +213,5 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     args = [a for a in sys.argv[2:] if not a.startswith("--")]
     rows = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--choose=")), None)
-    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv, rows)
+    play(out, int(args[0]) if args else 1, "--reverse-second-drawing" in sys.argv, "--perfect" in sys.argv, rows,
+         next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--swap=")), []))
