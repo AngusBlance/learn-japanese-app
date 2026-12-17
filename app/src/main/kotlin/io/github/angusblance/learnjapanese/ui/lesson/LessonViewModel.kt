@@ -27,8 +27,10 @@ class LessonViewModel(
   val options: LessonOptions,
   listeningAvailable: Boolean,
   builder: SessionBuilder = SessionBuilder(Scripts[options.script], repo::get, listeningAvailable),
+  /** Asked before each new Mixed question, so muting mid-lesson stops listening questions. */
+  listeningNow: (() -> Boolean)? = null,
 ) : ViewModel() {
-  private val builder = builder
+  private val builder = builder.also { b -> listeningNow?.let { b.listeningNow = it } }
 
   /** The kana script this lesson is in (hiragana today; katakana with S-005). */
   val script = Scripts[options.script]

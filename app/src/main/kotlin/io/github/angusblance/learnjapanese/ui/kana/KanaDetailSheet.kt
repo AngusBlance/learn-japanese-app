@@ -77,7 +77,7 @@ fun KanaDetailSheet(
         }
         if (canSpeak) {
           FilledTonalIconButton(
-            onClick = { speaker.speak(kana.char) },
+            onClick = { speaker.play(kana.char) },
             modifier = Modifier.size(52.dp),
             colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Garden.MatchaSoft, contentColor = Garden.Moss),
           ) { Icon(painterResource(R.drawable.ic_volume), contentDescription = "Play sound") }

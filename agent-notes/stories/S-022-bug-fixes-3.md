@@ -37,6 +37,16 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
   - Cause: `ExerciseFactory.word` (before: `SessionBuilder.word`) only used words made entirely from the lesson's ~8 kana and picked one at random each time, with no memory. With few kana, なつ was often the only word that fit. The golden snapshot even had "house" twice in a row.
   - Fix (branch `fix/repeated-words`): words can use any kana you've started, as long as they include at least one of the lesson's kana; a word isn't asked again until up to `Tuning.WORD_NO_REPEAT` (5) others have been; with only one word available it takes turns with a short typing run. Test in `StagesTest`. PR #10; owner signed off 2026-12-16: "branch fix bug and just merge and update the apk".
 
+- **No sound on a Samsung tablet** (owner, 2026-12-17: "My tablet does not make noises from the app, my pixel does"; Galaxy Tab S6 SM-T860, Android 12, One UI 4.1.1):
+  - Cause: `data/Speaker.kt` used the phone's preferred speech engine only and asked it for `Locale.JAPANESE`. Samsung tablets default to Samsung's engine, which often has no Japanese voice or wants `ja_JP`. With no voice the app went quiet with no message and also dropped the listening questions. The engine started lazily on first use, so the first lesson could also start before it was ready.
+  - The owner asked for, 2026-12-17: "go to the default text to speach if it doesnt have googles one so samsung should work even without it. Also make it so that there is a voice for nearly every question for saying each character. Also add a mute button."
+  - Fix (branch `fix/speech-engine`):
+    - `Speaker` tries Google's engine, then the phone's default (e.g. Samsung's), then any other installed engine, asking each for `ja_JP` and then `ja`. It starts at app launch.
+    - No Japanese voice anywhere: the Kana screen shows a note with "Get a voice ›" (opens the text-to-speech settings) and looks again when you come back.
+    - Speech on every question type: "New kana!" cards on show, choices after the answer (and on the eye), Pairs on each match, typing per kana (a word is said whole at the end), drawings after checking, each kana in reading runs. Reading questions still wait for your answer, so the sound doesn't give it away.
+    - Mute button on the Kana header and the lesson bar, saved (`muted` in settings and backups). While muted the app's own speech stops and new Mixed questions leave out listening (`SessionBuilder.listeningNow`, also mid-lesson). Tapped speaker buttons still play.
+  - Checked: `MuteTest`; on the emulator, Google's engine found; Google disabled showed the note, re-enabled picked up the voice on return; a lesson made 52 speech requests across every type; muted, a lesson made 0 and had no listening questions; header fits at font scale 1.3 / density 480. Not checked: a real Samsung engine (none on the emulator).
+
 ## Checklist
 
 - [x] Reproduce the overlap on the emulator (font scale 1.3, larger display size)

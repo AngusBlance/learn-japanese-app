@@ -108,4 +108,6 @@ The key finding is that the app already has a single "no listening" switch. It's
 
 ## Context log
 
+- 2026-12-17: Most of this was built under S-022 (no sound on a Samsung tablet, branch `fix/speech-engine`). The owner asked for a mute button: it's on the Kana header and lesson bar, it's saved, it stops automatic speech (tapped speaker buttons still play), and new Mixed questions leave out listening while muted. That answers Q1 (quick toggle) and Q2 (mute automatic speech). Left: the Words practice (PR #11) needs to read `speaker.listening` once both are merged; Stages keeps a LISTEN stage chosen at lesson start.
+
 - 2026-12-16: Story written from the owner's request. Found that the lesson code already turns listening off when the phone has no Japanese voice (one `listening` flag from `Speaker.available` through `SessionBuilder`, `QuestionPicker`, `CardWeights.skills` and `Stage.forLesson`). Silent mode can reuse that flag, so the picker logic barely changes; the work is the setting, the UI and the automatic speech.

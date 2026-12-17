@@ -101,7 +101,9 @@ fun ChoiceExercise(
     ChoiceMode.ROMAJI_TO_KANA -> Skill.RECALL
     ChoiceMode.SOUND_TO_KANA -> Skill.LISTEN
   }
-  LaunchedEffect(Unit) { if (ex.mode == ChoiceMode.SOUND_TO_KANA) { delay(300); speaker.speak(ex.target.char) } }
+  // A listening question plays its sound; a "New kana!" card says the new kana. Other questions
+  // wait until you've answered, so the sound doesn't give the answer away.
+  LaunchedEffect(Unit) { if (ex.mode == ChoiceMode.SOUND_TO_KANA || ex.intro) { delay(300); speaker.speak(ex.target.char) } }
 
   fun choose(option: Kana) {
     if (answered) return
@@ -127,6 +129,7 @@ fun ChoiceExercise(
     }
     PromptHeader(prompt, onReveal = if (ex.intro || answered) null else ({
       revealed = true
+      speaker.speak(ex.target.char)
       record(ex.target, skill, false)
       complete(Feedback(false, ex.target.equation(), "Shown with the eye, so it counts as a miss"))
     }))
@@ -138,7 +141,7 @@ fun ChoiceExercise(
         ChoiceMode.KANA_TO_ROMAJI -> Text(ex.target.char, style = MaterialTheme.typography.displayLarge)
         ChoiceMode.ROMAJI_TO_KANA -> Text(ex.target.romaji, style = MaterialTheme.typography.displayLarge)
         ChoiceMode.SOUND_TO_KANA -> FilledTonalIconButton(
-          onClick = { speaker.speak(ex.target.char) },
+          onClick = { speaker.play(ex.target.char) },
           modifier = Modifier.size(96.dp),
           colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Garden.MatchaSoft, contentColor = Garden.Moss),
         ) { Icon(painterResource(R.drawable.ic_volume), "Play the sound again", Modifier.size(44.dp)) }
@@ -196,7 +199,7 @@ fun OptionButton(label: String, state: OptionState, modifier: Modifier = Modifie
 // ---------- Pairs: two columns, romaji on the left, kana on the right ----------
 
 @Composable
-fun PairsExercise(ex: Exercise.Pairs, record: Record, complete: Complete) {
+fun PairsExercise(ex: Exercise.Pairs, speaker: Speaker, record: Record, complete: Complete) {
   var left by remember { mutableStateOf<Kana?>(null) }
   var right by remember { mutableStateOf<Kana?>(null) }
   var wrongFlash by remember { mutableStateOf<Pair<Kana, Kana>?>(null) }
@@ -208,6 +211,7 @@ fun PairsExercise(ex: Exercise.Pairs, record: Record, complete: Complete) {
     val r = right ?: return
     if (l == r) {
       matched += l
+      speaker.speak(l.char)
       record(l, Skill.RECOGNIZE, l !in missed)
       if (matched.size == ex.kana.size) {
         complete(
@@ -257,7 +261,7 @@ fun PairsExercise(ex: Exercise.Pairs, record: Record, complete: Complete) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, complete: Complete) {
+fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, speaker: Speaker, record: Record, complete: Complete) {
   var pos by remember { mutableIntStateOf(0) }
   // Everything typed so far stays in the field; only the part after [consumed] is checked and shown.
   // Clearing the field from code after each kana put Gboard out of step with it, so a repeated
@@ -276,6 +280,8 @@ fun TypeExercise(ex: Exercise.TypeSequence, answered: Boolean, record: Record, c
     lastMiss = if (correct) null else kana
     consumed = field.text.length
     pos++
+    // Each kana is said as you finish it; a word is said whole at the end.
+    if (ex.meaning != null && pos == ex.chars.size) speaker.speak(ex.chars.joinToString("") { it.char }) else speaker.speak(kana.char)
     if (pos == ex.chars.size) {
       val misses = ex.chars.filterIndexed { i, _ -> !results[i] }.distinct()
       val title = if (ex.chars.size == 1) ex.chars[0].equation() else "${results.count { it }} of ${ex.chars.size}"

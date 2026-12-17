@@ -24,13 +24,18 @@ class LearnJapaneseApp : Application() {
   }
 
   val progress: ProgressRepository by lazy { ProgressRepository(File(filesDir, PROGRESS_FILE)) }
-  val speaker: Speaker by lazy { Speaker(this) }
+  /** Japanese voice; started at launch so the first lesson already knows whether it can ask listening questions. */
+  val speaker: Speaker by lazy {
+    val prefs = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE)
+    Speaker(this, prefs.getBoolean("muted", false)) { m -> prefs.edit { putBoolean("muted", m) } }
+  }
   /** ML Kit handwriting reader for drawing exercises; its model starts downloading at launch. */
   val handwriting: HandwritingReader by lazy { HandwritingReader() }
 
   override fun onCreate() {
     super.onCreate()
     handwriting.prepare()
+    speaker
   }
   /** How many questions a session has, chosen on the Kana screen. */
   var sessionLength: Int
@@ -77,6 +82,7 @@ class LearnJapaneseApp : Application() {
     "script" to script.name,
     "readingRun" to readingRun.toString(),
     "runLength" to runLength.code,
+    "muted" to speaker.muted.value.toString(),
   )
 
   /** Applies settings from a backup; unknown or unreadable values are skipped. */
@@ -88,6 +94,7 @@ class LearnJapaneseApp : Application() {
     settings["script"]?.let { n -> ScriptId.entries.firstOrNull { it.name == n } }?.let { script = it }
     settings["readingRun"]?.toBooleanStrictOrNull()?.let { readingRun = it }
     RunLength.parse(settings["runLength"])?.let { runLength = it }
+    settings["muted"]?.toBooleanStrictOrNull()?.let { speaker.setMuted(it) }
   }
 
   /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */

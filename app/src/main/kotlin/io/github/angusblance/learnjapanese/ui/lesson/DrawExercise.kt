@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Skill
+import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.lesson.DrawingJudge
@@ -40,6 +41,7 @@ fun DrawExercise(
   ex: Exercise.Draw,
   reference: List<Stroke>,
   answered: Boolean,
+  speaker: Speaker,
   recordDrawing: (Kana, Skill, StrokeMatch) -> Unit,
   complete: Complete,
 ) {
@@ -63,6 +65,7 @@ fun DrawExercise(
       val match = DrawingJudge.judge(shape, ex.target, read)
       result = match
       checking = false
+      speaker.speak(ex.target.char)
       recordDrawing(ex.target, skill, match)
       complete(
         Feedback(
