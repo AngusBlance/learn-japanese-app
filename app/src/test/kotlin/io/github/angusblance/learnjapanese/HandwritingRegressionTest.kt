@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import io.github.angusblance.learnjapanese.data.Scripts
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -78,8 +79,8 @@ class HandwritingRegressionTest {
     assertTrue("rejected $reject of bad drawings", reject >= 0.90f)    // measured 0.93-0.94 (look-alike kana get through)
   }
 
-  /** Good drawings accepted and bad ones rejected by the app's judge, with ML Kit's recorded answers. */
-  private fun judged(dataset: String, recorded: String): Pair<Float, Float> {
+  /** Every sample of [dataset] with whether the app's judge passes it, using ML Kit's recorded answers. */
+  private fun judgeAll(dataset: String, recorded: String): List<Pair<Sample, Boolean>> {
     val samples = Json.parseToJsonElement(data.resolve(dataset).readText()).jsonObject.getValue("samples").jsonArray.map {
       val o = it.jsonObject
       Sample(
@@ -90,13 +91,34 @@ class HandwritingRegressionTest {
     val read = Json.parseToJsonElement(data.resolve(recorded).readText()).jsonArray.associate {
       it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject.getValue("candidates").jsonArray.map { c -> c.jsonPrimitive.content }
     }
-    fun passed(s: Sample): Boolean {
+    return samples.filter { it.id in read }.map { s ->
       val kana = Scripts.all.firstNotNullOf { sc -> sc.items.firstOrNull { it.char == s.target } }
-      return DrawingJudge.judge(StrokeMatcher.match(s.strokes, allRef.getValue(s.target)), kana, read.getValue(s.id)).passed
+      s to DrawingJudge.judge(StrokeMatcher.match(s.strokes, allRef.getValue(s.target)), kana, read.getValue(s.id)).passed
     }
-    val good = samples.filter { it.category in setOf("clean", "natural") }
-    val bad = samples.filter { !it.shouldPass && it.category != "messy" }
-    return good.count(::passed) / good.size.toFloat() to bad.count { !passed(it) } / bad.size.toFloat()
+  }
+
+  /** Good drawings accepted and bad ones rejected by the app's judge, with ML Kit's recorded answers. */
+  private fun judged(dataset: String, recorded: String): Pair<Float, Float> {
+    val all = judgeAll(dataset, recorded)
+    val good = all.filter { it.first.category in setOf("clean", "natural") }
+    val bad = all.filter { !it.first.shouldPass && it.first.category != "messy" }
+    return good.count { it.second } / good.size.toFloat() to bad.count { !it.second } / bad.size.toFloat()
+  }
+
+  @Test fun `ヲ is judged on its strokes, and its bad drawings still fail`() {
+    val wo = judgeAll("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json").filter { it.first.target == "ヲ" }
+    val good = wo.filter { it.first.category in setOf("clean", "natural") }
+    // Not wrong_order: StrokeMatcher misses some swaps of look-alike strokes (ヲ's two across strokes,
+    // like ニ's) in every kana, and ML Kit ignores order, so that's no worse for ヲ than for others.
+    val bad = wo.filter { !it.first.shouldPass && it.first.category !in setOf("messy", "wrong_order") }
+    assertTrue("good ヲ drawings passed: ${good.count { it.second }}/${good.size}", good.all { it.second })
+    bad.forEach { (s, passed) -> assertFalse("${s.id} should fail", passed) }
+  }
+
+  @Test fun `a hiragana を drawn for ヲ fails`() {
+    val wo = Scripts.katakana.items.first { it.char == "ヲ" }
+    val match = StrokeMatcher.match(allRef.getValue("を"), allRef.getValue("ヲ"))
+    assertFalse("を for ヲ scored ${match.score}", DrawingJudge.judge(match, wo, listOf("を", "テ")).passed)
   }
 
   private val allRef by lazy {
