@@ -141,12 +141,21 @@ class QuestionPicker(
     }
   }
 
+  /**
+   * Whether [k] still counts as being learned, holding back new kana: under the choice line overall,
+   * or not yet recalled and written well enough ([Tuning.NEW_NEEDS], owner 2026-12-16).
+   */
+  private fun stillLearning(k: Kana): Boolean {
+    if (known(k) < Tuning.CHOICE_UNTIL) return true
+    return Tuning.NEW_NEEDS.any { (skill, needs) -> skill in k.skills && p(k).score(skill) < needs }
+  }
+
   /** The next new kana in table order, if one may come in now (§3.6). */
   private fun newKana(): Kana? {
     if (introduced.size >= maxNew) return null
     val next = pool.firstOrNull { p(it).isNew && it.char !in introduced && unlocked(it) } ?: return null
     if (gateNew) {
-      val inProgress = startedPool.count { known(it) < Tuning.CHOICE_UNTIL }
+      val inProgress = startedPool.count(::stillLearning)
       if (inProgress >= Tuning.IN_PROGRESS || overdueCards() > Tuning.MAX_OVERDUE_FOR_NEW) return null
     }
     return next

@@ -129,7 +129,7 @@ class AutoSimulationTest {
     // Before S-028 (v0.1.25) this learner had 8 kana after 10 lessons and still 8 after 30.
     val slow = average("slow learner (score + 0.2)", (1..3).map { simulate(it, bonus = 0.2f) })
     assertTrue("$slow", slow.startedAfter30 > 9)
-    // Before S-028: 8 after 10 lessons, 13 after 30.
+    // Before S-028: 8 after 10 lessons, 13 after 30. S-028: 10 / 21; with Recall 40% + Tracing 20% needed (NEW_NEEDS): 10 / 18.
     val quick = average("quick learner (score + 0.4)", (1..3).map { simulate(it, bonus = 0.4f) })
     assertTrue("$quick", quick.startedAfter30 >= 14)
     assertTrue("a weak kana comes back within a few questions: $quick", quick.medianWeakGap <= 4)
