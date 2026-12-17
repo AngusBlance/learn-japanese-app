@@ -63,6 +63,12 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
 - **お and を could both be options in one question** (found exploring the bug above, 2026-12-17): options and Pairs were kept apart by romaji, but を is "wo" and お "o". The voice says お for both, and "o" is accepted for を. So a listening question for ヲ could offer オ, with two right answers. The old golden snapshot had 7 such questions. Fix: `Kana.soundsLike` (any shared accepted spelling: じ/ぢ, ず/づ, お/を) in `ExerciseFactory.options` and `pairs`. `SoundAlikeTest` checks every kana in both scripts, with its sound-alikes forced to the front, and that kana with identical clips count as sound-alikes. The golden snapshot changed for this (different options, then the rest of each seed shifts).
 - **Known, not fixed: StrokeMatcher misses some wrong stroke orders** (found 2026-12-17): swaps of look-alike strokes (ニ's two lines, ヲ's two across strokes) aren't flagged. On the bench it misses 31 of 134 wrong-order katakana, 5 of 70 hiragana and 8 of 50 voiced. ML Kit ignores order, so these pass. Needs its own work with the handwriting bench.
 
+- **おはよう ございます said with a full "u" at the end** (owner, 2026-12-17: "ohiyogozaimasu has a silent u but when the guy says it he pronounces the u, get rid of this"):
+  - Cause: Japanese drops or whispers the u in ます/です (and the vowel in ひと, した…). VOICEVOX marks these as devoiced (vowel "U"/"I", pitch 0), but only when given the text as written; read as katakana, it says them in full. That clip was made while the script still fell back to katakana for that phrase. Later runs skip clips that already exist, so it never got remade. Measured: the old clip ended with about 100 ms of loud low-frequency sound (a voiced u) after the "s"; the new one ends on the hiss.
+  - Fix: remade the 17 clips with a devoiced vowel (`tools/make_voice_clips.py --list-devoiced`, then `--only …`). 10 files changed: おはよう ございます plus 9 words whose old files only differed in encoding. ありがとう ございます and です were already right (remade byte-identical).
+  - The script gained `--only TEXT…` (remake just these) and `--list-devoiced`. `--force` changes every file, because the oldest clips predate the encoder settings, so don't use it to fix a few.
+  - Not checked by ear by us: needs the owner's listen on the preview.
+
 ## Checklist
 
 - [x] Reproduce the overlap on the emulator (font scale 1.3, larger display size)
@@ -94,3 +100,5 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
 - 2026-12-16: Owner said "Push and merge so I can test the apk". PR #5 merged into `main` (merge commit `086aa12`); release v0.1.17.
 - 2026-12-17: No sound on the Samsung tablet: engine fallback, speech on every question, mute button, then bundled VOICEVOX clips (all in PR #12). The owner said "add this to this story/branch then just PR and merge it so i can download it to my phone pls". CI green, merged (`84d610c`), release v0.1.36. Still to do: read the detailed 青山龍星 terms once virvoxproject.com is back up; give the Greetings phrases clips once PR #11 is merged; try it on the real tablet.
 - 2026-12-17: ヲ always 59%: ML Kit can't read ヲ. Explored every kana: per-kana drawing test (found り too), sound-alike options (お/を), CI runs on tools changes. Branch `fix/wo-marking-and-sound-alikes`.
+- 2026-12-17: Owner said "Can you merge it in pls" for PR #14 (ヲ/り marking, お/を options, PerfectKanaTest). CI green, merged (`ee1bc1e`), release v0.1.42.
+- 2026-12-17: おはよう ございます voiced its final u: remade the devoiced-vowel clips. Branch `fix/devoiced-masu`.

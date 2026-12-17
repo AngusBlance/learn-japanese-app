@@ -9,7 +9,16 @@ Opus files in app/src/main/assets/voice/ with an index.json (text -> file) for V
   /data/android-dev/voicevox/linux-cpu-x64/run --host 127.0.0.1 --port 50021 &
   tools/make_voice_clips.py --speaker 13
 
-Clips are named by a hash of the text, so re-running only changes clips whose text changed.
+Clips are named by a hash of the text, so re-running only makes clips for new texts. After
+changing how clips are made, remake the ones affected with --only (VOICEVOX's output isn't
+byte-for-byte repeatable, so --force changes every file):
+
+  tools/make_voice_clips.py --speaker 13 --only "おはよう ございます" です
+
+Devoiced vowels: in です, ます, ひと, した… Japanese drops or whispers the u/i. VOICEVOX marks
+those (vowel "U"/"I") only when given the text as written; read as katakana it says them in full.
+Some phrase clips were made from katakana before the script learned to read them as written, and
+ended "-masu" with a full u (S-022, 2026-12-17). --list-devoiced prints every text with one.
 Needs ffmpeg with libopus.
 """
 import argparse
@@ -93,15 +102,25 @@ def main() -> None:
     ap.add_argument("--speed", type=float, default=0.9, help="a little slower than normal, for learners")
     ap.add_argument("--bitrate", default="32k")
     ap.add_argument("--force", action="store_true", help="remake clips that already exist")
+    ap.add_argument("--only", nargs="+", default=[], metavar="TEXT", help="remake just these texts")
+    ap.add_argument("--list-devoiced", action="store_true", help="print the texts with a devoiced vowel and stop")
     args = ap.parse_args()
 
     texts = json.loads(TEXTS.read_text())
+    if unknown := [t for t in args.only if t not in texts]:
+        raise SystemExit(f"not in {TEXTS.name}: {unknown}")
+    if args.list_devoiced:
+        for text in texts:
+            q, _ = query_for(args.engine, args.speaker, text)
+            if any(m["vowel"] in "AIUEO" for p in q["accent_phrases"] for m in p["moras"]):
+                print(text)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     index, notes = {}, []
     for text in texts:
         name = hashlib.sha1(text.encode()).hexdigest()[:10] + ".ogg"
         index[text] = name
-        if (OUT / name).exists() and not args.force:
+        if (OUT / name).exists() and not args.force and text not in args.only:
             continue
         q, how = query_for(args.engine, args.speaker, text)
         if how != "as written":
