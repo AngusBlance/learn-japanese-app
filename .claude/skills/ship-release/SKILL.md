@@ -14,7 +14,7 @@ The owner installs the app from GitHub Releases on their Android phone. They can
 2. Run `./gradlew testDebugUnitTest assembleDebug`, then test on the emulator (`emulator-test` skill).
 3. Push the branch and open a PR. CI (`.github/workflows/build.yml`) runs the tests and publishes a **preview pre-release** `v0.1.<run>-pr<N>` with a signed APK. Pre-releases never become "latest". Each new preview deletes the older previews (one preview at a time).
 4. Give the owner the preview link: `gh release view v0.1.<run>-pr<N> --json url -q .url`. Tell them what to try, what you verified and what isn't covered. Set the story to `awaiting sign-off`.
-5. Merge only after the owner says so in their own words (see the `story` skill). Record their words in the story.
+5. Merge only after the owner says so in their own words (see the `story` skill), **and only when the PR's checks are green** (`gh pr checks <N>`: the unit tests, including `PerfectKanaTest`, `SoundAlikeTest` and the handwriting tests, run there). GitHub can't enforce this on a private free-plan repo (no branch protection), so it's on us. Record their words in the story.
 6. Merging triggers CI on `main`: tests, then a signed APK published as release `v0.1.<run>`, marked Latest; it deletes every older release and preview (and their tags). Check that it went green: `gh run watch <id> --exit-status`.
 
 Docs-only pushes (`agent-notes/`, `*.md`, `.claude/`) don't trigger a build.

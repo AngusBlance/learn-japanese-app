@@ -3,9 +3,9 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['agent-notes/**', '**.md', '.claude/**', 'tools/**']
+    paths-ignore: ['agent-notes/**', '**.md', '.claude/**']
   pull_request:
-    paths-ignore: ['agent-notes/**', '**.md', '.claude/**', 'tools/**']
+    paths-ignore: ['agent-notes/**', '**.md', '.claude/**']
   workflow_dispatch:
 
 permissions:

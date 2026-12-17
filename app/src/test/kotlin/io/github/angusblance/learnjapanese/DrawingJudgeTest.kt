@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese
 
+import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.DrawingJudge
 import io.github.angusblance.learnjapanese.lesson.StrokeMatch
 import org.junit.Assert.assertEquals
@@ -51,5 +52,18 @@ class DrawingJudgeTest {
   @Test fun `only the target's script counts as a reading`() {
     // ML Kit sometimes reads へ as katakana ヘ: skip it rather than say "looks more like ヘ".
     assertTrue(DrawingJudge.judge(match(0.7f), Hiragana["へ"], listOf("ヘ", "へ")).passed)
+  }
+
+  @Test fun `ヲ is judged on its strokes, because ML Kit can't read it`() {
+    val wo = Scripts.katakana.items.first { it.char == "ヲ" }
+    assertTrue(DrawingJudge.judge(match(0.9f), wo, listOf("テ", "チ", "ラ")).passed)
+    assertFalse(DrawingJudge.judge(match(0.65f), wo, listOf("テ")).passed) // its own, higher pass mark
+    assertFalse(DrawingJudge.judge(match(0.9f, order = false), wo, listOf("テ")).passed)
+  }
+
+  @Test fun `り read as い first and り next passes, い alone does not`() {
+    assertTrue(DrawingJudge.judge(match(0.9f), Hiragana["り"], listOf("\"", "い", "り")).passed)
+    assertFalse(DrawingJudge.judge(match(0.9f), Hiragana["り"], listOf("い", "け")).passed)
+    assertFalse("only for り", DrawingJudge.judge(match(0.9f), Hiragana["こ"], listOf("い", "こ")).passed)
   }
 }

@@ -55,8 +55,8 @@ class ExerciseFactory(
   }
 
   fun pairs(pool: List<Kana>): Exercise.Pairs {
-    // じ and ぢ (and ず/づ) are both read the same, so a pair set never has two with one reading.
-    val chosen = pool.shuffled(random).sortedBy(::known).distinctBy { it.romaji }.take(5).shuffled(random)
+    // じ and ぢ (ず/づ, お/を) sound the same, so a pair set never has two with one reading.
+    val chosen = pool.shuffled(random).sortedBy(::known).distinctSounds().take(5).shuffled(random)
     return Exercise.Pairs(chosen, chosen.shuffled(random))
   }
 
@@ -97,11 +97,11 @@ class ExerciseFactory(
   /**
    * 4 options including [target]: pool characters first, then look-alikes from the same table
    * (same row or column, and the plain kana for が-style ones), then the rest of that table.
-   * Never two options with the same reading (じ/ぢ, ず/づ), or the question would have two answers.
+   * Never two options with the same reading (じ/ぢ, ず/づ, お/を), or the question would have two answers.
    * Kana recently mixed up with [target] come before all of those (S-028 §3.4).
    */
   fun options(target: Kana, pool: List<Kana>, byRomaji: Boolean): List<Kana> {
-    val others = script.items.filter { it != target && it.romaji != target.romaji }
+    val others = script.items.filter { it != target && !it.soundsLike(target) }
     val mixed = CardWeights.recentMixUps(progressOf(target.char), now()).mapNotNull { c -> others.firstOrNull { it.char == c } }
     val fromPool = pool.filter { it in others && it !in mixed }.shuffled(random)
     val nearby = others
@@ -110,11 +110,14 @@ class ExerciseFactory(
       .shuffled(random)
     val rest = others.filter { it !in pool && it !in nearby }.sortedBy { it.group != target.group }
     val distractors = (mixed + fromPool + nearby + rest)
-      .distinctBy { it.romaji }
+      .distinctSounds()
       .take(3)
     return (distractors + target).shuffled(random)
   }
 }
+
+/** Keeps the first of any kana that sound the same ([Kana.soundsLike]). */
+fun List<Kana>.distinctSounds(): List<Kana> = fold(emptyList()) { kept, k -> if (kept.any { it.soundsLike(k) }) kept else kept + k }
 
 /** Picks one of [items] at random, each as likely as its [weight] (at least a sliver, so nothing is ever impossible). */
 fun <T> Random.weighted(items: List<T>, weight: (T) -> Float): T {
