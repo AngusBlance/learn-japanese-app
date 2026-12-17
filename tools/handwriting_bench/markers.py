@@ -307,9 +307,12 @@ def ours_v2(strokes, target, reference):
     in_order = float(np.mean([fwd[i, i] for i in range(n)]))
     if 2 <= n <= V2_MAX_ORDER:
         uc, rc = v2_centres(us), v2_centres(rs)
-        best_perm = max(permutations(range(n)), key=lambda p: np.mean([fwd[i, p[i]] for i in range(n)]) + 0.5 * v2_layout_c(uc, rc[list(p)]))
+        def fit(p):
+            return np.mean([fwd[i, p[i]] for i in range(n)]) + 0.5 * v2_layout_c(uc, rc[list(p)])
+        best_perm = max(permutations(range(n)), key=fit)
         perm_shape = float(np.mean([fwd[i, best_perm[i]] for i in range(n)]))
-        if list(best_perm) != list(range(n)) and perm_shape > in_order + 0.12:
+        # S-031: look-alike strokes (ニ's two lines) fit each other's shape, so also compare shape + layout.
+        if list(best_perm) != list(range(n)) and (perm_shape > in_order + 0.12 or fit(best_perm) > fit(range(n)) + 0.12):
             out["order_ok"] = False
     per = []
     for i in range(n):

@@ -23,7 +23,7 @@ import org.junit.Test
  * Guards drawing marking against the handwriting bench (tools/handwriting_bench): ~1,000 dummy
  * drawings in 9 categories plus the owner's real drawings, with ML Kit's answers recorded from the
  * emulator (recorded_mlkit_seed7.json), so the whole DrawingJudge runs on the JVM.
- * Thresholds sit a little under what was measured on 2026-12-15; see agent-notes/research/handwriting-marking.md.
+ * Thresholds sit a little under what was measured on 2026-12-15 (raised 2026-12-18 for S-031); see agent-notes/research/handwriting-marking.md.
  */
 class HandwritingRegressionTest {
   private val ref = StrokeData.parse(File("src/main/assets/${Hiragana.strokeAsset!!}").readText())
@@ -70,13 +70,13 @@ class HandwritingRegressionTest {
   @Test fun `with ML Kit, good drawings pass and bad ones fail`() {
     val (accept, reject) = rates { DrawingJudge.judge(StrokeMatcher.match(it.strokes, ref.getValue(it.target)), Hiragana[it.target], mlkit.getValue(it.id)) }
     assertTrue("accepted $accept of good drawings", accept >= 0.94f)   // measured 0.96
-    assertTrue("rejected $reject of bad drawings", reject >= 0.97f)    // measured 0.99
+    assertTrue("rejected $reject of bad drawings", reject >= 0.99f)    // measured 1.00 (0.99 before S-031: 4 wrong orders got through)
   }
 
   @Test fun `without ML Kit (model not downloaded yet), the stroke matcher alone is still fair`() {
     val (accept, reject) = rates { DrawingJudge.judge(StrokeMatcher.match(it.strokes, ref.getValue(it.target)), Hiragana[it.target], null) }
     assertTrue("accepted $accept of good drawings", accept >= 0.97f)   // measured 1.00
-    assertTrue("rejected $reject of bad drawings", reject >= 0.90f)    // measured 0.93-0.94 (look-alike kana get through)
+    assertTrue("rejected $reject of bad drawings", reject >= 0.93f)    // measured 0.945, 0.940 before S-031 (look-alike kana get through)
   }
 
   /** Every sample of [dataset] with whether the app's judge passes it, using ML Kit's recorded answers. */
@@ -108,9 +108,7 @@ class HandwritingRegressionTest {
   @Test fun `ヲ is judged on its strokes, and its bad drawings still fail`() {
     val wo = judgeAll("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json").filter { it.first.target == "ヲ" }
     val good = wo.filter { it.first.category in setOf("clean", "natural") }
-    // Not wrong_order: StrokeMatcher misses some swaps of look-alike strokes (ヲ's two across strokes,
-    // like ニ's) in every kana, and ML Kit ignores order, so that's no worse for ヲ than for others.
-    val bad = wo.filter { !it.first.shouldPass && it.first.category !in setOf("messy", "wrong_order") }
+    val bad = wo.filter { !it.first.shouldPass && it.first.category != "messy" }
     assertTrue("good ヲ drawings passed: ${good.count { it.second }}/${good.size}", good.all { it.second })
     bad.forEach { (s, passed) -> assertFalse("${s.id} should fail", passed) }
   }
@@ -130,12 +128,29 @@ class HandwritingRegressionTest {
   @Test fun `voiced kana (が…ぽ) are marked as fairly as the basic ones`() {
     val (accept, reject) = judged("voiced_seed7.json", "recorded_mlkit_voiced_seed7.json")
     assertTrue("accepted $accept of good voiced drawings", accept >= 0.93f)  // measured 0.956
-    assertTrue("rejected $reject of bad voiced drawings", reject >= 0.95f)   // measured 0.973
+    assertTrue("rejected $reject of bad voiced drawings", reject >= 0.98f)   // measured 1.00 (0.973 before S-031)
   }
 
   @Test fun `katakana are marked as fairly as hiragana`() {
     val (accept, reject) = judged("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json")
     assertTrue("accepted $accept of good katakana drawings", accept >= 0.93f)  // measured 0.953
-    assertTrue("rejected $reject of bad katakana drawings", reject >= 0.94f)   // measured 0.965
+    assertTrue("rejected $reject of bad katakana drawings", reject >= 0.98f)   // measured 0.997 (0.965 before S-031)
+  }
+
+  /**
+   * S-031: drawings with two strokes swapped (the bench's wrong_order) fail. ML Kit ignores order, so
+   * this is StrokeMatcher's job; it used to miss swaps of look-alike strokes (ニ, ミ, ヨ, き, ご…).
+   */
+  @Test fun `drawings in the wrong stroke order fail, look-alike strokes too`() {
+    fun rejected(dataset: String, recorded: String): Float {
+      val wrong = judgeAll(dataset, recorded).filter { it.first.category == "wrong_order" }
+      return wrong.count { !it.second } / wrong.size.toFloat()
+    }
+    val hiragana = rejected("dataset.json", "recorded_mlkit_seed7.json")
+    val voiced = rejected("voiced_seed7.json", "recorded_mlkit_voiced_seed7.json")
+    val katakana = rejected("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json")
+    assertTrue("rejected $hiragana of wrong-order hiragana", hiragana >= 0.98f)  // measured 1.00 (70/70); 0.943 before S-031
+    assertTrue("rejected $voiced of wrong-order voiced kana", voiced >= 0.98f)    // measured 1.00 (50/50); 0.88 before
+    assertTrue("rejected $katakana of wrong-order katakana", katakana >= 0.97f)   // measured 0.985 (132/134); 0.836 before
   }
 }
