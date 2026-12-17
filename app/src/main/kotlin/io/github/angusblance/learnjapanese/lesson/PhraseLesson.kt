@@ -25,6 +25,42 @@ sealed interface PhraseExercise {
   data class Type(val target: Phrase) : PhraseExercise
 }
 
+/** A Words lesson as its screen sees it: practice ([PhraseLesson]) or review ([PhraseReview]), made a question at a time. */
+interface PhraseSession {
+  /** Questions (and "New phrase" cards) so far; can grow as the lesson goes. */
+  val total: Int
+  val done: Boolean
+  fun next(): PhraseExercise
+  /** How a question on [ph] went. */
+  fun onAnswer(ph: Phrase, correct: Boolean)
+}
+
+/**
+ * The Words review (S-010): the phrase cards due today, across every section, most overdue first
+ * (see [Review]); a missed one comes back once a few questions later. Options come from every phrase.
+ */
+class PhraseReview(
+  private val phrases: List<Phrase>,
+  progressOf: (String) -> KanaProgress,
+  listening: Boolean,
+  length: Int,
+  private val random: Random = Random.Default,
+  now: Long = System.currentTimeMillis(),
+  by: Long = Review.endOfDay(now),
+) : PhraseSession {
+  private val queue = ReviewQueue(Review.phraseCards(phrases, progressOf, listening, by, now), length, random)
+  val isEmpty: Boolean get() = queue.isEmpty
+  override val total: Int get() = queue.total
+  override val done: Boolean get() = queue.done
+
+  override fun next(): PhraseExercise {
+    val card = queue.next()
+    return PhraseLesson.exercise(card.item, card.skill) { PhraseLesson.options(card.item, emptyList(), phrases, random) }
+  }
+
+  override fun onAnswer(ph: Phrase, correct: Boolean) = queue.onAnswer(correct)
+}
+
 /**
  * A Words practice lesson over one section's [phrases], made a question at a time (S-007). It runs
  * on the same engine as the kana: answers are scored by [io.github.angusblance.learnjapanese.data.MasteryEngine],
@@ -43,7 +79,7 @@ class PhraseLesson(
   private val now: () -> Long = System::currentTimeMillis,
   /** Asked for each question, so the mute button stops listening questions mid-lesson. */
   private val listeningNow: () -> Boolean = { listening },
-) {
+) : PhraseSession {
   val set = WorkingSet(random = random)
   private val byId = phrases.associateBy { it.id }
   private val introduced = mutableSetOf<String>()
@@ -71,10 +107,10 @@ class PhraseLesson(
   val members: List<Phrase> get() = set.chars.mapNotNull { byId[it] }
 
   /** Questions plus "New phrase" cards so far. */
-  val total: Int get() = length + introsShown
-  val done: Boolean get() = made >= length && queue.isEmpty()
+  override val total: Int get() = length + introsShown
+  override val done: Boolean get() = made >= length && queue.isEmpty()
 
-  fun next(): PhraseExercise {
+  override fun next(): PhraseExercise {
     queue.removeFirstOrNull()?.let { return it }
     made++
     val newcomers = fill()
@@ -86,17 +122,12 @@ class PhraseLesson(
   }
 
   /** How a question on [ph] went: a miss brings it back soon; outside the set it joins. */
-  fun onAnswer(ph: Phrase, correct: Boolean) {
+  override fun onAnswer(ph: Phrase, correct: Boolean) {
     if (set.onAnswer(ph.id, correct, made, counts = ph == target) && ph.id !in wantIn) wantIn += ph.id
   }
 
-  /** The skills [ph] has cards for now: Reading and Recall first, Typing once Reading is 30%, Listening at 50% (with a voice). */
-  fun skills(ph: Phrase): List<Skill> = buildList {
-    add(Skill.RECOGNIZE); add(Skill.RECALL)
-    val reading = p(ph).score(Skill.RECOGNIZE)
-    if (reading >= 0.3f) add(Skill.TYPE)
-    if (listeningNow() && reading >= 0.5f) add(Skill.LISTEN)
-  }
+  /** The skills [ph] has cards for now (see the companion's [skills]). */
+  fun skills(ph: Phrase): List<Skill> = skills(p(ph), listeningNow())
 
   fun weight(ph: Phrase): Float =
     skills(ph).sumOf { CardWeights.weight(p(ph).stat(it), now(), set.boost(ph.id)).toDouble() }.toFloat() * CardWeights.boost(p(ph), now())
@@ -140,22 +171,33 @@ class PhraseLesson(
     }
     val skill = random.weighted(skills(ph)) { CardWeights.weight(p(ph).stat(it), now(), set.boost(ph.id)) }
     last = ph; target = ph
-    return when (skill) {
-      Skill.TYPE -> PhraseExercise.Type(ph)
-      Skill.RECALL -> PhraseExercise.Choice(ph, options(ph), PhraseMode.PHRASE)
-      Skill.LISTEN -> PhraseExercise.Choice(ph, options(ph), PhraseMode.LISTEN)
-      else -> PhraseExercise.Choice(ph, options(ph), PhraseMode.MEANING)
-    }
-  }
-
-  /** 4 options with [ph]: phrases being worked on first, then the rest of the section. */
-  private fun options(ph: Phrase): List<Phrase> {
-    val near = (members + started).distinct().filter { it != ph }.shuffled(random)
-    val rest = phrases.filter { it != ph && it !in near }.shuffled(random)
-    return ((near + rest).distinctBy { it.meaning }.filter { it.meaning != ph.meaning }.take(3) + ph).shuffled(random)
+    return exercise(ph, skill) { options(ph, (members + started).distinct(), phrases, random) }
   }
 
   companion object {
+    /** The skills a phrase with [progress] has cards for now: Reading and Recall first, Typing once Reading is 30%, Listening at 50% (with a voice). */
+    fun skills(progress: KanaProgress, listening: Boolean): List<Skill> = buildList {
+      add(Skill.RECOGNIZE); add(Skill.RECALL)
+      val reading = progress.score(Skill.RECOGNIZE)
+      if (reading >= 0.3f) add(Skill.TYPE)
+      if (listening && reading >= 0.5f) add(Skill.LISTEN)
+    }
+
+    /** The question for [ph] that trains [skill]; [options] makes the choices when it needs them. */
+    fun exercise(ph: Phrase, skill: Skill, options: () -> List<Phrase>): PhraseExercise = when (skill) {
+      Skill.TYPE -> PhraseExercise.Type(ph)
+      Skill.RECALL -> PhraseExercise.Choice(ph, options(), PhraseMode.PHRASE)
+      Skill.LISTEN -> PhraseExercise.Choice(ph, options(), PhraseMode.LISTEN)
+      else -> PhraseExercise.Choice(ph, options(), PhraseMode.MEANING)
+    }
+
+    /** 4 options with [ph]: [near] phrases (being worked on) first, then the rest of [all]; never two with one meaning. */
+    fun options(ph: Phrase, near: List<Phrase>, all: List<Phrase>, random: Random): List<Phrase> {
+      val first = near.filter { it != ph }.shuffled(random)
+      val rest = all.filter { it != ph && it !in first }.shuffled(random)
+      return ((first + rest).distinctBy { it.meaning }.filter { it.meaning != ph.meaning }.take(3) + ph).shuffled(random)
+    }
+
     /** The skills a phrase is scored in: no drawing (yet). */
     val PHRASE_SKILLS = listOf(Skill.RECOGNIZE, Skill.RECALL, Skill.TYPE, Skill.LISTEN)
 

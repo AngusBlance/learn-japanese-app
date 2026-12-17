@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog |
-| **Branch** | - |
+| **Status** | in progress (round 1: daily review) |
+| **Branch** | `feat/daily-review` (from `main`) |
 | **PR** | - |
-| **Related** | S-007, S-009, S-011, S-012 |
+| **Related** | S-028 (card weights and rest: the schedule this reads), S-007 (Words tab), S-009 (Progress tab), S-011, S-012 |
 
 ## Goal
 
@@ -24,9 +24,69 @@ As a learner, I want the app to bring back kana, words (S-007) and note quiz que
 
 1. **Notifications at all?** *Recommendation:* opt-in, one gentle daily reminder at a time you choose. (answer: pending)
 
+## Round 1 (2026-12-18): a "due today" review, on the S-028 schedule
+
+The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ..."). This round builds the first version they can try on the phone. The stub above was written before S-028 (likelihood picker) and S-007 (Words tab) existed, so this section updates it.
+
+**Done looks like:**
+- The Kana tab shows how many cards are due today in this script, with a **Review** button; once they're done it says you're caught up.
+- The review asks exactly the due cards (kana × skill), most overdue first, as normal questions; a missed one comes back once a few questions later.
+- The Words tab has the same line for phrases, across every section.
+- Auto practice, Stages, custom lessons and reading runs are unchanged.
+
+### Context (checked in the code, 2026-12-18)
+
+- **There is already one schedule, from S-028.** A card is one kana in one skill (`lesson/Card.kt` `Card`). `CardWeights.rest(s) = Tuning.REST_BASE^s` days (15^s: s 0 → 1 day, 0.5 → 3.9, 0.8 → 8.7, 1.0 → 15). `CardWeights.overdue(stat, now)` = tried at least once and `daysSince(lastPracticed) > rest(score)`. `CardWeights.skills(kana, progress, listening)` lists the cards a kana has now (Reading/Recall only under `CHOICE_UNTIL`, Listening with a voice, one drawing card: Tracing until `GHOST_UNTIL`, then Writing).
+- Auto (`QuestionPicker`) already favours overdue cards through the weight's overdue term, gives 7-day check-ups, and holds back new kana while more than `MAX_OVERDUE_FOR_NEW` known cards are overdue. But nothing on screen says what's due, and there's no way to just do your reviews.
+- `SkillStat` (`data/Progress.kt`) has `score`, `attempts`, `lastPracticed` per skill: enough for due dates, no new saved fields needed.
+- Words (S-007, `lesson/PhraseLesson.kt`): phrases are cards too (phrase × Reading/Recall/Typing/Listening, saved as `word:<id>` in the same progress file), weighted by the same `CardWeights.weight`. `PhraseLesson` works on one section.
+- Kana lessons go through `LessonOptions` (`lesson/Stages.kt`) → `LessonViewModel` → `SessionBuilder.Lesson` (`next()`, `done`, `total`, `noteAnswer`). Words lessons go through `WordLesson` (nav key) → `PhraseLessonViewModel` → `PhraseLesson`.
+
+### Design
+
+- `lesson/Review.kt`:
+  - `Review.dueAt(stat) = lastPracticed + rest(score) days` (never tried: not due, it's new).
+  - **Due today** = due by the end of today (local midnight), like Anki's day: a card due at 8 pm shows in a morning review. `Review.endOfDay(now)`.
+  - `Review.dueCards(items, skillsOf, statOf, by, now)`: the due cards, most overdue first, measured in rests (`days since / rest`), so a weak card a day late and a known card a week late compare fairly; ties: lower score first.
+  - `ReviewQueue`: plays the cards in that order, never the same item twice running if it can help it; a missed card comes back once (`Tuning.REVIEW_RETRIES`), `Tuning.REASK_GAP` questions later. Its length = due cards, at most the lesson length chosen in the sheet (10/20/30/50), plus re-asks.
+- Kana: `LessonOptions.review` (default false, so saved nav state still loads) → `SessionBuilder.reviewLesson(length)`: the `Lesson` runs a `ReviewQueue` over the script's started kana; questions are made by `ExerciseFactory.forSkill`, so they look like every other question. Answers are scored as usual (`MasteryEngine`), which moves `lastPracticed` and the rest: the count goes down as you review.
+- If nothing is due when it starts (e.g. "Keep going" after the last one), the lesson is a normal Auto practice lesson instead.
+- Words: `PhraseReview` (same queue, over every section's started phrases), driven by `PhraseLessonViewModel` through a small `PhraseSession` interface that `PhraseLesson` also implements.
+- UI: `ui/kana/ReviewCard.kt`, one rounded row under the Kana header: "Review · 14 due today" + "Start ›", or "Review · all caught up" (nothing started: hidden). Same row on the Words tab. The count refreshes when progress changes and when the app comes back to the front.
+- New numbers in `Tuning.kt`: `REVIEW_RETRIES = 1`.
+
+**Worked examples** (now = day 100, noon; end of today = day 101, 00:00):
+| card | score | last asked | rest | due at | due today? |
+|---|---|---|---|---|---|
+| か · Reading | 0.0 | day 99, noon | 1 day | day 100, noon | yes (1.0 rests since asked) |
+| き · Typing | 0.5 | day 97 | 3.87 days | day 100.87 (≈ 9 pm) | yes (later today; 0.90 rests, asked last) |
+| く · Writing | 0.9 | day 90 | 11.4 days | day 101.4 | no |
+| け · Reading | 0.9 | day 80 | 11.4 days | day 91.4 | yes (1.79 rests since asked: first) |
+| こ · Listening | never tried | - | - | - | no (new, not review) |
+
+### Open question answered overnight
+
+1. **Notifications at all?** *Recommendation:* opt-in, one gentle daily reminder at a time you choose. Decided by agent overnight, pending owner confirmation: **yes, opt-in, but in round 2**. It needs WorkManager, the Android 13 notification permission and a time picker; this round makes the "due today" count it would remind you about.
+
+### Decisions
+
+- 2026-12-18: The review reads the S-028 schedule (rest = 15^score days) instead of adding SM-2/FSRS: one schedule for Auto and review, no new saved fields. FSRS can replace `rest()` later if the owner wants. (decided by agent overnight, pending owner confirmation)
+- 2026-12-18: "Due today" means due before midnight, so a morning review catches the day's cards. (agent overnight)
+- 2026-12-18: A review is per tab: the Kana tab reviews the script it shows, the Words tab reviews every section's phrases. One review mixing kana and phrase questions would need a new lesson screen. (agent overnight)
+- 2026-12-18: The review ignores the Customise sheet's Style and question types (only its length): it asks each due card in its own skill. (agent overnight)
+
 ## Checklist
 
-- [ ] Flesh out this story (scope, checklist) and agree the open questions with the owner
+- [x] Flesh out this story (scope, checklist); open question answered with the recommendation overnight
+- [ ] `lesson/Review.kt`: due dates, due cards in order, the review queue; unit tests with fixed clocks and seeded `Random` (`DailyReviewTest`)
+- [ ] Kana review lesson (`LessonOptions.review`, `SessionBuilder.reviewLesson`), falls back to Auto when nothing is due
+- [ ] Words review (`PhraseReview`, `PhraseSession`)
+- [ ] Review rows on the Kana and Words tabs
+- [ ] Golden snapshot unchanged (Auto, Stages, custom lessons untouched) (`GoldenBehaviourTest`)
+- [ ] Emulator (`emulator-test` skill): the row and a review played with `tools/lesson_bot.py --review`, at default and large text (font scale 1.3, density 480)
+- [ ] Docs: `CLAUDE.md` (`lesson/` bullet), glossary ("due", "review"), `decisions.md`
+- [ ] Tests and lint pass (no new lint warnings)
+- [ ] Round 2 (later): opt-in daily reminder (WorkManager + notification permission), note quizzes (S-012) once they exist
 
 ### Sign-off (every story; do not remove)
 
@@ -41,3 +101,4 @@ As a learner, I want the app to bring back kana, words (S-007) and note quiz que
 ## Context log
 
 - 2026-12-15: Stub written while setting up stories.
+- 2026-12-18: Round 1 grounded in the code (S-028 schedule, Words tab) and planned; building on `feat/daily-review`.
