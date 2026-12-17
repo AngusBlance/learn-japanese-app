@@ -96,8 +96,8 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 ### Sign-off (every story; do not remove)
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
+- [x] CI is green on the PR, including every other platform's jobs
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
 - [x] Branch pushed and PR open, **not merged**
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
@@ -111,4 +111,4 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 - 2026-12-18: First queue version took cards strictly in order and bunched one kana's last cards at the end (あ あ in a row); now the item with the most cards left goes next, never the same twice if avoidable.
 - 2026-12-18: Muting mid-review left a due Listening card as a sound question you can't hear; it's now asked as Recall and stays due.
 - 2026-12-18: Emulator (shared, under the lock; emulator progress shifted 4 days back, then restored): the line at default and large text (font 1.3, density 480) on Kana and Words; `lesson_bot.py --hiragana --review --perfect` played a 20-card review (+3 re-asks of listening misses: the bot can't hear), "Review done", 3 left due after it (more than 20 were due); a katakana review (3 cards) left "Nothing to review today ✓"; a Words review opened at 1 / 5. The bot drew hiragana を for katakana ヲ without `--katakana` (old bot limit, not this story). Screenshots in `/data/android-dev/worktrees/s010-shots/`.
-- 2026-12-18: PR #16 opened, not merged; awaiting the owner's sign-off.
+- 2026-12-18: PR #16 opened, not merged; CI green, preview `v0.1.46-pr16`. Awaiting the owner's sign-off.
