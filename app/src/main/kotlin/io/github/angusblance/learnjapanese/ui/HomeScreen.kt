@@ -36,12 +36,7 @@ enum class Tab(val glyph: String, val label: String) {
 }
 
 @Composable
-fun HomeScreen(
-  onStartLesson: (List<String>, LessonOptions) -> Unit,
-  onReadWords: (String) -> Unit = {},
-  onPractiseWords: (String) -> Unit = {},
-  onReviewWords: () -> Unit = {},
-) {
+fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   val app = LocalContext.current.app
   var script by rememberSaveable { mutableStateOf(app.script) }

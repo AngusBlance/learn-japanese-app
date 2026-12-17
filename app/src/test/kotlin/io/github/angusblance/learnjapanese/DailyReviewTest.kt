@@ -155,6 +155,17 @@ class DailyReviewTest {
     assertTrue(asked.zipWithNext().none { (a, b) -> a.first == b.first })
   }
 
+  @Test fun `muted mid-review, a listening card is asked as recall instead`() {
+    val map = mapOf("あ" to KanaProgress(Hiragana["あ"].skills.associateWith { stat(0.55f, now - 20 * day) }))
+    val builder = SessionBuilder(Hiragana, { map[it] ?: KanaProgress() }, listeningAvailable = true, random = Random(1), now = { now })
+    val lesson = builder.reviewLesson(20, endOfToday)!!
+    builder.listeningNow = { false }
+    val asked = buildList { while (!lesson.done) add(lesson.next().also { builder.noteAnswer(Hiragana["あ"], true) }) }
+    assertEquals(5, asked.size) // Reading, Recall, Typing, Listening, Writing
+    assertTrue(asked.none { it is Exercise.Choice && it.mode == ChoiceMode.SOUND_TO_KANA })
+    assertEquals(2, asked.count { it is Exercise.Choice && it.mode == ChoiceMode.ROMAJI_TO_KANA })
+  }
+
   @Test fun `nothing due means no review`() {
     val map = mapOf("あ" to KanaProgress(Hiragana["あ"].skills.associateWith { stat(0.9f, now) }))
     val builder = SessionBuilder(Hiragana, { map[it] ?: KanaProgress() }, listeningAvailable = true, random = Random(1), now = { now })

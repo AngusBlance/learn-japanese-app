@@ -34,6 +34,11 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 - The Words tab has the same line for phrases, across every section.
 - Auto practice, Stages, custom lessons and reading runs are unchanged.
 
+### Scope
+
+- *May change:* `lesson/Review.kt` (new), `lesson/SessionBuilder.kt` (review lesson), `lesson/PhraseLesson.kt` (`PhraseSession`, `PhraseReview`), `lesson/Stages.kt` (`LessonOptions.review`), `ui/ReviewRow.kt` (new), `ui/kana/KanaScreen.kt`, `ui/words/*`, `ui/lesson/LessonViewModel.kt` + `LessonScreen.kt`, `Navigation.kt`, `ui/HomeScreen.kt` (one parameter), `Tuning.kt` (own section), `tools/lesson_bot.py` (`--review`), docs.
+- *Must not change:* the saved progress format (no new fields: due dates come from `lastPracticed` + score), how Auto/Stages/custom lessons/reading runs pick (golden snapshot identical), drawing marking, signing, `applicationId`, `versionCode`.
+
 ### Context (checked in the code, 2026-12-18)
 
 - **There is already one schedule, from S-028.** A card is one kana in one skill (`lesson/Card.kt` `Card`). `CardWeights.rest(s) = Tuning.REST_BASE^s` days (15^s: s 0 → 1 day, 0.5 → 3.9, 0.8 → 8.7, 1.0 → 15). `CardWeights.overdue(stat, now)` = tried at least once and `daysSince(lastPracticed) > rest(score)`. `CardWeights.skills(kana, progress, listening)` lists the cards a kana has now (Reading/Recall only under `CHOICE_UNTIL`, Listening with a voice, one drawing card: Tracing until `GHOST_UNTIL`, then Writing).

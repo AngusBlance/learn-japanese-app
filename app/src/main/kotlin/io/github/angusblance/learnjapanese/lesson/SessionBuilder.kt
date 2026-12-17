@@ -150,10 +150,14 @@ class SessionBuilder(
       return cards.first()
     }
 
-    /** A due card, asked in its own skill; the other kana in the review give the options. */
+    /**
+     * A due card, asked in its own skill; the other kana in the review give the options. Muted mid-review,
+     * a Listening card is asked as Recall (pick the kana for the sound's romaji) and stays due.
+     */
     private fun reviewQuestion(review: ReviewQueue<Kana>): Exercise {
       val card = review.next()
-      return make.forSkill(card.item, card.skill, (pool + card.item).distinct())
+      val skill = if (card.skill == Skill.LISTEN && !listeningNow()) Skill.RECALL else card.skill
+      return make.forSkill(card.item, skill, (pool + card.item).distinct())
     }
 
     /** Distractors for choice questions come from the kana being worked on. */
