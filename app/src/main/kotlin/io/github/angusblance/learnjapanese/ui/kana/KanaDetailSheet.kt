@@ -77,7 +77,7 @@ fun KanaDetailSheet(
         }
         if (canSpeak) {
           FilledTonalIconButton(
-            onClick = { speaker.speak(kana.char) },
+            onClick = { speaker.play(kana.char) },
             modifier = Modifier.size(52.dp),
             colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Garden.MatchaSoft, contentColor = Garden.Moss),
           ) { Icon(painterResource(R.drawable.ic_volume), contentDescription = "Play sound") }
@@ -101,6 +101,7 @@ fun KanaDetailSheet(
       }
       PrimaryButton("Practice ${kana.char}", onPractice, Modifier.fillMaxWidth().padding(top = 4.dp))
       Text(StrokeData.CREDIT, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
+      Text(io.github.angusblance.learnjapanese.data.VoiceClips.CREDIT, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
     }
   }
 }

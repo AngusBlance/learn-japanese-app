@@ -40,6 +40,8 @@ class QuestionPicker(
   private val gateNew: Boolean,
   private val maxNew: Int,
   private val unlocked: (Kana) -> Boolean = { true },
+  /** Asked for each question, so muting mid-lesson stops listening questions (S-022, no sound on a Samsung tablet). */
+  private val listeningNow: () -> Boolean = { listening },
 ) {
   val set = WorkingSet(random = random)
   private val byChar = pool.associateBy { it.char }
@@ -77,7 +79,7 @@ class QuestionPicker(
   fun takeNewcomers(): List<Kana> = newcomers.toList().also { newcomers.clear() }
 
   fun kanaWeight(k: Kana): Float =
-    CardWeights.kanaWeight(k, p(k), now(), listening, set.boost(k.char), justIntroduced = k.char in introduced)
+    CardWeights.kanaWeight(k, p(k), now(), listeningNow(), set.boost(k.char), justIntroduced = k.char in introduced)
 
   fun next(): Pick {
     question++; slot++
@@ -165,7 +167,7 @@ class QuestionPicker(
 
   /** Known cards (≥ [Tuning.KNOWN]) that have rested longer than they've earned: old kana slipping. */
   fun overdueCards(): Int = startedPool.sumOf { k ->
-    CardWeights.skills(k, p(k), listening).count { p(k).score(it) >= Tuning.KNOWN && CardWeights.overdue(p(k).stat(it), now()) }
+    CardWeights.skills(k, p(k), listeningNow()).count { p(k).score(it) >= Tuning.KNOWN && CardWeights.overdue(p(k).stat(it), now()) }
   }
 
   /** Weekly check-ups first (oldest first), then never-tried skills of kana past the choice line (§3.1–3.2). */
@@ -174,10 +176,10 @@ class QuestionPicker(
     val stale = startedPool
       .filter { p(it).lastPracticed > 0 && t - p(it).lastPracticed >= Tuning.CHECKUP_DAYS * CardWeights.DAY_MS }
       .sortedBy { p(it).lastPracticed }
-      .map { k -> Card(k, CardWeights.skills(k, p(k), listening).minBy { p(k).score(it) }) }
+      .map { k -> Card(k, CardWeights.skills(k, p(k), listeningNow()).minBy { p(k).score(it) }) }
     val neverTried = startedPool
       .filter { known(it) >= Tuning.CHOICE_UNTIL }
-      .mapNotNull { k -> CardWeights.skills(k, p(k), listening).firstOrNull { p(k).stat(it).attempts == 0 }?.let { Card(k, it) } }
+      .mapNotNull { k -> CardWeights.skills(k, p(k), listeningNow()).firstOrNull { p(k).stat(it).attempts == 0 }?.let { Card(k, it) } }
     return (stale + neverTried).distinctBy { it.kana }.take(Tuning.MAX_CHECKUPS)
   }
 
@@ -197,7 +199,7 @@ class QuestionPicker(
 
   /** Which of [k]'s cards to ask, by card weight; no drawing if one was too recent. */
   private fun cardFor(k: Kana, drawOk: Boolean): Card {
-    val all = CardWeights.skills(k, p(k), listening, justIntroduced = k.char in introduced)
+    val all = CardWeights.skills(k, p(k), listeningNow(), justIntroduced = k.char in introduced)
     val skills = if (drawOk) all else all.filter { it != Skill.DRAW && it != Skill.DRAW_GUIDED }.ifEmpty { all }
     return Card(k, random.weighted(skills) { CardWeights.weight(p(k).stat(it), now(), set.boost(k.char)) })
   }
@@ -205,7 +207,7 @@ class QuestionPicker(
   /** A card from every started kana by card weight (§2 "outside the set"). */
   private fun outsideCard(from: List<Kana>, drawOk: Boolean): Card {
     val cards = from.flatMap { k ->
-      CardWeights.skills(k, p(k), listening, justIntroduced = k.char in introduced)
+      CardWeights.skills(k, p(k), listeningNow(), justIntroduced = k.char in introduced)
         .filter { drawOk || (it != Skill.DRAW && it != Skill.DRAW_GUIDED) }
         .map { Card(k, it) }
     }

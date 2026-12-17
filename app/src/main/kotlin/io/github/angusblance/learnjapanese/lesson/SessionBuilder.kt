@@ -16,6 +16,9 @@ class SessionBuilder(
   private val random: Random = Random.Default,
   private val now: () -> Long = System::currentTimeMillis,
 ) {
+  /** Whether listening questions can be asked right now: the app sets it to follow the mute button. */
+  var listeningNow: () -> Boolean = { listeningAvailable }
+
   private fun known(k: Kana): Float = progressOf(k.char).overallFor(k)
 
   /** Builds the exercises once the kana and question type are chosen (S-028 §4). */
@@ -48,7 +51,7 @@ class SessionBuilder(
    * weight (the sum of its cards' weights, see [CardWeights]), much more if missed this run.
    */
   fun likelihood(k: Kana): Float =
-    CardWeights.kanaWeight(k, progressOf(k.char), now(), listeningAvailable) * focus.boost(k.char)
+    CardWeights.kanaWeight(k, progressOf(k.char), now(), listeningNow()) * focus.boost(k.char)
 
   /** Whether Auto practice may introduce [k]: が once か is known well enough, きゃ once き and や are. */
   fun unlocked(k: Kana): Boolean = script.prerequisites(k).all { known(it) >= UNLOCK }
@@ -166,7 +169,7 @@ class SessionBuilder(
 
   /** A Mixed lesson over the kana the learner chose, made as you go: any of them may join the working set. */
   fun lesson(pool: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson =
-    Lesson(pool, length, null, QuestionPicker(pool, progressOf, listeningAvailable, random, now, gateNew = false, maxNew = Int.MAX_VALUE))
+    Lesson(pool, length, null, QuestionPicker(pool, progressOf, listeningAvailable, random, now, gateNew = false, maxNew = Int.MAX_VALUE, listeningNow = { listeningNow() }))
       .also { current = it }
 
   /**
@@ -174,7 +177,7 @@ class SessionBuilder(
    * while few kana are in progress, at most [Tuning.MAX_NEW] (more in long lessons).
    */
   fun autoLesson(candidates: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson =
-    Lesson(candidates, length, null, QuestionPicker(candidates, progressOf, listeningAvailable, random, now, gateNew = true, maxNew = maxNewFor(length), unlocked = ::unlocked))
+    Lesson(candidates, length, null, QuestionPicker(candidates, progressOf, listeningAvailable, random, now, gateNew = true, maxNew = maxNewFor(length), unlocked = ::unlocked, listeningNow = { listeningNow() }))
       .also { current = it }
 
   /** A lesson with only the question [types] the learner picked (S-020), made as you go. */
@@ -228,7 +231,7 @@ class SessionBuilder(
 
   /** The question types [pool] can have here: no listening without a voice, no drawing without strokes, etc. */
   fun possibleTypes(pool: List<Kana>): List<Stage> =
-    Stage.forLesson(pool.size, listeningAvailable, drawable = script.hasStrokes && pool.any { it.drawable }, hasWords = script.words.isNotEmpty())
+    Stage.forLesson(pool.size, listeningNow(), drawable = script.hasStrokes && pool.any { it.drawable }, hasWords = script.words.isNotEmpty())
 
   /**
    * A whole custom lesson up front (S-020): each question's type is weighted towards the skill the
