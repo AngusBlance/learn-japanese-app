@@ -76,6 +76,27 @@ def reading(query: dict) -> str:
     return "".join(m["text"] for p in query["accent_phrases"] for m in p["moras"])
 
 
+# Words where VOICEVOX's own timing or pitch sounds wrong, fixed by hand (S-022). "accent": the
+# mora the pitch falls after (1-based); "vowel_lengths": seconds per mora, before --speed.
+OVERRIDES = {
+    # VOICEVOX gave 0.05 s, 0.41 s, 0.33 s: a stretched second い with a dip before え that the
+    # owner heard as a robotic pause (2026-12-17). Even lengths and the standard low-high-low pitch.
+    "いいえ": {"accent": 2, "vowel_lengths": [0.12, 0.14, 0.22]},
+}
+
+
+def apply_override(engine: str, speaker: int, text: str, q: dict) -> None:
+    fix = OVERRIDES.get(text)
+    if not fix:
+        return
+    if "accent" in fix:
+        q["accent_phrases"][0]["accent"] = fix["accent"]
+        q["accent_phrases"] = json.loads(post(engine, "/mora_data", {"speaker": speaker}, json.dumps(q["accent_phrases"]).encode()))
+    moras = [m for p in q["accent_phrases"] for m in p["moras"]]
+    for m, length in zip(moras, fix.get("vowel_lengths", []), strict=False):
+        m["vowel_length"] = length
+
+
 def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
     """An audio query that says exactly the kana written. Kanji-free text can be read differently
     from how it's written (は as a particle "wa", for one); if so, ask again with the katakana,
@@ -125,6 +146,7 @@ def main() -> None:
         q, how = query_for(args.engine, args.speaker, text)
         if how != "as written":
             notes.append(f"{text}: {how}")
+        apply_override(args.engine, args.speaker, text, q)
         q["speedScale"] = args.speed
         q["prePhonemeLength"] = 0.05
         q["postPhonemeLength"] = 0.1
