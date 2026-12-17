@@ -82,3 +82,4 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
   - Checked at large and default sizes: basic, voiced and combination rows (g/j/p/y descenders clear), choose mode, katakana. Screenshots `images/19`–`21`.
   - `lesson_bot.py`: the row-letter search area starts higher (the grid moved up).
 - 2026-12-16: Owner said "Push and merge so I can test the apk". PR #5 merged into `main` (merge commit `086aa12`); release v0.1.17.
+- 2026-12-17: No sound on the Samsung tablet: engine fallback, speech on every question, mute button, then bundled VOICEVOX clips (all in PR #12). The owner said "add this to this story/branch then just PR and merge it so i can download it to my phone pls". CI green, merged (`84d610c`), release v0.1.36. Still to do: read the detailed 青山龍星 terms once virvoxproject.com is back up; give the Greetings phrases clips once PR #11 is merged; try it on the real tablet.
