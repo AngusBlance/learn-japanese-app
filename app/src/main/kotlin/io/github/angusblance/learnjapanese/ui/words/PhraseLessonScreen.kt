@@ -61,6 +61,8 @@ import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.lesson.Feedback
 import io.github.angusblance.learnjapanese.ui.lesson.FeedbackBanner
+import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.angusblance.learnjapanese.ui.lesson.OptionButton
 import io.github.angusblance.learnjapanese.ui.lesson.OptionState
 import io.github.angusblance.learnjapanese.ui.lesson.PromptHeader
@@ -70,12 +72,14 @@ import io.github.angusblance.learnjapanese.ui.theme.Garden
 @Composable
 fun PhraseLessonScreen(sectionId: String, length: Int, onClose: () -> Unit, onRestart: () -> Unit) {
   val app = LocalContext.current.app
-  val vm = viewModel { PhraseLessonViewModel(app.progress, sectionId, length, app.speaker.available.value) }
+  val vm = viewModel { PhraseLessonViewModel(app.progress, sectionId, length, app.speaker.listening, listeningNow = { app.speaker.listening }) }
+  val muted by app.speaker.muted.collectAsStateWithLifecycle()
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close lesson", tint = Garden.MossMuted) }
       ScoreBar(if (vm.finished) 1f else vm.progress, Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
       Text("${minOf(vm.index + 1, vm.total)} / ${vm.total}", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
+      MuteButton(muted) { app.speaker.setMuted(!muted) }
     }
     if (vm.finished) {
       Summary(vm, onClose, onRestart)
@@ -128,7 +132,7 @@ private fun IntroCard(ph: Phrase, speaker: Speaker) {
 @Composable
 private fun SpeakButton(ph: Phrase, speaker: Speaker, big: Boolean = false) {
   FilledTonalIconButton(
-    onClick = { speaker.speak(ph.spoken) },
+    onClick = { speaker.play(ph.spoken) },
     modifier = Modifier.size(if (big) 96.dp else 56.dp),
     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Garden.MatchaSoft, contentColor = Garden.Moss),
   ) { Icon(painterResource(R.drawable.ic_volume), "Play the phrase", Modifier.size(if (big) 44.dp else 28.dp)) }

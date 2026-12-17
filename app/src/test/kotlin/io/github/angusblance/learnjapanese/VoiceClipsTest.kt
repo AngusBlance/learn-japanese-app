@@ -2,6 +2,7 @@ package io.github.angusblance.learnjapanese
 
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.VoiceClips
+import io.github.angusblance.learnjapanese.data.WordBook
 import io.github.angusblance.learnjapanese.data.Words
 import java.io.File
 import kotlinx.serialization.json.JsonArray
@@ -12,13 +13,14 @@ import org.junit.Test
 
 /**
  * Bundled voice clips (S-022): tools/voice_texts.json lists what the app says (every kana, every
- * word), and every one of them must have a clip in assets/voice. Run tools/make_voice_clips.py
+ * word, every book phrase), and every one of them must have a clip in assets/voice. Run tools/make_voice_clips.py
  * after changing the kana tables or word lists.
  */
 class VoiceClipsTest {
   /** One per sound: katakana kana use the hiragana clip, so only hiragana kana are listed. */
   private val texts: List<String> =
-    (Scripts.hiragana.items.map { it.char } + Words.hiragana.map { it.kana } + Words.katakana.map { it.kana }).distinct()
+    (Scripts.hiragana.items.map { it.char } + Words.hiragana.map { it.kana } + Words.katakana.map { it.kana } +
+      WordBook.sections.flatMap { s -> s.phrases.map { it.spoken } }).distinct()
 
   @Test fun `tools voice texts list is up to date`() {
     val file = File("../tools/voice_texts.json")

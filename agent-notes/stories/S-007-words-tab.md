@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress: section 1 (Greetings) built, PR open |
+| **Status** | section 1 (Greetings) merged (PR #11); rest in backlog |
 | **Branch** | `feat/words-greetings` (from `main`) |
 | **PR** | - |
 | **Related** | S-010 (spacing, shared with kana), S-012 (notes and quizzes), S-005/S-006 (katakana, dakuten: many book words need them) |
@@ -163,3 +163,4 @@ Not done yet (rest of this story): per-phrase stats sheet, choosing phrases, Sta
 - 2026-12-15: Rewritten from the backlog stub after the owner described it: words come from a beginner book they're using, practised in every direction with the same scoring as the kana. Waiting for the word list.
 - 2026-12-16: Owner sent the greetings page as the very first words. Transcribed above (19 phrases). Most need dakuten or small kana, which ties this to S-006.
 - 2026-12-16: Owner sent the explanation page too and asked for section 1 with Read and Practise on the kana engine. Built on `feat/words-greetings` (see "Section 1"). On the emulator a full lesson went: 3 new phrases with intro cards, choice questions first, typing once Reading passed 30%, missed phrases back 2-4 questions later, and the summary showed 0% → 35/37/19%. The counter first read 1/25 instead of 1/23 because queued intro cards were counted twice. Fixed, with a test.
+- 2026-12-17: Brought up to date with `main` (S-022 voice work). Phrases now have recorded clips too (18 more, all 214 clips are 407 KB; `make_voice_clips.py` accepts long vowels like さようなら = sayōnara and は said "wa" inside phrases). The phrase screens use `play` for tapped speaker buttons and `speak` for automatic sound, and the lesson bar has the mute button; muting leaves out listening questions mid-lesson (`PhraseLesson.listeningNow`). Checked on the emulator with Google's speech engine off: phrase speaker buttons play the clips. Owner signed off, 2026-12-17: "can you merge and build everything that is not pushed/merged yet and put it into the big main apk pls".

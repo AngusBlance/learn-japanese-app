@@ -41,6 +41,8 @@ class PhraseLesson(
   val length: Int,
   private val random: Random = Random.Default,
   private val now: () -> Long = System::currentTimeMillis,
+  /** Asked for each question, so the mute button stops listening questions mid-lesson. */
+  private val listeningNow: () -> Boolean = { listening },
 ) {
   val set = WorkingSet(random = random)
   private val byId = phrases.associateBy { it.id }
@@ -93,7 +95,7 @@ class PhraseLesson(
     add(Skill.RECOGNIZE); add(Skill.RECALL)
     val reading = p(ph).score(Skill.RECOGNIZE)
     if (reading >= 0.3f) add(Skill.TYPE)
-    if (listening && reading >= 0.5f) add(Skill.LISTEN)
+    if (listeningNow() && reading >= 0.5f) add(Skill.LISTEN)
   }
 
   fun weight(ph: Phrase): Float =

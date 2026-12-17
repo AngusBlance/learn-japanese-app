@@ -99,7 +99,7 @@ fun SectionReadScreen(sectionId: String, onClose: () -> Unit, onPractise: () -> 
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Garden.Card).padding(vertical = 8.dp),
       ) {
         section.phrases.forEach { ph ->
-          PhraseRow(ph, PhraseLesson.known(progress[ph.key] ?: KanaProgress()), canSpeak) { app.speaker.speak(ph.spoken) }
+          PhraseRow(ph, PhraseLesson.known(progress[ph.key] ?: KanaProgress()), canSpeak) { app.speaker.play(ph.spoken) }
         }
       }
       section.notes.forEach { note ->

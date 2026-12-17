@@ -23,9 +23,10 @@ class PhraseLessonViewModel(
   listening: Boolean,
   random: Random = Random.Default,
   now: () -> Long = System::currentTimeMillis,
+  listeningNow: () -> Boolean = { listening },
 ) : ViewModel() {
   val section = WordBook.section(sectionId)
-  private val lesson = PhraseLesson(section.phrases, repo::get, listening, length, random, now)
+  private val lesson = PhraseLesson(section.phrases, repo::get, listening, length, random, now, listeningNow)
 
   val exercises = mutableStateListOf<PhraseExercise>().apply { add(lesson.next()) }
   var index by mutableIntStateOf(0)
