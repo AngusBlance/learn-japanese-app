@@ -25,6 +25,12 @@ data class Kana(
   val group: KanaGroup get() = row.group
   val accepted: List<String> get() = listOf(romaji) + alts
 
+  /**
+   * Same sound, so they can't both be options in one question: じ/ぢ ("ji"), ず/づ ("zu"), and を/お
+   * (を is "wo" in the book, but "o" is accepted and the voice says お). Any shared spelling counts.
+   */
+  fun soundsLike(other: Kana): Boolean = accepted.any { it in other.accepted }
+
   /** Combinations are two characters and have no drawing exercises. */
   val drawable: Boolean get() = group != KanaGroup.COMBO
 
