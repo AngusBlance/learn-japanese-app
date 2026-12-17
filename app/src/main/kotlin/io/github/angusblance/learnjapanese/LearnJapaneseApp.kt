@@ -27,7 +27,7 @@ class LearnJapaneseApp : Application() {
   /** Japanese voice; started at launch so the first lesson already knows whether it can ask listening questions. */
   val speaker: Speaker by lazy {
     val prefs = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE)
-    Speaker(this, prefs.getBoolean("muted", false)) { m -> prefs.edit { putBoolean("muted", m) } }
+    Speaker(this, prefs.getBoolean("muted", false), saveMuted = { m -> prefs.edit { putBoolean("muted", m) } })
   }
   /** ML Kit handwriting reader for drawing exercises; its model starts downloading at launch. */
   val handwriting: HandwritingReader by lazy { HandwritingReader() }

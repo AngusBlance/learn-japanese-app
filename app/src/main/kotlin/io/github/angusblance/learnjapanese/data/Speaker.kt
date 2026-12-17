@@ -1,6 +1,8 @@
 package io.github.angusblance.learnjapanese.data
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -10,15 +12,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Japanese text-to-speech (S-022, no sound on a Samsung tablet). Picks the first engine on the phone that has a Japanese
- * voice: Google's if it's installed, then the phone's default (Samsung's on Galaxy phones), then any
- * other. [available] is false until one is found, and stays false if none has Japanese ([voice] is
- * then [Voice.MISSING] and the Kana screen offers the voice settings).
+ * The app's Japanese voice (S-022, no sound on a Samsung tablet).
+ *
+ * First choice is a recorded clip bundled with the app ([VoiceClips]): every kana and word has one,
+ * so they sound the same on every device. Anything without a clip (book phrases, for now) goes to
+ * the phone's text-to-speech: the first engine with a Japanese voice, Google's if it's installed,
+ * then the phone's default (Samsung's on Galaxy phones), then any other.
+ *
+ * [available] is true when there are clips or an engine with Japanese; [voice] is [Voice.MISSING]
+ * only when there's neither (the Kana screen then offers the voice settings).
  *
  * [speak] is for sound the app plays by itself and stays quiet while [muted]; [play] is for a
  * speaker button the learner tapped, which plays even when muted.
  */
-class Speaker(context: Context, mutedAtStart: Boolean = false, private val saveMuted: (Boolean) -> Unit = {}) {
+class Speaker(
+  context: Context,
+  mutedAtStart: Boolean = false,
+  private val saveMuted: (Boolean) -> Unit = {},
+  private val clips: VoiceClips = loadClips(context),
+) {
   enum class Voice { STARTING, READY, MISSING }
 
   private val app = context.applicationContext
@@ -35,25 +47,34 @@ class Speaker(context: Context, mutedAtStart: Boolean = false, private val saveM
   val listening: Boolean get() = _available.value && !_muted.value
 
   private var tts: TextToSpeech? = null
+  private var ttsReady = false
+  private var player: MediaPlayer? = null
   /** Engines still to try; null means "the phone's default engine". */
   private val queue = ArrayDeque<String?>()
   private val tried = mutableSetOf<String?>()
 
-  init { retry() }
+  init {
+    if (clips.size > 0) { _available.value = true; _voice.value = Voice.READY }
+    startEngine()
+  }
 
-  /** Looks for a Japanese voice again, e.g. after the learner installed one in the settings. */
-  fun retry() {
-    if (_voice.value == Voice.READY) return
+  private fun startEngine() {
     tts?.shutdown(); tts = null
     queue.clear(); tried.clear()
     queue += GOOGLE_TTS
     queue += null
-    _voice.value = Voice.STARTING
     tryNext()
   }
 
+  /** Looks for a Japanese voice again, e.g. after the learner installed one in the settings. */
+  fun retry() {
+    if (_voice.value == Voice.READY) return
+    _voice.value = Voice.STARTING
+    startEngine()
+  }
+
   private fun tryNext() {
-    if (queue.isEmpty()) { _voice.value = Voice.MISSING; return }
+    if (queue.isEmpty()) { if (!_available.value) _voice.value = Voice.MISSING; return }
     val wanted = queue.removeFirst()
     tried += wanted
     var started: TextToSpeech? = null
@@ -70,6 +91,7 @@ class Speaker(context: Context, mutedAtStart: Boolean = false, private val saveM
       runCatching { t.engines }.getOrNull()?.map { it.name }?.forEach { if (it !in tried && it !in queue) queue += it }
       if (japanese(t)) {
         t.setSpeechRate(0.85f)
+        ttsReady = true
         _available.value = true
         _voice.value = Voice.READY
         return
@@ -82,7 +104,7 @@ class Speaker(context: Context, mutedAtStart: Boolean = false, private val saveM
 
   fun setMuted(value: Boolean) {
     _muted.value = value
-    if (value) tts?.stop()
+    if (value) stopAll()
     saveMuted(value)
   }
 
@@ -93,11 +115,37 @@ class Speaker(context: Context, mutedAtStart: Boolean = false, private val saveM
 
   /** A speaker button the learner tapped: plays even while muted. */
   fun play(text: String) {
-    if (_available.value) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
+    stopAll()
+    val clip = clips.pathFor(text)
+    if (clip != null && playClip(clip)) return
+    if (ttsReady) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
+  }
+
+  private fun playClip(path: String): Boolean = runCatching {
+    app.assets.openFd(path).use { fd ->
+      val p = MediaPlayer()
+      p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+      p.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+      p.setOnCompletionListener { done -> done.release(); if (player === done) player = null }
+      p.prepare()
+      p.start()
+      player = p
+    }
+    true
+  }.getOrDefault(false)
+
+  private fun stopAll() {
+    player?.let { runCatching { it.stop() }; it.release() }
+    player = null
+    tts?.stop()
   }
 
   companion object {
     const val GOOGLE_TTS = "com.google.android.tts"
+
+    private fun loadClips(context: Context): VoiceClips = runCatching {
+      VoiceClips.parse(context.assets.open(VoiceClips.INDEX).bufferedReader().use { it.readText() })
+    }.getOrDefault(VoiceClips.EMPTY)
 
     /** Samsung's engine wants ja_JP; some others only answer to plain ja. */
     private fun japanese(t: TextToSpeech): Boolean = listOf(Locale.JAPAN, Locale.JAPANESE).any { locale ->
