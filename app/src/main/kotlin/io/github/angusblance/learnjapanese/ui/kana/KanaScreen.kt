@@ -1,5 +1,13 @@
 package io.github.angusblance.learnjapanese.ui.kana
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.angusblance.learnjapanese.data.Speaker
+import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,6 +80,13 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
   var detail by rememberSaveable { mutableStateOf<String?>(null) }
   val known = script.items.map { (progress[it.char] ?: KanaProgress()).overallFor(it) }.average().toFloat()
+  val muted by app.speaker.muted.collectAsStateWithLifecycle()
+  val voice by app.speaker.voice.collectAsStateWithLifecycle()
+  // Back from the voice settings: look for a Japanese voice again.
+  LifecycleResumeEffect(Unit) {
+    if (app.speaker.voice.value == Speaker.Voice.MISSING) app.speaker.retry()
+    onPauseOrDispose { }
+  }
 
   fun toggle(chars: List<String>) {
     val allIn = chars.all { it in selected }
@@ -85,7 +100,9 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
         ScriptPicker(script, onScriptChange)
         Spacer(Modifier.weight(1f))
         Text("${known.asPercent()} known", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, maxLines = 1)
+        if (voice == Speaker.Voice.READY) MuteButton(muted) { app.speaker.setMuted(!muted) }
       }
+      if (voice == Speaker.Voice.MISSING) NoVoiceNote()
       Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (selecting) {
           SecondaryButton("Cancel", { selecting = false; selected = emptyList() }, Modifier.weight(1f).fillMaxHeight())
@@ -259,3 +276,34 @@ private fun ScriptPicker(script: KanaScript, onScriptChange: (ScriptId) -> Unit)
 }
 
 private val ScriptId.englishName get() = name.lowercase().replaceFirstChar { it.uppercase() }
+
+/** No engine on the phone speaks Japanese (S-022, no sound on a Samsung tablet): say so, and open the voice settings. */
+@Composable
+private fun NoVoiceNote() {
+  val context = LocalContext.current
+  Row(
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Garden.HojichaSoft).padding(horizontal = 16.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Text(
+      "No Japanese voice on this device, so there's no sound or listening questions.",
+      style = MaterialTheme.typography.bodySmall, color = Garden.Moss, modifier = Modifier.weight(1f),
+    )
+    Text(
+      "Get a voice ›", style = MaterialTheme.typography.labelLarge, color = Garden.DarkHojicha,
+      modifier = Modifier.clickable { openVoiceSettings(context) },
+    )
+  }
+}
+
+/** The phone's text-to-speech settings, where an engine and its Japanese voice can be installed. */
+private fun openVoiceSettings(context: Context) {
+  val tries = listOf(
+    Intent("com.android.settings.TTS_SETTINGS"),
+    Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+    Intent(Settings.ACTION_SETTINGS),
+  )
+  for (intent in tries) {
+    try { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: ActivityNotFoundException) { }
+  }
+}

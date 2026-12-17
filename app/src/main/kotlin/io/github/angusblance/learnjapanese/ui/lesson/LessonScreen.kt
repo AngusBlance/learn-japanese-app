@@ -20,7 +20,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +44,8 @@ import io.github.angusblance.learnjapanese.ui.theme.Garden
 @Composable
 fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Unit, onRestart: () -> Unit) {
   val app = LocalContext.current.app
-  val vm = viewModel { LessonViewModel(app.progress, chars, options, app.speaker.available.value) }
+  val vm = viewModel { LessonViewModel(app.progress, chars, options, app.speaker.listening, listeningNow = { app.speaker.listening }) }
+  val muted by app.speaker.muted.collectAsStateWithLifecycle()
 
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -52,6 +55,7 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
         ?: vm.run?.let { if (vm.current is Exercise.Run) vm.runCounter else "Reading run" }
         ?: "${minOf(vm.index + 1, vm.total)} / ${vm.total}"
       Text(counter, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
+      MuteButton(muted) { app.speaker.setMuted(!muted) }
     }
     vm.stage?.takeIf { !vm.finished }?.let { StageHeader(it.title, vm.stagePoints[vm.stageIndex]) }
 
@@ -68,10 +72,10 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
       key(vm.index) {
         when (exercise) {
           is Exercise.Choice -> ChoiceExercise(exercise, answered, app.speaker, vm::record, vm::complete, vm::noteMixUp)
-          is Exercise.Pairs -> PairsExercise(exercise, vm::record, vm::complete)
-          is Exercise.TypeSequence -> TypeExercise(exercise, answered, vm::record, vm::complete)
-          is Exercise.Draw -> DrawExercise(exercise, app.strokes.getValue(exercise.target.char), answered, vm::recordDrawing, vm::complete)
-          is Exercise.Run -> ReadingRunExercise(exercise, answered, vm::runToken, vm::record, vm::complete) { p, label ->
+          is Exercise.Pairs -> PairsExercise(exercise, app.speaker, vm::record, vm::complete)
+          is Exercise.TypeSequence -> TypeExercise(exercise, answered, app.speaker, vm::record, vm::complete)
+          is Exercise.Draw -> DrawExercise(exercise, app.strokes.getValue(exercise.target.char), answered, app.speaker, vm::recordDrawing, vm::complete)
+          is Exercise.Run -> ReadingRunExercise(exercise, answered, app.speaker, vm::runToken, vm::record, vm::complete) { p, label ->
             vm.runProgress = p; vm.runCounter = label
           }
         }
@@ -84,6 +88,18 @@ fun LessonScreen(chars: List<String>, options: LessonOptions, onClose: () -> Uni
       }
       if (answered) PrimaryButton("Continue", vm::next, Modifier.fillMaxWidth())
     }
+  }
+}
+
+/** Mutes the app's own sound (S-022, no sound on a Samsung tablet). While muted, new questions leave out listening. */
+@Composable
+fun MuteButton(muted: Boolean, onToggle: () -> Unit) {
+  IconButton(onClick = onToggle) {
+    Icon(
+      painterResource(if (muted) R.drawable.ic_volume_off else R.drawable.ic_volume),
+      if (muted) "Sound off, tap to turn on" else "Sound on, tap to mute",
+      tint = if (muted) Garden.DarkHojicha else Garden.MossMuted,
+    )
   }
 }
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.Skill
+import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.lesson.Exercise
 import io.github.angusblance.learnjapanese.lesson.RomajiInput
 import io.github.angusblance.learnjapanese.lesson.TypedResult
@@ -69,6 +70,7 @@ private const val AHEAD = 3 * LINE
 fun ReadingRunExercise(
   ex: Exercise.Run,
   answered: Boolean,
+  speaker: Speaker,
   nextToken: (Kana?) -> List<Kana>,
   record: Record,
   complete: Complete,
@@ -115,6 +117,7 @@ fun ReadingRunExercise(
     if (startedAt == 0L) startedAt = System.currentTimeMillis()
     val kana = cells[pos].kana
     record(kana, Skill.TYPE, correct)
+    speaker.speak(kana.char)
     results += correct
     lastMiss = if (correct) null else kana
     consumed = field.text.length

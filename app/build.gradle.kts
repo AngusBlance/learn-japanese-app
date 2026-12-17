@@ -7,6 +7,8 @@ plugins {
 android {
   namespace = "io.github.angusblance.learnjapanese"
   compileSdk = 37
+  // Voice clips are played straight from the APK (AssetManager.openFd), so they must stay uncompressed.
+  androidResources { noCompress += "ogg" }
   defaultConfig {
     applicationId = "io.github.angusblance.learnjapanese"
     minSdk = 24

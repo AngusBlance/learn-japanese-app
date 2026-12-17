@@ -150,4 +150,7 @@ object Scripts {
 
   /** あ (U+3042) → ア (U+30A2): every hiragana has its katakana 0x60 further on. */
   fun toKatakana(s: String): String = s.map { if (it in 'ぁ'..'ゖ') it + 0x60 else it }.joinToString("")
+
+  /** ア → あ: the other way, for finding a katakana kana's recording. */
+  fun toHiragana(s: String): String = s.map { if (it in 'ァ'..'ヶ') it - 0x60 else it }.joinToString("")
 }

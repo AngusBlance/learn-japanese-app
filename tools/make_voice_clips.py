@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Make the app's bundled voice clips (S-022) with a local VOICEVOX engine.
+
+Reads tools/voice_texts.json (every kana and word the app says; VoiceClipsTest writes it), asks
+the engine for each one, checks the reading, trims the silence, evens the loudness and saves small
+Opus files in app/src/main/assets/voice/ with an index.json (text -> file) for VoiceClips.kt.
+
+  # start the engine (installed under /data/android-dev/voicevox, see the S-022 notes):
+  /data/android-dev/voicevox/linux-cpu-x64/run --host 127.0.0.1 --port 50021 &
+  tools/make_voice_clips.py --speaker 13
+
+Clips are named by a hash of the text, so re-running only changes clips whose text changed.
+Needs ffmpeg with libopus.
+"""
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEXTS = ROOT / "tools" / "voice_texts.json"
+OUT = ROOT / "app" / "src" / "main" / "assets" / "voice"
+
+
+def to_katakana(s: str) -> str:
+    return "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in s)
+
+
+def post(engine: str, path: str, params: dict, body: bytes | None = None) -> bytes:
+    url = f"{engine}{path}?{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(url, data=body if body is not None else b"", method="POST",
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def same_sound(kata: str) -> str:
+    """ヂ/ジ, ヅ/ズ and ヲ/オ sound the same, so either reading is right."""
+    return kata.replace("ヂ", "ジ").replace("ヅ", "ズ").replace("ヲ", "オ")
+
+
+def reading(query: dict) -> str:
+    """The katakana the engine is going to say, mora by mora."""
+    return "".join(m["text"] for p in query["accent_phrases"] for m in p["moras"])
+
+
+def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
+    """An audio query that says exactly the kana written. Kanji-free text can be read differently
+    from how it's written (は as a particle "wa", for one); if so, ask again with the katakana,
+    which is read literally."""
+    q = json.loads(post(engine, "/audio_query", {"text": text, "speaker": speaker}))
+    want = same_sound(to_katakana(text))
+    got = same_sound(reading(q))
+    if got == want:
+        return q, "as written"
+    q = json.loads(post(engine, "/audio_query", {"text": to_katakana(text), "speaker": speaker}))
+    got2 = same_sound(reading(q))
+    if got2 != want:
+        raise SystemExit(f"{text}: engine reads {reading(q)!r}, expected {want!r}")
+    return q, f"katakana (as written it read {got})"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--engine", default="http://127.0.0.1:50021")
+    ap.add_argument("--speaker", type=int, required=True, help="VOICEVOX style id (see GET /speakers)")
+    ap.add_argument("--speed", type=float, default=0.9, help="a little slower than normal, for learners")
+    ap.add_argument("--bitrate", default="32k")
+    args = ap.parse_args()
+
+    texts = json.loads(TEXTS.read_text())
+    OUT.mkdir(parents=True, exist_ok=True)
+    index, notes = {}, []
+    for text in texts:
+        name = hashlib.sha1(text.encode()).hexdigest()[:10] + ".ogg"
+        index[text] = name
+        q, how = query_for(args.engine, args.speaker, text)
+        if how != "as written":
+            notes.append(f"{text}: {how}")
+        q["speedScale"] = args.speed
+        q["prePhonemeLength"] = 0.05
+        q["postPhonemeLength"] = 0.1
+        wav = post(args.engine, "/synthesis", {"speaker": args.speaker}, json.dumps(q).encode())
+        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+            tmp.write(wav)
+            tmp.flush()
+            subprocess.run([
+                "ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name,
+                # trim silence at both ends, then even the loudness so every clip plays at one level
+                "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
+                       "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
+                       "apad=pad_dur=0.08,loudnorm=I=-18:TP=-2:LRA=7",
+                "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", args.bitrate,
+                "-application", "voip", str(OUT / name),
+            ], check=True)
+        print(f"{text} -> {name}", file=sys.stderr)
+
+    # Clips no longer listed are removed so the APK only carries what the app says.
+    for old in OUT.glob("*.ogg"):
+        if old.name not in index.values():
+            old.unlink()
+    (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=0) + "\n")
+    total = sum(f.stat().st_size for f in OUT.glob("*.ogg"))
+    print(f"{len(index)} clips, {total / 1024:.0f} KB", file=sys.stderr)
+    for n in notes:
+        print("note:", n, file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

@@ -34,3 +34,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-026](S-026-reading-runs.md) | Reading runs: a one-tap mode that streams kana to type, no stop between them | merged (PR #7) | `feat/reading-runs` |
 | [S-027](S-027-performance-tracking.md) | Track speed and size across releases: APK size and timings of each step, compared with the last few releases | backlog | - |
 | [S-028](S-028-likelihood-auto.md) | Auto picks from every kana by likelihood (per skill, with an overdue term), with a rotating working set and learning steps so weak kana come back soon | done | `feat/likelihood-auto` |
+| [S-029](S-029-silent-mode.md) | Silent travel mode: a switch that leaves out listening questions (and maybe automatic speech) | backlog | - |
