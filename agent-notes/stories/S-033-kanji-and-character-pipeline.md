@@ -83,23 +83,81 @@ The aim: one place to add a character + data; clips, display, progress and tests
 
 (Readings + meanings to be filled in with the data; sources: jlptsensei.com, ejable.com, kanji.jepang.org. Transcribe, don't scan.)
 
+## Research: how kanji is taught (apps, forums, intro guides) — 2026-12-18
+
+Done at the owner's request ("What does Duolingo do for kanji? Look at a few popular apps… Read 4 good internet forums… find one or two Japanese learning websites that has the introduction to kanji page"). Key takeaway: **almost every serious kanji tool separates three layers — radicals/components → kanji → vocabulary — and teaches readings mostly through words, because a lone kanji usually has several readings.** That maps cleanly onto the owner's tab split (below).
+
+**What the apps do:**
+- **Duolingo** — teaches kanji **as parts of whole words**, drip-fed: a kanji enters its "kanji tab" only once it shows up in a word. First exercise is **pronunciation-matching** (match the kanji to its hiragana reading), then recognition (tap character → hear sound → 3 choices), newer **tracing/freehand writing** and **component ("build the kanji")** exercises, then reading/typing in context. Criticised for too many kanji too fast, and for weak writing. ([Duolingo blog](https://blog.duolingo.com/learning-to-read-japanese-characters), [LingoDeer review](https://blog.lingodeer.com/duolingo-japanese-review/))
+- **WaniKani** (the most-recommended kanji app) — strict **radicals → kanji → vocabulary** order with SRS. A **kanji is reviewed as two separate questions: meaning AND reading**, both must be right. It teaches **one** reading per kanji (usually the on'yomi) and the rest through vocabulary. Radicals ask only for a **name**. No stroke-order teaching. ([WaniKani: radicals/kanji/vocab](https://knowledge.wanikani.com/getting-started/wanikani/japanese/radicals-kanji-vocab/), [readings vs meanings](https://knowledge.wanikani.com/wanikani/japanese/readings-vs-meanings))
+- **Heisig / Remembering the Kanji (RTK)** — **meaning + writing only**, kanji in **isolation**, via component breakdown + invented mnemonic stories; readings saved for later. External SRS (Anki). ([Tofugu programs](https://tofugu.com/japanese/best-kanji-learning-programs))
+- **Kodansha KLC** — meaning **+ readings**, with a **few example words per kanji** (each using only already-learned kanji). **Kanji Damage** — component mnemonics for meaning **and** reading, vocabulary per kanji, look-alike hints. **Kanji Study / Skritter** — handwriting/stroke-order practice (tracing + grading). **Renshuu** — flexible input: **multiple choice, typing, or drawing**. ([Tofugu programs](https://tofugu.com/japanese/best-kanji-learning-programs), [Renshuu](https://apps.apple.com/us/app/renshuu/id1542730063))
+
+**What learners say (forums):**
+- **Recognition-first is common**: learn to recognise the kanji + its meaning (and stroke order if you want), then pick up readings through vocabulary/immersion + SRS. ([r/LearnJapanese via mirror](https://reddit.rtrace.io/r/LearnJapanese/comments/gcqmed/))
+- **Writing vs recognition is contested**: handwriting aids retention and tells look-alikes apart, but costs time you could spend recognising more kanji — worth it mainly if you need handwriting or a test like Kanji Kentei. ([WaniKani: To Write or Not To Write](https://community.wanikani.com/t/to-write-or-not-to-write/67621))
+- **Study in context, not isolation**: learners who drill kanji alone often hit a wall before reading fluency; readings stick when attached to real words. ([italki](https://www.italki.com/en/blog/best-way-to-learn-kanji), [Tofugu how-to](https://tofugu.com/japanese/how-to-learn-kanji))
+
+## The fundamentals a learner needs (intro-page checklist)
+
+Two good "intro to kanji" overview pages to lean on (and to echo in our own Words-tab theory, in our own words):
+- **Tofugu — Learn Kanji** ([guide](https://www.tofugu.com/japanese/learn-kanji/) + [radicals](https://www.tofugu.com/japanese/kanji-radicals-mnemonic-method/)): friendliest full overview — what kanji are, radicals, readings, how to learn.
+- **Tae Kim — Guide to Japanese: Kanji** ([guidetojapanese.org](https://guidetojapanese.org/learn/grammar/kanji)): concise, authoritative fundamentals (readings, okurigana, why readings vary). Also clear: [Fluent in 3 Months "What is Kanji?"](https://www.fluentin3months.com/what-is-kanji/).
+
+The things you actually have to learn about kanji (what every intro covers):
+1. **What kanji are** — logographic characters from Chinese; ~2,136 everyday "jōyō" kanji; our N5 set ≈ 80.
+2. **Radicals / components (部首)** — the recurring building-block symbols; each kanji = **1–4 radicals**. Learned first in the best apps. ← **the owner's instinct is right; this is its own layer.**
+3. **Readings** — **on'yomi** (音読み, from Chinese) vs **kun'yomi** (訓読み, native Japanese); common kanji have several of each.
+4. **Meaning(s)** — the English gloss(es).
+5. **Okurigana (送り仮名)** — kana tails that show inflection (会**う** au) and transitive/intransitive.
+6. **Furigana (振り仮名)** — small kana beside/above a kanji giving its reading.
+7. **Stroke order & count** — how to write it; our drawing marking already grades this for kana.
+8. **Compounds (熟語 jukugo)** — kanji combine into words; which reading applies depends on the word (roughly: on'yomi in 2-kanji compounds, kun'yomi alone/with okurigana).
+9. **Look-alikes** — telling similar kanji apart (土/士, 休/体) — we already do this for kana strokes (S-031).
+
+## Every kanji "question type" — our 8 kana types, extended
+
+The kana engine has ~8 exercise types (today): kana→romaji (choice), romaji→kana (choice), **Pairs** (match), **type the romaji**, **listening** (hear→choose/type), tap-to-hear (model audio), **drawing traced** (ghost), **drawing from memory**. A kana has one "noise"; a kanji has three facets — **shape, meaning, reading** — plus a **components** layer, so the type list grows:
+
+**Character tab (kanji in ISOLATION — the "noise + shape", no word around it):**
+| # | Type | Facet / our Skill |
+|---|---|---|
+| 1 | Kanji → meaning (see 水 → "water"; choice/typed) | **Meaning** (new) |
+| 2 | Meaning → kanji (pick/write 水 from "water") | Meaning / Recall |
+| 3 | Kanji → reading (see 水 → say/type みず・スイ) — **the "noise"** | **Reading** |
+| 4 | Reading → kanji (kana/sound → pick 水) | Recall |
+| 5 | **Listening**: hear the reading → pick/write the kanji | **Listening** ("hear it, write it down") |
+| 6 | Tap-to-hear model audio (hear the reading spoken) | (model audio) |
+| 7 | Drawing — traced with ghost | **Draw-guided** |
+| 8 | Drawing — from memory (meaning/reading → draw 水) | **Draw** |
+| 9 | Look-alike "which is it?" (土/士, 休/体) | discrimination |
+
+**Radicals layer (own section — see below):** radical → name/meaning; name → radical; spot the radical inside a kanji; (optionally) draw the radical.
+
+**Words tab (CONTEXT — everything that needs a word around the kanji):** reading-in-a-word (on vs kun chosen by the compound), okurigana, furigana reading of a sentence, meaning-in-context, example sentences, the theory pages. This is where "learn kanji through words" lives.
+
+→ **The owner's split (2026-12-18, verbatim):** "the leftmost learning place for our hiragana and katakana and some kanji, it should just be like the noises. So you see it and you know what noise to make, or you hear the noise and you can write it down… Whilst our words tab… that's where we will learn the words, the theory, so on and so forth." So: **character tab = shape ↔ reading ↔ meaning (+ radicals) in isolation; Words tab = words/context/theory.**
+
+## Radicals: likely a new section in the character ("leftmost") tab
+
+Owner, 2026-12-18: "kanji['s] made out of different symbols… if there are symbols to memorize before even learning kanji, this in itself could be its own section." Correct, and well-supported (WaniKani teaches radicals first). Likely shape: the leftmost tab holds **hiragana · katakana · radicals · kanji** as sections/scripts, learned roughly in that order; a kanji's `prerequisites` include its radicals (reuse the `KanaScript.prerequisites` idea). Open question how big the radical set is (classical 214 vs a curated ~80–120 that only covers the N5 kanji's parts — probably the latter, to stay small).
+
 ## Open questions (owner to decide — **building is blocked on these**)
 
-1. **How is a kanji taught, and what does the voice say?** `(answer: pending)`
-   - A) **Standalone kanji cards** — show the kanji; learn its meaning + main reading(s); voice says its main reading; draw via KanjiVG. Cleanest fit with the engine; readings taught in isolation.
-   - B) **Through example words** — teach each kanji inside a common N5 word (日→日本); voice says the word. More natural sound; needs a word per kanji and more engine work.
-   - C) **Both** — standalone recognition + an example word for sound/context. Richest, largest build.
-   - *Recommendation:* **A to start** (fits the pipeline, ships soonest), with an optional `exampleWord` field so we can add B later without reshaping the data.
+1. **How is a kanji taught, and what does the voice say?** `(answer: 2026-12-18 — split by tab.)` The owner decided: the **character ("leftmost") tab teaches kanji in isolation** — shape ↔ reading ↔ meaning, "just the noises… you see it and know what noise to make, or you hear the noise and write it down" — **no word context**; **the Words tab teaches the words, readings-in-context and theory.** So "standalone" (old option A) in the character tab, and "through words" (old option B) in the Words tab — not either/or. The voice in the character tab says the **kanji's taught reading** (pick one primary reading per kanji, WaniKani-style, usually on'yomi — see Q4).
 
-2. **Where do kanji live?** `(answer: pending)`
-   - A) **New "Kanji" bottom-nav tab** (its own grid, lessons, progress).
-   - B) **Another option in the Kana tab's dropdown** (hiragana / katakana / kanji).
-   - *Recommendation:* **A** — kanji study is distinct enough to warrant its own tab; keeps the Kana screen about kana.
+2. **Where do kanji live?** `(answer: 2026-12-18 — the leftmost character tab, as sections.)` Not a new bottom-nav tab. The owner wants kanji (and radicals) in the same leftmost tab as hiragana/katakana, as **sections/scripts** (likely hiragana · katakana · radicals · kanji). Words/context stay in the Words tab.
 
 3. **Rollout.** `(answer: pending)`
    - A) **Pipeline + a small batch first** (~10–20 kanji end-to-end to prove it), then bulk-add the rest.
    - B) **Pipeline + all ~80 N5 in one PR.**
    - *Recommendation:* **A** — something installable on the phone sooner, lower risk.
+
+4. **Which reading does the character tab teach (and voice) for each kanji?** `(answer: pending)` A lone kanji has several readings. *Recommendation:* teach **one primary reading per kanji** (WaniKani's model — usually the on'yomi, or the kun'yomi when that's how the kanji stands alone, e.g. 水→みず), chosen in the data; the other readings are learned through words in the Words tab. Store all readings, teach/voice one.
+
+5. **Radicals: own section, and how many?** `(answer: pending)` *Recommendation:* yes, a **radicals section** in the character tab, learned before kanji; use a **curated set that only covers the N5 kanji's parts** (~80–120), not the classical 214, to stay small. Each kanji's radicals become its `prerequisites`.
+
+6. **Do we teach kanji *writing* (drawing) in the character tab, or recognition only?** `(answer: pending)` Forums split on this. *Recommendation:* recognition + reading first; drawing optional/behind a Tracing-style gate like kana, since handwriting is costly and less practical than reading. Owner leaning: "see it and know the noise / hear it and write it down" implies writing matters to them — confirm.
 
 Owner can just say "go with your recs."
 
@@ -107,7 +165,9 @@ Owner can just say "go with your recs."
 
 - [ ] Open questions above answered (or "go with recs"), recorded with the owner's words + date
 - [ ] Branch `feat/kanji` from `main`
-- [ ] `data/Kanji.kt` + `KanjiSet`; a `Studyable`/`CharItem` abstraction shared with `Kana`
+- [ ] `data/Kanji.kt` + `KanjiSet`; a `Studyable`/`CharItem` abstraction shared with `Kana`; a **Radicals** section/script in the character tab (curated set covering the N5 kanji's parts); kanji `prerequisites` include their radicals
+- [ ] New **Meaning** facet/Skill for kanji (kanji→meaning, meaning→kanji) alongside Reading/Listening/Draw; character-tab questions stay in isolation (no word context)
+- [ ] Words-tab side (separate PR/story if large): reading-in-context, okurigana, example words/sentences, kanji theory in our own words (lean on the Tofugu/Tae Kim intro pages)
 - [ ] Kanji progress under new keys (`kanji:<char>`) with defaults + a load-an-old-file test; added to both backup rules (`BackupRulesTest`)
 - [ ] Voice: kanji readings flow into `voice_texts.json` via `VoiceClipsTest`; clips made with `tools/make_voice_clips.py --all`; `check_voice_clips.py` green
 - [ ] Stroke data: `kanjivg_to_json.py` emits `assets/strokes/kanji.json` for the set
@@ -131,4 +191,5 @@ Owner can just say "go with your recs."
 
 ## Context log
 
+- 2026-12-18 (research round, owner asked how other apps/forums/intro-pages handle kanji): added the Research, fundamentals, question-type and radicals sections. Owner decisions recorded: character ("leftmost") tab teaches kanji in **isolation** (shape↔reading↔meaning, "just the noises"), Words tab teaches words/context/theory (Q1); kanji + radicals are **sections in the leftmost tab**, not a new bottom-nav tab (Q2); **radicals are their own section** learned before kanji (owner: "symbols to memorize before even learning kanji… could be its own section"). New open questions: which single reading to teach/voice per kanji (Q4), radical set size (Q5), writing vs recognition-only (Q6). Sources in the Research section (Duolingo blog, WaniKani knowledge base + forum, Tofugu, Tae Kim, italki, Fluent in 3 Months). Still **not started** — blocked on Q3–Q6.
 - 2026-12-18: Story written from the owner's request to add N5 kanji + an easy add-a-character pipeline. Owner doesn't want to decide the kanji-teaching questions yet, so they're recorded as open questions 1–3 with recommendations. Grounded in `data/Kana.kt`, `KanaScript`, `VoiceClipsTest`/`voice_texts.json`, `make_voice_clips.py`, `check_voice_clips.py` (S-022), `kanjivg_to_json.py`, the engine and `ui/HomeScreen.kt`. Key finding: the kana side is already a derive-from-data pipeline (sounds, tables, strokes), but kanji don't fit the `Kana` model (meaning + multiple readings, ambiguous lone-char sound), so they need their own item type — hence the open questions. N5 list compiled from jlptsensei/ejable/kanji.jepang.org (no official list exists). **Not started** — blocked on the open questions.
