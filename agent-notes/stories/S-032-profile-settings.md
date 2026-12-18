@@ -49,7 +49,7 @@ Done looks like:
 ### Sign-off (every story; do not remove)
 
 - [x] Everything above is ticked, and the whole test suite and lint pass
-- [ ] CI is green on the PR, including every other platform's jobs
+- [x] CI is green on the PR, including every other platform's jobs
 - [x] Nothing outside *Scope* changed (checked with `git diff --stat`)
 - [x] Branch pushed and PR open, **not merged**
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
@@ -60,4 +60,4 @@ Done looks like:
 
 - 2026-12-18: Story written from the owner's request above, at the end of the overnight session; not started.
 - 2026-12-18 (agent): Branch from `feat/progress-tab` (#20), merged `feat/voice-choice` (#19) cleanly, then again after #19's review fixes (conflicts only in comments, the stories README row and the removed Voice line in `KanaScreen`). New `ui/profile/ProfileScreen.kt` (tab + Settings page switch) and `ui/profile/SettingsScreen.kt` (Voice via `VoicePicker`, moved from the Customise sheet; Sound switch; Back up / Restore moved out of `ProgressScreen`). `ProgressScreen` keeps the progress cards with a "Profile" title and the Settings button. Customise sheet: Voice removed. Keys `voice`/`muted`, progress file and backup unchanged. `ProfileSettingsTest`: tab label, an S-030-era backup still restores voice and mute, every voice survives a backup.
-- 2026-12-18 (agent): `testDebugUnitTest lintDebug assembleDebug` pass (167 tests; lint only the 3 known warning types). Emulator, at default and large text (font_scale 1.3, density 480; reset after): Profile → Settings; picked Woman, Lively, Man (saved `voice` followed each tap); Sound switch off → Kana header and lesson bar both showed "Sound off"; turning sound on from the lesson bar → Settings switch showed On. Customise sheet has no Voice. Screenshots in `/data/android-dev/worktrees/s032-shots/`. Not checked on the emulator: Back up / Restore (the code moved unchanged; the file picker isn't scripted), hearing the samples (the emulator has no ears here).
+- 2026-12-18 (agent): PR #22 CI green, preview `v0.1.63-pr22`. `testDebugUnitTest lintDebug assembleDebug` pass (167 tests; lint only the 3 known warning types). Emulator, at default and large text (font_scale 1.3, density 480; reset after): Profile → Settings; picked Woman, Lively, Man (saved `voice` followed each tap); Sound switch off → Kana header and lesson bar both showed "Sound off"; turning sound on from the lesson bar → Settings switch showed On. Customise sheet has no Voice. Screenshots in `/data/android-dev/worktrees/s032-shots/`. Not checked on the emulator: Back up / Restore (the code moved unchanged; the file picker isn't scripted), hearing the samples (the emulator has no ears here).
