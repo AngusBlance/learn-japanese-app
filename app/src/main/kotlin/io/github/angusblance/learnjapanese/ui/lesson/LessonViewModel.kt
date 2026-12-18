@@ -38,10 +38,14 @@ class LessonViewModel(
   val auto = chars.isEmpty()
   /** A reading run (S-026): one continuous stream of kana instead of separate questions. */
   val run = options.run
+  /** The daily review (S-010): the cards due today. With nothing due it's an Auto practice lesson instead. */
+  private val reviewLesson: SessionBuilder.Lesson? = if (options.review && run == null) builder.reviewLesson(options.length) else null
+  val review: Boolean get() = reviewLesson != null
   /** Mixed Auto (S-028): the question picker chooses from every started kana as the lesson goes. */
-  private val autoMixed = auto && run == null && !options.stages && !options.custom
+  private val autoMixed = auto && run == null && !options.stages && !options.custom && reviewLesson == null
   val pool: List<Kana> =
-    if (auto && run != null) builder.runPool()
+    if (reviewLesson != null) reviewLesson.kana
+    else if (auto && run != null) builder.runPool()
     else if (autoMixed) builder.autoCandidates(options.length)
     else if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length)) { !options.drawingOnly || it.drawable }
     else chars.map { script[it] }
@@ -53,7 +57,7 @@ class LessonViewModel(
    */
   private val types: Set<Stage> = builder.possibleTypes(pool).filter { it in options.types }.ifEmpty { builder.possibleTypes(pool) }.toSet()
 
-  val stages: List<Stage>? = if (options.stages && run == null) builder.possibleTypes(pool).filter { it in types } else null
+  val stages: List<Stage>? = if (options.stages && run == null && reviewLesson == null) builder.possibleTypes(pool).filter { it in types } else null
   val stagePoints = mutableStateListOf<Int>().apply { stages?.forEach { _ -> add(0) } }
   var stageIndex by mutableIntStateOf(0)
     private set
@@ -61,7 +65,8 @@ class LessonViewModel(
 
   /** Mixed and custom lessons: made one question at a time, so missed kana can come back (S-024). */
   private val lesson: SessionBuilder.Lesson? =
-    if (stages != null || run != null) null
+    if (reviewLesson != null) reviewLesson
+    else if (stages != null || run != null) null
     else if (options.custom) builder.customLesson(pool, options.length, types)
     else if (autoMixed) builder.autoLesson(pool, options.length)
     else builder.lesson(pool, options.length)

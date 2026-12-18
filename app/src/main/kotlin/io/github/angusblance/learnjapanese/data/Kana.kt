@@ -31,6 +31,12 @@ data class Kana(
    */
   fun soundsLike(other: Kana): Boolean = accepted.any { it in other.accepted }
 
+  /**
+   * Strokes at the end that are the two dakuten ticks (が…ぼ; 0 for ぱ's circle and plain kana).
+   * Their order isn't marked ([io.github.angusblance.learnjapanese.lesson.StrokeMatcher.match]).
+   */
+  val dakutenTicks: Int get() = if (row.voicedFrom != null && row != KanaRow.PA) 2 else 0
+
   /** Combinations are two characters and have no drawing exercises. */
   val drawable: Boolean get() = group != KanaGroup.COMBO
 

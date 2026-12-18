@@ -14,8 +14,8 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-006](S-006-dakuten-yoon.md) | Complete hiragana: が/ぱ, きゃ-style pairs, small っ (from the owner's book) | merged | #3 |
 | [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book (greetings first) | backlog (first words received) | - |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
-| [S-009](S-009-progress-tab.md) | Progress tab | backlog | - |
-| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | backlog | - |
+| [S-009](S-009-progress-tab.md) | Progress tab | awaiting sign-off | #20 |
+| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | awaiting sign-off (round 1) | PR #16 |
 | [S-011](S-011-server-sync.md) | Sync progress to gus-server | backlog (parked) | - |
 | [S-012](S-012-notes-and-quizzes.md) | Notes with quizzes | backlog | - |
 | [S-013](S-013-bug-fixes.md) | Bug fixes, round 1: typing repeated letters, drawing marking | merged | PR #2 (v0.1.8) |
@@ -36,3 +36,5 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-028](S-028-likelihood-auto.md) | Auto picks from every kana by likelihood (per skill, with an overdue term), with a rotating working set and learning steps so weak kana come back soon | done | `feat/likelihood-auto` |
 | [S-029](S-029-silent-mode.md) | Silent travel mode: a switch that leaves out listening questions (and maybe automatic speech) | backlog | - |
 | [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | backlog | - |
+| [S-031](S-031-stroke-order-lookalikes.md) | Catch wrong stroke order between look-alike strokes (ニ's bottom line first passed) | awaiting sign-off | `fix/stroke-order-lookalikes` |
+| [S-032](S-032-profile-settings.md) | Profile tab: progress + Settings (voice choice, sound, backup) | backlog (next up) | - |
