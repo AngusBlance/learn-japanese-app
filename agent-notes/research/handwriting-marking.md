@@ -87,6 +87,8 @@ The **score shown** is v2's (shape + layout), clamped to the right side of the 6
 - How far apart good and bad are (best other order's fit minus the drawn order's): clean and owner 0; natural ≤ 0.097 (always two dakuten ticks trading places); messy ≤ 0.067; the wrong-order drawings v2 used to miss 0.095–0.578, 46 of 49 above 0.12.
 - Wrong-order drawings not flagged, before → after: hiragana 5 → 0 of 70, held-out hiragana 5 → 1, voiced 8 → 0 of 50, katakana 31 → 2 of 134 (ギ, ド, just under the margin). Passed by the app's judge with ML Kit: 4 → 0, 6 → 0, 22 → 2.
 - Clean, natural, messy and owner results are identical before and after on all four sets. Wrong-kana results for the judge are unchanged (0 pass).
+- The two dakuten ticks may be drawn either way round (`StrokeMatcher.match(…, ticks)`): without that, the shape + layout rule flagged 3.3% of natural drawings with only their ticks swapped.
+- Headroom is about 0.02: the worst correctly ordered drawing fits another order 0.097–0.101 better against the 0.12 margin, all voiced kana. No real human drawings of look-alike strokes yet (the owner's four are こ き け い).
 - Perfect strokes of every kana with one neighbouring pair swapped (`WrongStrokeOrderTest`, not counting the two dakuten ticks alone): 35 of 237 swaps were missed, now 0.
 
 ## Limits
