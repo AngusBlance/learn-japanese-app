@@ -99,7 +99,7 @@ private fun VoiceCard() {
     )
     VoicePicker(
       choice,
-      onPick = { v -> speaker.setVoice(v); if (!speaker.muted.value) speaker.playSample(v) },
+      onPick = { v -> speaker.setVoice(v); speaker.speakSample(v) },
       onSample = speaker::playSample,
     )
   }

@@ -121,7 +121,12 @@ class Speaker(
     saveVoice(choice)
   }
 
-  /** Says [VoiceChoice.SAMPLE] in [choice]'s voice (the ▶ by each voice in Settings, on the Profile tab). */
+  /** Says the sample after picking a voice: the app's own sound, so quiet while [muted]. */
+  fun speakSample(choice: VoiceChoice) {
+    if (!_muted.value) playSample(choice)
+  }
+
+  /** Says [VoiceChoice.SAMPLE] in [choice]'s voice: a tapped speaker button, so it plays even while muted. */
   fun playSample(choice: VoiceChoice) {
     stopAll()
     clipsFor(choice).pathFor(VoiceChoice.SAMPLE)?.let(::playClip)

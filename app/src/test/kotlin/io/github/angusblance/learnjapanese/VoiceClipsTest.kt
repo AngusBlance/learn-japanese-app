@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese
 
+import io.github.angusblance.learnjapanese.data.ProgressBackup
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.VoiceChoice
 import io.github.angusblance.learnjapanese.data.VoiceClips
@@ -9,6 +10,7 @@ import java.io.File
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -51,10 +53,17 @@ class VoiceClipsTest {
   }
 
   @Test fun `each voice's clips come from its own folder`() {
-    assertEquals("voice/ryusei/${File(ryusei.pathFor("あ")!!).name}", ryusei.pathFor("あ"))
-    val sora = index(VoiceChoice.SORA)
-    assertEquals("voice/sora/${File(ryusei.pathFor("あ")!!).name}", sora.pathFor("あ"))
-    assertEquals(sora.pathFor("あ"), sora.pathFor("ア"))
+    for (v in VoiceChoice.entries) {
+      val index = index(v)
+      for (t in texts) {
+        val path = index.pathFor(t)!!
+        assertTrue("${v.id}: $t is $path", path.startsWith("voice/${v.id}/") && File("src/main/assets/$path").isFile)
+      }
+      assertEquals(v.id, index.pathFor("あ"), index.pathFor("ア"))
+    }
+    // Different recordings of the same text, not one voice's files under another name.
+    val a = VoiceChoice.entries.map { File("src/main/assets/${index(it).pathFor("こんにちは")}").readBytes().toList() }
+    assertEquals(VoiceChoice.entries.size, a.distinct().size)
   }
 
   @Test fun `katakana kana use their hiragana clip, katakana words their own`() {
@@ -70,8 +79,35 @@ class VoiceClipsTest {
     VoiceChoice.entries.forEach { assertEquals(it, VoiceChoice.fromId(it.id)) }
   }
 
-  @Test fun `every voice is credited`() {
-    VoiceChoice.entries.forEach { assertTrue(it.id, "VOICEVOX:${it.speaker}" in VoiceChoice.CREDITS) }
+  /** tools/make_voice_clips.py's VOICES rows, e.g. `"sora": (16, 1.18, "九州そら"),`: folder -> the speaker it records. */
+  private val scriptVoices: Map<String, String> by lazy {
+    Regex("""^\s*"(\w+)": \(\d+, [\d.]+, "([^"]+)"\),""", RegexOption.MULTILINE)
+      .findAll(File("../tools/make_voice_clips.py").readText()).associate { it.groupValues[1] to it.groupValues[2] }
+  }
+
+  @Test fun `every voice is credited with the speaker it was recorded with, in the kana sheet`() {
+    // The clip script and the app agree on every voice and who it is, so the credit names the real speaker.
+    assertEquals(VoiceChoice.entries.associate { it.id to it.speaker }, scriptVoices)
+    VoiceChoice.entries.forEach { v ->
+      assertEquals("VOICEVOX:${v.speaker}", v.credit)
+      assertTrue(v.id, v.credit in VoiceChoice.CREDITS)
+    }
+    // The kana sheet shows that line (the terms require the credit).
+    val sheet = File("src/main/kotlin/io/github/angusblance/learnjapanese/ui/kana/KanaDetailSheet.kt").readText()
+    assertTrue("KanaDetailSheet doesn't show VoiceChoice.CREDITS", "VoiceChoice.CREDITS" in sheet)
+  }
+
+  @Test fun `the voice goes into a backup and comes back`() {
+    for (v in VoiceChoice.entries) {
+      val text = ProgressBackup.encode(ProgressBackup(kana = emptyMap(), settings = mapOf(VoiceChoice.SETTING to v.id)))
+      assertEquals(v, VoiceChoice.fromSettings(ProgressBackup.decode(text)!!.settings))
+    }
+    // Older backups have no voice, and a newer app's voice may be unknown here: both keep the voice in use.
+    assertNull(VoiceChoice.fromSettings(mapOf("script" to "HIRAGANA")))
+    assertNull(VoiceChoice.fromSettings(mapOf(VoiceChoice.SETTING to "someone-new")))
+    // The app writes and reads the same key.
+    val app = File("src/main/kotlin/io/github/angusblance/learnjapanese/LearnJapaneseApp.kt").readText()
+    assertTrue("VoiceChoice.SETTING to speaker.choice.value.id" in app && "VoiceChoice.fromSettings(settings)" in app)
   }
 
   @Test fun `clips stay small, per voice and in all`() {

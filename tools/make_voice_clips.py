@@ -39,15 +39,20 @@ ROOT = Path(__file__).resolve().parent.parent
 TEXTS = ROOT / "tools" / "voice_texts.json"
 VOICE_DIR = ROOT / "app" / "src" / "main" / "assets" / "voice"
 
-# Voice folder -> (VOICEVOX style id from GET /speakers, speed). Each voice's terms (GET /speaker_info,
-# "policy") allow commercial and non-commercial use with the credit "VOICEVOX:<name>" (S-030 has the
-# quotes). Speeds are a little slower than normal for learners; 九州そら speaks about a third slower
-# than 青山龍星 by herself, so she keeps her own pace and the two come out about as fast.
+# Voice folder -> (VOICEVOX style id from GET /speakers, speed, speaker name for the credit). Each
+# voice's terms (GET /speaker_info, "policy") allow commercial and non-commercial use with the credit
+# "VOICEVOX:<name>" (S-030 has the quotes); VoiceClipsTest checks VoiceChoice names the same speakers.
+# 青山龍星 at 0.9 (a little slower than normal, for learners) sets the pace. The others' speeds make
+# their finished clips about as long (S-030, 2026-12-18). At 1.0, 九州そら's clips came out 34% longer
+# than 青山龍星's; at 0.9, 玄野武宏's were 15% shorter. With 1.3 and 0.75, all 214 clips together are
+# +6% and −2% (こんにちは 0.90 s / 0.83 s vs 0.80 s; ありがとう ございます 1.99 / 1.97 vs 1.95 s).
 VOICES = {
-    "ryusei": (13, 0.9),    # 青山龍星 ノーマル: a calm man's voice, the default
-    "sora": (16, 1.0),      # 九州そら ノーマル: a clear adult woman's voice
-    "takehiro": (39, 0.9),  # 玄野武宏 喜び: a lively, upbeat young man's voice
+    "ryusei": (13, 0.9, "青山龍星"),     # ノーマル: a calm man's voice, the default
+    "sora": (16, 1.3, "九州そら"),       # ノーマル: a clear adult woman's voice
+    "takehiro": (39, 0.75, "玄野武宏"),  # 喜び: a lively, upbeat young man's voice
 }
+# The pace the OVERRIDES lengths are written for (青山龍星's); other speeds scale them to sound as long.
+BASE_SPEED = 0.9
 
 
 def to_katakana(s: str) -> str:
@@ -91,7 +96,8 @@ def reading(query: dict) -> str:
 
 
 # Words where VOICEVOX's own timing or pitch sounds wrong, fixed by hand (S-022). "accent": the
-# mora the pitch falls after (1-based); "vowel_lengths": seconds per mora, before --speed.
+# mora the pitch falls after (1-based); "vowel_lengths": seconds per mora, before a speed of BASE_SPEED
+# (a voice made faster gets them longer by the same factor, so every voice says them as long).
 OVERRIDES = {
     # VOICEVOX gave 0.05 s, 0.41 s, 0.33 s: a stretched second い with a dip before え that the
     # owner heard as a robotic pause (2026-12-17). Even lengths and the standard low-high-low pitch.
@@ -99,7 +105,7 @@ OVERRIDES = {
 }
 
 
-def apply_override(engine: str, speaker: int, text: str, q: dict) -> None:
+def apply_override(engine: str, speaker: int, text: str, q: dict, speed: float = BASE_SPEED) -> None:
     fix = OVERRIDES.get(text)
     if not fix:
         return
@@ -108,7 +114,7 @@ def apply_override(engine: str, speaker: int, text: str, q: dict) -> None:
         q["accent_phrases"] = json.loads(post(engine, "/mora_data", {"speaker": speaker}, json.dumps(q["accent_phrases"]).encode()))
     moras = [m for p in q["accent_phrases"] for m in p["moras"]]
     for m, length in zip(moras, fix.get("vowel_lengths", []), strict=False):
-        m["vowel_length"] = length
+        m["vowel_length"] = length * speed / BASE_SPEED
 
 
 def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
@@ -147,7 +153,7 @@ def main() -> None:
     if unknown := [t for t in args.only if t not in texts]:
         raise SystemExit(f"not in {TEXTS.name}: {unknown}")
     for voice in sorted(VOICES) if args.all else [args.voice]:
-        speaker, speed = VOICES[voice]
+        speaker, speed, _ = VOICES[voice]
         if not args.all:
             speaker = args.speaker if args.speaker is not None else speaker
             speed = args.speed if args.speed is not None else speed
@@ -172,7 +178,7 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
         q, how = query_for(args.engine, speaker, text)
         if how != "as written":
             notes.append(f"{text}: {how}")
-        apply_override(args.engine, speaker, text, q)
+        apply_override(args.engine, speaker, text, q, speed)
         q["speedScale"] = speed
         q["prePhonemeLength"] = 0.05
         q["postPhonemeLength"] = 0.1
