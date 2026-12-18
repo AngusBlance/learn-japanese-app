@@ -75,7 +75,9 @@ fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit, onTheory
         }
       }
     }
-    TheoryCard(progress, onTheory)
+    val canSpeak by app.speaker.available.collectAsStateWithLifecycle()
+    val muted by app.speaker.muted.collectAsStateWithLifecycle()
+    TheoryCard(progress, canSpeak && !muted, onTheory)
     Text("More sections come as you send pages from your book.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
   }
 }

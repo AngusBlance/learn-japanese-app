@@ -72,7 +72,7 @@ import kotlin.random.Random
 
 /** The "How hiragana works" card on the Words tab (S-016): one row per theory lesson. */
 @Composable
-fun TheoryCard(progress: Map<String, KanaProgress>, onOpen: (String) -> Unit) {
+fun TheoryCard(progress: Map<String, KanaProgress>, listening: Boolean, onOpen: (String) -> Unit) {
   Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Garden.Card).padding(vertical = 16.dp)) {
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       Text("How hiragana works", style = MaterialTheme.typography.titleLarge)
@@ -80,7 +80,7 @@ fun TheoryCard(progress: Map<String, KanaProgress>, onOpen: (String) -> Unit) {
     }
     Spacer(Modifier.height(6.dp))
     Theory.lessons.forEach { lesson ->
-      val known = lesson.known(progress)
+      val known = lesson.known(progress, listening)
       Row(
         Modifier.fillMaxWidth().clickable { onOpen(lesson.id) }.padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -104,6 +104,8 @@ fun TheoryReadScreen(lessonId: String, onClose: () -> Unit, onQuiz: () -> Unit) 
   val lesson = Theory.lesson(lessonId)
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   val canSpeak by app.speaker.available.collectAsStateWithLifecycle()
+  val muted by app.speaker.muted.collectAsStateWithLifecycle()
+  val listening = canSpeak && !muted
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close", tint = Garden.MossMuted) }
@@ -124,13 +126,13 @@ fun TheoryReadScreen(lessonId: String, onClose: () -> Unit, onQuiz: () -> Unit) 
         }
       }
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val known = lesson.known(progress)
+        val known = lesson.known(progress, listening)
         Text("Check yourself", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
         ScoreBar(known, Modifier.weight(1f), height = 5.dp)
         Text(known.asPercent(), style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
       }
     }
-    PrimaryButton("Check yourself · ${lesson.questions.size} questions", onQuiz, Modifier.fillMaxWidth().padding(vertical = 14.dp))
+    PrimaryButton("Check yourself · ${lesson.askable(listening).size} questions", onQuiz, Modifier.fillMaxWidth().padding(vertical = 14.dp))
   }
 }
 
@@ -171,10 +173,10 @@ private fun PitchKana(kana: String, pitch: String) {
 }
 
 /** A theory quiz (S-016): the lesson's questions, scored into the progress file like everything else. */
-class TheoryQuizViewModel(private val repo: ProgressRepository, lessonId: String, listening: Boolean, random: Random = Random.Default) : ViewModel() {
+class TheoryQuizViewModel(private val repo: ProgressRepository, lessonId: String, private val listening: Boolean, random: Random = Random.Default) : ViewModel() {
   val lesson: TheoryLesson = Theory.lesson(lessonId)
   private val quiz = TheoryQuiz(lesson, repo::get, listening, random)
-  val before: Float = lesson.known(repo.progress.value)
+  val before: Float = lesson.known(repo.progress.value, listening)
 
   var current by mutableStateOf(quiz.next())
     private set
@@ -193,7 +195,7 @@ class TheoryQuizViewModel(private val repo: ProgressRepository, lessonId: String
   val finished: Boolean get() = current == null
   /** Questions answered plus still to come (a missed one coming back adds one). */
   val total: Int get() = answered + quiz.left + if (current != null && feedback == null) 1 else 0
-  val known: Float get() = lesson.known(repo.progress.value)
+  val known: Float get() = lesson.known(repo.progress.value, listening)
 
   fun answer(option: String) {
     val ask = current ?: return

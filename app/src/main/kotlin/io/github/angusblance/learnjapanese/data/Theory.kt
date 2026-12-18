@@ -45,9 +45,12 @@ data class TheoryLesson(
 
   val examples: List<TheoryExample> get() = parts.flatMap { it.examples }
 
-  /** % known: the average score of its questions. */
-  fun known(progress: Map<String, KanaProgress>): Float =
-    questions.map { (progress[key(it)] ?: KanaProgress()).score(it.skill) }.average().toFloat()
+  /** The questions a quiz can ask: listening ones only with a voice and sound on. */
+  fun askable(listening: Boolean): List<TheoryQuestion> = questions.filter { listening || it.hear == null }
+
+  /** % known: the average score of the questions that can be asked now, so muting doesn't cap it. */
+  fun known(progress: Map<String, KanaProgress>, listening: Boolean): Float =
+    askable(listening).map { (progress[key(it)] ?: KanaProgress()).score(it.skill) }.average().toFloat()
 }
 
 /**

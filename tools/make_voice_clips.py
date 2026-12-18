@@ -82,6 +82,9 @@ OVERRIDES = {
     # VOICEVOX gave 0.05 s, 0.41 s, 0.33 s: a stretched second い with a dip before え that the
     # owner heard as a robotic pause (2026-12-17). Even lengths and the standard low-high-low pitch.
     "いいえ": {"accent": 2, "vowel_lengths": [0.12, 0.14, 0.22]},
+    # えい is a long e in normal speech (S-016 teaches it), but VOICEVOX says "e-i": make the イ an e.
+    "えいが": {"vowels": {1: "e"}},
+    "せんせい": {"vowels": {3: "e"}},
 }
 
 
@@ -95,6 +98,8 @@ def apply_override(engine: str, speaker: int, text: str, q: dict) -> None:
     moras = [m for p in q["accent_phrases"] for m in p["moras"]]
     for m, length in zip(moras, fix.get("vowel_lengths", []), strict=False):
         m["vowel_length"] = length
+    for i, vowel in fix.get("vowels", {}).items():
+        moras[i]["vowel"] = vowel
 
 
 def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:

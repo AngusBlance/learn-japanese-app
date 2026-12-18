@@ -136,6 +136,23 @@ class TheoryTest {
     assertEquals(keys, restored!!.kana.keys)
   }
 
+  @Test fun `muted, the listening question isn't counted or asked, so known can still reach the top`() {
+    val l = Theory.smallTsu
+    assertEquals(l.questions.size - 1, l.askable(listening = false).size)
+    assertEquals(l.questions.size, l.askable(listening = true).size)
+    val progress = l.askable(listening = false).associate { q ->
+      l.key(q) to (1..8).fold(KanaProgress()) { p, i -> p.record(q.skill, true, i * 1000L) }
+    }
+    val mutedKnown = l.known(progress, listening = false)
+    assertTrue("muted known $mutedKnown", mutedKnown >= 0.75f)
+    assertTrue(l.known(progress, listening = true) < mutedKnown)
+    // The quiz's own known uses the same set.
+    val repo = ProgressRepository(file = null)
+    val vm = TheoryQuizViewModel(repo, l.id, listening = false, random = Random(7))
+    while (!vm.finished) { vm.answer(vm.current!!.question.answer); vm.next() }
+    assertEquals(l.known(repo.progress.value, listening = false), vm.known, 0f)
+  }
+
   @Test fun `a wrong answer shows what was picked and comes back`() {
     val repo = ProgressRepository(file = null)
     val vm = TheoryQuizViewModel(repo, "n", listening = true, random = Random(5))

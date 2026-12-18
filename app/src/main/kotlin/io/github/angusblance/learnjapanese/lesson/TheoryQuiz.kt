@@ -23,7 +23,7 @@ class TheoryQuiz(
   private val retried = mutableSetOf<String>()
 
   init {
-    lesson.questions.filter { listening || it.hear == null }.shuffled(random)
+    lesson.askable(listening).shuffled(random)
       .sortedBy { progressOf(lesson.key(it)).score(it.skill) }
       .forEach { queue += it }
   }
