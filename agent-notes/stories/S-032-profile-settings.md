@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off |
 | **Branch** | `feat/profile-settings`, from `feat/progress-tab` with `feat/voice-choice` merged in (stacked: merge order #15 → #19 → #20 → this) |
-| **PR** | PR_LINK |
+| **PR** | [#22](https://github.com/AngusBlance/learn-japanese-app/pull/22) |
 | **Related** | S-009 Progress tab (PR #20), S-030 voice choice (PR #19), S-029 silent travel mode (its switch should live here too), S-023 Customise sheet |
 
 ## Goal
