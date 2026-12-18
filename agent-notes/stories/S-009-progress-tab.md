@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off |
 | **Branch** | `feat/progress-tab` (from `main`) |
-| **PR** | - |
+| **PR** | #20 |
 | **Related** | S-017 (Back up / Restore, lives on this tab), S-010 (daily review, PR #16), S-016 (theory, PR #17 adds `theory:` keys), S-007 (Words, `word:` keys) |
 
 ## Goal
