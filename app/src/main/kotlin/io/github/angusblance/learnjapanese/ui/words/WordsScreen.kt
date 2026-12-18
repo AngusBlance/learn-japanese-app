@@ -40,6 +40,7 @@ import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
+import io.github.angusblance.learnjapanese.ui.theory.TheoryCard
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 /** % known for a whole section: the average of its phrases. */
@@ -48,7 +49,7 @@ fun WordSection.known(progress: Map<String, KanaProgress>): Float =
 
 /** The Words tab (S-007): the book's sections, each with Read and Practise. */
 @Composable
-fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit) {
+fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit, onTheory: (String) -> Unit = {}) {
   val app = LocalContext.current.app
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   Column(
@@ -74,6 +75,7 @@ fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit) {
         }
       }
     }
+    TheoryCard(progress, onTheory)
     Text("More sections come as you send pages from your book.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
   }
 }

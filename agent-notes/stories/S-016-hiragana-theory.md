@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog ("at some point") |
+| **Status** | awaiting sign-off (built overnight 2026-12-18; was backlog, "at some point") |
 | **Branch** | `feat/hiragana-theory` (from `main`) |
-| **PR** | - |
+| **PR** | (see context log) |
 | **Related** | S-012 (notes with quizzes: the theory is notes + quizzes), S-006 (complete hiragana), S-007 (words show these rules in use), S-008 (speaking) |
 
 ## Goal
@@ -14,9 +14,12 @@ As a learner, I want the textbook's "how hiragana works" rules as short lessons 
 
 The owner, 2026-12-16, about the textbook pages: "the last 2 photos could be hirigana theory which we can add at some point, these can be story's too".
 
+Owner, 2026-12-17, picking it as priority #3 for the night: "Do 2 3 4 5 8 ... <- do these whilst I sleep".
+The same day's bug reports show why it matters: "ohiyogozaimasu has a silent u but when the guy says it he pronounces the u, get rid of this" (dropped vowels) and "iie sounds robotic as there is a slight pause between the e's" (long vowels).
+
 Done looks like:
-- A "Theory" list (in Notes, or a section on the Kana tab) with one lesson per topic below.
-- Each lesson is a short explanation, the book's examples with audio (TTS), and 3-5 quiz questions that come back for review like everything else.
+- A "How hiragana works" card on the Words tab with one row per topic below.
+- Each lesson is a few short rules, the book's examples with a speaker button each, and 3-5 "Check yourself" questions, scored and saved like everything else.
 
 ## Content (owner's textbook pp. 22-23, transcribed; scans aren't kept in the repo)
 
@@ -40,36 +43,55 @@ Done looks like:
 ## Scope
 
 **May change:**
-- the notes/quiz feature from S-012 (or a small theory screen if S-012 isn't built yet)
-- a theory content asset
-- tests
-- docs
+- new: `data/Theory.kt` (content), `lesson/TheoryQuiz.kt`, `ui/theory/TheoryScreens.kt`, `TheoryTest`
+- `ui/words/WordsScreen.kt` (one card), `ui/HomeScreen.kt` and `Navigation.kt` (one callback, two nav keys)
+- voice clips: new entries in `assets/voice/` + `index.json`, `tools/voice_texts.json`, `VoiceClipsTest` (lists `Theory.spoken`)
+- this story, `stories/README.md` row, `CLAUDE.md` (one line)
 
-**Must not change:** kana, word or progress behaviour.
+**Must not change:** kana, word or progress behaviour; the progress file format (theory answers are ordinary entries under new keys); lesson building (golden snapshot unchanged); signing key, `applicationId`, `versionCode`.
 
 ## Context
 
-- There's no notes or theory screen yet; S-012 plans notes with attached quizzes, which is the natural home.
-- **Quiz ideas that fit existing exercise types:**
-  - Hear a word and pick かった or かた (listening).
-  - Type the romaji of おばあさん, with the long vowel (typing; `RomajiInput` must accept *obaasan*).
-  - "Which ん sound is in さんぽ?" (multiple choice: n / m / ng).
-  - Is えいが read *eiga* or *eega*? (multiple choice: both are accepted, and the note explains why).
-- Audio comes from the existing Japanese TTS (`data/Speaker.kt`). Devoicing and pitch depend on the TTS voice, so lessons 4-5 are explanation-first, with few quiz questions.
-- Lessons 1-2 need small っ and the voiced kana from S-006 to be learnable first.
+- **No notes screen exists** (S-012 is backlog). The Words tab (S-007) already has the pattern to copy: a card per section, a Read page (`ui/words/WordsScreen.kt` `SectionReadScreen`: rows with a speaker button calling `app.speaker.play`, then note cards).
+- **Voice:** `Speaker.play` plays the bundled clip for the text (`VoiceClips`, `assets/voice/index.json`, 青山龍星 from VOICEVOX), else TTS. `VoiceClipsTest` lists every text the app says and fails without a clip; `tools/make_voice_clips.py --speaker 13` makes the missing ones.
+- **VOICEVOX devoices** i/u (vowel "U"/"I" in the audio query) when given the text as written: checked 2026-12-18 with `/audio_query`: すきです → ス°キデス°, です, ます, ひと, した, ちかい, つくえ, きく all devoiced; すし is not. All 22 new clips were made "as written" (no katakana fallback note), so the dropped-vowel examples really drop the vowel.
+- **On `main` the おはよう ございます clip still says the u, and いいえ sounds choppy**; both are fixed by PR #15 (`fix/devoiced-masu`, not merged at the time of writing). The theory text mentions ございます but doesn't use it as a heard example; いいえ is a heard example in Long vowels and sounds right once #15 is in.
+- **The voice can say only one pitch per spelling** (clips are keyed by text), so pitch pairs (はし chopsticks/bridge) can't be heard. VOICEVOX says はし high-low (= chopsticks), while `Words.hiragana` lists はし as "bridge": a pre-existing mismatch in the kana word questions, not changed here (out of scope).
+- Progress is a `Map<String, KanaProgress>`; nothing iterates every key (checked with grep), so extra `theory:` keys don't touch kana or word stats, and backups carry them.
+
+## Design (as built)
+
+- **Content: `data/Theory.kt`.** `Theory.lessons` = 5 `TheoryLesson`s (id, number, title, one-line summary, `parts`, `questions`). A `TheoryPart` is one rule (a short paragraph) plus its `TheoryExample`s (kana, romaji, meaning, note; `pitch = "HL"/"LH"` for a pitch pair, which has no sound). Our own words throughout; topics and most example words follow the book.
+  1. Small っ: さっか, はっぱ, ざっし, いってきます; かった/かた; まっちゃ (tch); double n = ん + n-kana: さんねん, あんない.
+  2. Long vowels: おばあさん/おばさん, おじいさん/おじさん; すうじ, いいえ; えいが, せんせい, おねえさん; ありがとう, おはよう, おおい; romaji spellings and katakana ー.
+  3. How ん sounds: a full beat (ほん, みかん); n before n/t/d (おんな, あんない); m before m/p/b (さんぽ, しんぶん); ng before k/g (まんが); nasal at the end or before a vowel/s/h/y/w (でんわ, せんせい); ren'ai apostrophe (れんあい).
+  4. Dropped vowels: between voiceless sounds (ひと, した, ちかい, つくえ); です/ます (です, すきです, いってきます), with the ございます bug as the example; the beat stays and spelling keeps the vowel; varies by region and speed.
+  5. Pitch accent: stress vs pitch, even beats; pairs はし (HL chopsticks / LH bridge), あめ (HL rain / LH candy) drawn as raised/lowered kana; first two beats differ in Tokyo speech; regions vary, don't worry yet.
+- **Quiz: `lesson/TheoryQuiz.kt`.** "Check yourself": every question of the lesson once, weakest first (never-asked = 0%), options shuffled, a missed question asked once more at the end; listening questions (`hear`) left out while there's no voice or sound is muted. 3-4 questions a lesson (multiple choice; one listening question each in lessons 1-2).
+- **Scoring:** each question is saved with `ProgressRepository.record` under `theory:<lesson>/<question>` (Listening for `hear` questions, else Reading), so it uses `MasteryEngine` like kana and words. A lesson's "% known" = the average of its questions' scores, shown on the Words card, the Read page and the quiz summary.
+- **Screens: `ui/theory/TheoryScreens.kt`.** `TheoryCard` (Words tab, below the sections), `TheoryReadScreen` (rule cards with example rows and speaker buttons, "Check yourself · N questions" button), `TheoryQuizScreen` (+ `TheoryQuizViewModel`: reuses `OptionButton`, `FeedbackBanner`, `PromptHeader`, `MuteButton`; summary with "Done" and "Next: <lesson>"). Nav keys `TheoryReading(lessonId)`, `TheoryCheck(lessonId)`.
 
 ## Open questions
 
-1. **Where does theory live?** *Recommendation:* as the first notes in S-012's Notes section ("Hiragana theory" group), with a link from the Kana tab once S-006 is done. (answer: pending)
-2. **One story or one per topic?** *Recommendation:* one story with a lesson per topic; it's mostly content once the notes feature exists. (answer: pending)
+1. **Where does theory live?** *Recommendation:* as the first notes in S-012's Notes section ("Hiragana theory" group), with a link from the Kana tab once S-006 is done. (answer: decided by agent overnight, pending owner confirmation: S-012 isn't built, so it's a "How hiragana works" card on the **Words tab**, below the word sections; it can move into Notes when S-012 is built. No Kana-tab link, to keep the Kana screen as it is.)
+2. **One story or one per topic?** *Recommendation:* one story with a lesson per topic; it's mostly content once the notes feature exists. (answer: decided by agent overnight, pending owner confirmation: one story, five lessons.)
+3. **Review "like everything else":** the quiz answers are scored and saved, and missed ones come back within the quiz; they don't yet come back by themselves elsewhere. (decided by agent overnight, pending owner confirmation: S-010 daily review can add theory questions later, they're ordinary progress entries.)
+
+## Decisions
+
+- 2026-12-18: Theory answers live in the existing progress file under `theory:` keys (no new file, no format change, backed up already). Why: same engine and backup as words, nothing to migrate.
+- 2026-12-18: Pitch pairs are shown, not played: one clip per spelling can only carry one pitch. Why: a wrong-pitch recording would teach the wrong thing.
+- 2026-12-18: ん before s/h/y/w is described as nasal (not "n" as the book has it). Why: that's how it's said; the book simplifies. Owner can veto.
 
 ## Checklist
 
-- [ ] Open questions agreed with the owner
-- [ ] Theory content asset: the 5 lessons above with examples and quiz questions; owner checks the wording
-- [ ] Shown in the notes/theory screen with TTS for each example
-- [ ] Quiz questions scored and reviewed like other items
-- [ ] Unit tests for the content (every example has kana + romaji; quiz answers valid); emulator screenshots
+- [x] Open questions: recommendations taken overnight, pending owner confirmation
+- [x] Theory content asset: the 5 lessons with examples and quiz questions (`data/Theory.kt`); **owner checks the wording**
+- [x] Shown on a theory screen with a speaker button per example (22 new VOICEVOX clips, `VoiceClipsTest` green)
+- [x] Quiz questions scored and saved like other items (`theory:` keys, MasteryEngine), missed ones asked again
+- [x] Unit tests: `TheoryTest` (5 lessons, 3-5 questions each; every example is taught hiragana with matching romaji, checked by romanising the kana; pitch marks; answers among options; anything shown or heard has a clip; quiz order, muting, retry; answers saved and backed up)
+- [x] Emulator screenshots at default and large text (font 1.3, density 480): Words card, Read pages, quiz, feedback, summary
+- [x] Tests and lint pass (no new lint warnings); golden snapshot unchanged
 
 ### Sign-off (every story; do not remove)
 
@@ -84,3 +106,4 @@ Done looks like:
 ## Context log
 
 - 2026-12-16: Written from the owner's textbook pages 22-23. Content transcribed above.
+- 2026-12-18 (overnight agent): Grounded in the code (Words Read page, Speaker/VoiceClips, ProgressRepository), built the five lessons, quiz, screens and tests; made 22 clips with VOICEVOX speaker 13 (all read as written; devoicing checked with `/audio_query`). Found: Words lists はし as "bridge" but the clip says it high-low (chopsticks). Screenshots in `/data/android-dev/worktrees/s016-shots/` (not committed).
