@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,6 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -21,8 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.angusblance.learnjapanese.R
+import io.github.angusblance.learnjapanese.data.VoiceChoice
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.Stage
 import io.github.angusblance.learnjapanese.lesson.RunLength
@@ -61,8 +67,9 @@ fun describeSettings(style: LessonStyle, length: Int, types: Set<Stage>, run: Ru
 }
 
 /**
- * Every lesson setting in one sheet (S-023): style, length and which kinds of question to use
- * (S-020; at least one type stays picked). Each change is applied and saved straight away.
+ * Every lesson setting in one sheet (S-023): style, length, which kinds of question to use
+ * (S-020; at least one type stays picked) and whose voice says the kana (S-030, with a ▶ sample
+ * for each). Each change is applied and saved straight away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +82,9 @@ fun LessonSettingsSheet(
   onLengthChange: (Int) -> Unit,
   types: Set<Stage>,
   onTypesChange: (Set<Stage>) -> Unit,
+  voice: VoiceChoice,
+  onVoiceChange: (VoiceChoice) -> Unit,
+  onSample: (VoiceChoice) -> Unit,
   onDismiss: () -> Unit,
 ) {
   ModalBottomSheet(
@@ -106,36 +116,64 @@ fun LessonSettingsSheet(
       if (style == LessonStyle.RUN) {
         Heading("Length")
         Chips { RunLength.CHOICES.forEach { r -> Chip(r.label, r == runLength) { onRunLengthChange(r) } } }
-        PrimaryButton("Done", onDismiss, Modifier.fillMaxWidth().padding(top = 12.dp))
-        return@Column
+      } else {
+        QuestionSettings(style, length, onLengthChange, types, onTypesChange)
       }
 
-      if (style == LessonStyle.MIXED) {
-        Heading("Questions")
-        Chips { SessionBuilder.LENGTHS.forEach { n -> Chip("$n", n == length) { onLengthChange(n) } } }
-      }
-
-      Heading("Practise")
+      Heading("Voice")
       Text(
-        "The kinds of question to use. Ones a lesson can't do (like drawing きゃ) are skipped.",
+        "Who says the kana and words. Tap the speaker to hear each one.",
         style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
       )
-      Chips {
-        Chip("Everything", types == Stage.entries.toSet()) { onTypesChange(Stage.entries.toSet()) }
-        QuestionGroup.entries.forEach { g -> Chip("${g.title} only", types == g.types) { onTypesChange(g.types) } }
-      }
-      QuestionGroup.entries.forEach { g ->
-        Text(g.title, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.padding(top = 4.dp))
-        Chips {
-          g.types.forEach { t ->
-            val on = t in types
-            Chip(if (on) "✓ ${t.title}" else t.title, on, enabled = !on || types.size > 1, role = Role.Checkbox) {
-              onTypesChange(if (on) types - t else types + t)
-            }
-          }
+      VoiceChoice.entries.forEach { v -> VoiceRow(v, v == voice, onPick = { onVoiceChange(v) }, onSample = { onSample(v) }) }
+      PrimaryButton("Done", onDismiss, Modifier.fillMaxWidth().padding(top = 12.dp))
+    }
+  }
+}
+
+/** Length (Mixed only) and the question types, for Mixed and Stages. */
+@Composable
+private fun QuestionSettings(style: LessonStyle, length: Int, onLengthChange: (Int) -> Unit, types: Set<Stage>, onTypesChange: (Set<Stage>) -> Unit) {
+  if (style == LessonStyle.MIXED) {
+    Heading("Questions")
+    Chips { SessionBuilder.LENGTHS.forEach { n -> Chip("$n", n == length) { onLengthChange(n) } } }
+  }
+
+  Heading("Practise")
+  Text(
+    "The kinds of question to use. Ones a lesson can't do (like drawing きゃ) are skipped.",
+    style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
+  )
+  Chips {
+    Chip("Everything", types == Stage.entries.toSet()) { onTypesChange(Stage.entries.toSet()) }
+    QuestionGroup.entries.forEach { g -> Chip("${g.title} only", types == g.types) { onTypesChange(g.types) } }
+  }
+  QuestionGroup.entries.forEach { g ->
+    Text(g.title, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, modifier = Modifier.padding(top = 4.dp))
+    Chips {
+      g.types.forEach { t ->
+        val on = t in types
+        Chip(if (on) "✓ ${t.title}" else t.title, on, enabled = !on || types.size > 1, role = Role.Checkbox) {
+          onTypesChange(if (on) types - t else types + t)
         }
       }
-      PrimaryButton("Done", onDismiss, Modifier.fillMaxWidth().padding(top = 12.dp))
+    }
+  }
+}
+
+/** One voice to pick (the whole card is the radio button) and a speaker button that plays its sample. */
+@Composable
+private fun VoiceRow(voice: VoiceChoice, on: Boolean, onPick: () -> Unit, onSample: () -> Unit) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(
+      Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Garden.Moss else Garden.Card)
+        .clickable(role = Role.RadioButton, onClick = onPick).padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+      Text("${voice.label} · ${voice.speaker}", style = MaterialTheme.typography.labelLarge, color = if (on) Garden.Rice else Garden.Moss)
+      Text(voice.about, style = MaterialTheme.typography.bodySmall, color = if (on) Garden.Rice else Garden.MossMuted)
+    }
+    IconButton(onClick = onSample) {
+      Icon(painterResource(R.drawable.ic_volume), "Hear the ${voice.label} voice", tint = Garden.Moss)
     }
   }
 }

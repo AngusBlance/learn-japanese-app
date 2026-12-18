@@ -35,5 +35,5 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-027](S-027-performance-tracking.md) | Track speed and size across releases: APK size and timings of each step, compared with the last few releases | backlog | - |
 | [S-028](S-028-likelihood-auto.md) | Auto picks from every kana by likelihood (per skill, with an overdue term), with a rotating working set and learning steps so weak kana come back soon | done | `feat/likelihood-auto` |
 | [S-029](S-029-silent-mode.md) | Silent travel mode: a switch that leaves out listening questions (and maybe automatic speech) | backlog | - |
-| [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | backlog | - |
+| [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | awaiting sign-off | `feat/voice-choice`, PR #19 |
 | [S-031](S-031-stroke-order-lookalikes.md) | Catch wrong stroke order between look-alike strokes (ニ's bottom line first passed) | awaiting sign-off | `fix/stroke-order-lookalikes` |

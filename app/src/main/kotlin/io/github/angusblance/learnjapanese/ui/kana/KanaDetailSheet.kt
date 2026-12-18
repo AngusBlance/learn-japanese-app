@@ -101,7 +101,7 @@ fun KanaDetailSheet(
       }
       PrimaryButton("Practice ${kana.char}", onPractice, Modifier.fillMaxWidth().padding(top = 4.dp))
       Text(StrokeData.CREDIT, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
-      Text(io.github.angusblance.learnjapanese.data.VoiceClips.CREDIT, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
+      Text(io.github.angusblance.learnjapanese.data.VoiceChoice.CREDITS, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted)
     }
   }
 }

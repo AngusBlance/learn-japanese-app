@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,8 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * The app's Japanese voice (S-022, no sound on a Samsung tablet).
  *
- * First choice is a recorded clip bundled with the app ([VoiceClips]): every kana and word has one,
- * so they sound the same on every device. Anything without a clip (book phrases, for now) goes to
+ * First choice is a recorded clip bundled with the app ([VoiceClips]) in the learner's chosen voice
+ * ([VoiceChoice], S-030; [setVoice]): every kana and word has one in every voice, so they sound the
+ * same on every device. Anything without a clip (book phrases, for now) goes to
  * the phone's text-to-speech: the first engine with a Japanese voice, Google's if it's installed,
  * then the phone's default (Samsung's on Galaxy phones), then any other.
  *
@@ -23,13 +25,17 @@ import kotlinx.coroutines.flow.asStateFlow
  * only when there's neither (the Kana screen then offers the voice settings).
  *
  * [speak] is for sound the app plays by itself and stays quiet while [muted]; [play] is for a
- * speaker button the learner tapped, which plays even when muted.
+ * speaker button the learner tapped, which plays even when muted. [playSample] says a short sample
+ * in any voice, for choosing one.
+ *
+ * To see which clip plays: `adb shell setprop log.tag.Speaker D`, then `adb logcat -s Speaker`.
  */
 class Speaker(
   context: Context,
   mutedAtStart: Boolean = false,
   private val saveMuted: (Boolean) -> Unit = {},
-  private val clips: VoiceClips = loadClips(context),
+  voiceAtStart: VoiceChoice = VoiceChoice.DEFAULT,
+  private val saveVoice: (VoiceChoice) -> Unit = {},
 ) {
   enum class Voice { STARTING, READY, MISSING }
 
@@ -42,6 +48,11 @@ class Speaker(
   val available: StateFlow<Boolean> = _available.asStateFlow()
   private val _muted = MutableStateFlow(mutedAtStart)
   val muted: StateFlow<Boolean> = _muted.asStateFlow()
+  private val _choice = MutableStateFlow(voiceAtStart)
+  /** Whose voice the clips are in. */
+  val choice: StateFlow<VoiceChoice> = _choice.asStateFlow()
+  /** Each voice's index, read from the assets the first time it's needed. */
+  private val loaded = mutableMapOf<VoiceChoice, VoiceClips>()
 
   /** Whether lessons should ask listening questions: there's a voice and sound isn't muted. */
   val listening: Boolean get() = _available.value && !_muted.value
@@ -54,7 +65,7 @@ class Speaker(
   private val tried = mutableSetOf<String?>()
 
   init {
-    if (clips.size > 0) { _available.value = true; _voice.value = Voice.READY }
+    if (clipsFor(voiceAtStart).size > 0) { _available.value = true; _voice.value = Voice.READY }
     startEngine()
   }
 
@@ -102,6 +113,22 @@ class Speaker(
     tryNext()
   }
 
+  /** Switches every clip to [choice]'s voice and saves it. */
+  fun setVoice(choice: VoiceChoice) {
+    if (choice == _choice.value) return
+    stopAll()
+    _choice.value = choice
+    saveVoice(choice)
+  }
+
+  /** Says [VoiceChoice.SAMPLE] in [choice]'s voice (the ▶ by each voice in the Customise sheet). */
+  fun playSample(choice: VoiceChoice) {
+    stopAll()
+    clipsFor(choice).pathFor(VoiceChoice.SAMPLE)?.let(::playClip)
+  }
+
+  private fun clipsFor(choice: VoiceChoice): VoiceClips = loaded.getOrPut(choice) { loadClips(app, choice) }
+
   fun setMuted(value: Boolean) {
     _muted.value = value
     if (value) stopAll()
@@ -116,7 +143,7 @@ class Speaker(
   /** A speaker button the learner tapped: plays even while muted. */
   fun play(text: String) {
     stopAll()
-    val clip = clips.pathFor(text)
+    val clip = clipsFor(_choice.value).pathFor(text)
     if (clip != null && playClip(clip)) return
     if (ttsReady) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
   }
@@ -131,6 +158,7 @@ class Speaker(
       p.start()
       player = p
     }
+    if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "clip $path")
     true
   }.getOrDefault(false)
 
@@ -142,9 +170,10 @@ class Speaker(
 
   companion object {
     const val GOOGLE_TTS = "com.google.android.tts"
+    private const val TAG = "Speaker"
 
-    private fun loadClips(context: Context): VoiceClips = runCatching {
-      VoiceClips.parse(context.assets.open(VoiceClips.INDEX).bufferedReader().use { it.readText() })
+    private fun loadClips(context: Context, choice: VoiceChoice): VoiceClips = runCatching {
+      VoiceClips.parse(context.assets.open(choice.index).bufferedReader().use { it.readText() }, choice.dir)
     }.getOrDefault(VoiceClips.EMPTY)
 
     /** Samsung's engine wants ja_JP; some others only answer to plain ja. */
