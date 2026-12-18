@@ -3,17 +3,21 @@
 
 Reads tools/voice_texts.json (every kana and word the app says; VoiceClipsTest writes it), asks
 the engine for each one, checks the reading, trims the silence, evens the loudness and saves small
-Opus files in app/src/main/assets/voice/ with an index.json (text -> file) for VoiceClips.kt.
+Opus files in app/src/main/assets/voice/<voice>/ with an index.json (text -> file) for VoiceClips.kt.
+
+There is one folder per voice the learner can pick (S-030), listed in VOICES below and in
+VoiceChoice (VoiceClips.kt); VoiceClipsTest checks every voice has every text. The reading check,
+OVERRIDES and devoiced vowels apply to every voice the same way.
 
   # start the engine (installed under /data/android-dev/voicevox, see the S-022 notes):
   /data/android-dev/voicevox/linux-cpu-x64/run --host 127.0.0.1 --port 50021 &
-  tools/make_voice_clips.py --speaker 13
+  tools/make_voice_clips.py --voice ryusei        # or sora, takehiro; --all for every voice
 
 Clips are named by a hash of the text, so re-running only makes clips for new texts. After
 changing how clips are made, remake the ones affected with --only (VOICEVOX's output isn't
 byte-for-byte repeatable, so --force changes every file):
 
-  tools/make_voice_clips.py --speaker 13 --only "おはよう ございます" です
+  tools/make_voice_clips.py --all --only "おはよう ございます" です
 
 Devoiced vowels: in です, ます, ひと, した… Japanese drops or whispers the u/i. VOICEVOX marks
 those (vowel "U"/"I") only when given the text as written; read as katakana it says them in full.
@@ -33,7 +37,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXTS = ROOT / "tools" / "voice_texts.json"
-OUT = ROOT / "app" / "src" / "main" / "assets" / "voice"
+VOICE_DIR = ROOT / "app" / "src" / "main" / "assets" / "voice"
+
+# Voice folder -> (VOICEVOX style id from GET /speakers, speed). Each voice's terms (GET /speaker_info,
+# "policy") allow commercial and non-commercial use with the credit "VOICEVOX:<name>" (S-030 has the
+# quotes). Speeds are a little slower than normal for learners; 九州そら speaks about a third slower
+# than 青山龍星 by herself, so she keeps her own pace and the two come out about as fast.
+VOICES = {
+    "ryusei": (13, 0.9),    # 青山龍星 ノーマル: a calm man's voice, the default
+    "sora": (16, 1.0),      # 九州そら ノーマル: a clear adult woman's voice
+    "takehiro": (39, 0.9),  # 玄野武宏 喜び: a lively, upbeat young man's voice
+}
 
 
 def to_katakana(s: str) -> str:
@@ -119,8 +133,10 @@ def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--engine", default="http://127.0.0.1:50021")
-    ap.add_argument("--speaker", type=int, required=True, help="VOICEVOX style id (see GET /speakers)")
-    ap.add_argument("--speed", type=float, default=0.9, help="a little slower than normal, for learners")
+    ap.add_argument("--voice", choices=sorted(VOICES), default="ryusei", help="which voice folder to make")
+    ap.add_argument("--all", action="store_true", help="every voice in VOICES, one after another")
+    ap.add_argument("--speaker", type=int, help="VOICEVOX style id, instead of the voice's own (see GET /speakers)")
+    ap.add_argument("--speed", type=float, help="instead of the voice's own speed (1.0 = the engine's normal)")
     ap.add_argument("--bitrate", default="32k")
     ap.add_argument("--force", action="store_true", help="remake clips that already exist")
     ap.add_argument("--only", nargs="+", default=[], metavar="TEXT", help="remake just these texts")
@@ -130,27 +146,37 @@ def main() -> None:
     texts = json.loads(TEXTS.read_text())
     if unknown := [t for t in args.only if t not in texts]:
         raise SystemExit(f"not in {TEXTS.name}: {unknown}")
+    for voice in sorted(VOICES) if args.all else [args.voice]:
+        speaker, speed = VOICES[voice]
+        if not args.all:
+            speaker = args.speaker if args.speaker is not None else speaker
+            speed = args.speed if args.speed is not None else speed
+        print(f"== {voice} (style {speaker}, speed {speed})", file=sys.stderr)
+        make_voice(args, texts, VOICE_DIR / voice, speaker, speed)
+
+
+def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) -> None:
     if args.list_devoiced:
         for text in texts:
-            q, _ = query_for(args.engine, args.speaker, text)
+            q, _ = query_for(args.engine, speaker, text)
             if any(m["vowel"] in "AIUEO" for p in q["accent_phrases"] for m in p["moras"]):
                 print(text)
         return
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     index, notes = {}, []
     for text in texts:
         name = hashlib.sha1(text.encode()).hexdigest()[:10] + ".ogg"
         index[text] = name
-        if (OUT / name).exists() and not args.force and text not in args.only:
+        if (out / name).exists() and not args.force and text not in args.only:
             continue
-        q, how = query_for(args.engine, args.speaker, text)
+        q, how = query_for(args.engine, speaker, text)
         if how != "as written":
             notes.append(f"{text}: {how}")
-        apply_override(args.engine, args.speaker, text, q)
-        q["speedScale"] = args.speed
+        apply_override(args.engine, speaker, text, q)
+        q["speedScale"] = speed
         q["prePhonemeLength"] = 0.05
         q["postPhonemeLength"] = 0.1
-        wav = post(args.engine, "/synthesis", {"speaker": args.speaker}, json.dumps(q).encode())
+        wav = post(args.engine, "/synthesis", {"speaker": speaker}, json.dumps(q).encode())
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             tmp.write(wav)
             tmp.flush()
@@ -161,17 +187,17 @@ def main() -> None:
                        "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
                        "apad=pad_dur=0.08,loudnorm=I=-18:TP=-2:LRA=7",
                 "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", args.bitrate,
-                "-application", "voip", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(OUT / name),
+                "-application", "voip", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(out / name),
             ], check=True)
         print(f"{text} -> {name}", file=sys.stderr)
 
     # Clips no longer listed are removed so the APK only carries what the app says.
-    for old in OUT.glob("*.ogg"):
+    for old in out.glob("*.ogg"):
         if old.name not in index.values():
             old.unlink()
-    (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=0) + "\n")
-    total = sum(f.stat().st_size for f in OUT.glob("*.ogg"))
-    print(f"{len(index)} clips, {total / 1024:.0f} KB", file=sys.stderr)
+    (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=0) + "\n")
+    total = sum(f.stat().st_size for f in out.glob("*.ogg"))
+    print(f"{out.name}: {len(index)} clips, {total / 1024:.0f} KB", file=sys.stderr)
     for n in notes:
         print("note:", n, file=sys.stderr)
 
