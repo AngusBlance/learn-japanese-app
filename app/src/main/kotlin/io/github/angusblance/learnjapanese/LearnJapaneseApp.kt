@@ -10,6 +10,7 @@ import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
+import io.github.angusblance.learnjapanese.data.VoiceChoice
 import io.github.angusblance.learnjapanese.lesson.RunLength
 import io.github.angusblance.learnjapanese.lesson.SessionBuilder
 import io.github.angusblance.learnjapanese.lesson.Stage
@@ -27,7 +28,11 @@ class LearnJapaneseApp : Application() {
   /** Japanese voice; started at launch so the first lesson already knows whether it can ask listening questions. */
   val speaker: Speaker by lazy {
     val prefs = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE)
-    Speaker(this, prefs.getBoolean("muted", false), saveMuted = { m -> prefs.edit { putBoolean("muted", m) } })
+    Speaker(
+      this, prefs.getBoolean("muted", false), saveMuted = { m -> prefs.edit { putBoolean("muted", m) } },
+      // S-030: whose voice the clips are in; 青山龍星 unless the learner picked another.
+      voiceAtStart = VoiceChoice.fromId(prefs.getString(VoiceChoice.SETTING, null)), saveVoice = { v -> prefs.edit { putString(VoiceChoice.SETTING, v.id) } },
+    )
   }
   /** ML Kit handwriting reader for drawing exercises; its model starts downloading at launch. */
   val handwriting: HandwritingReader by lazy { HandwritingReader() }
@@ -83,6 +88,7 @@ class LearnJapaneseApp : Application() {
     "readingRun" to readingRun.toString(),
     "runLength" to runLength.code,
     "muted" to speaker.muted.value.toString(),
+    VoiceChoice.SETTING to speaker.choice.value.id,
   )
 
   /** Applies settings from a backup; unknown or unreadable values are skipped. */
@@ -95,6 +101,7 @@ class LearnJapaneseApp : Application() {
     settings["readingRun"]?.toBooleanStrictOrNull()?.let { readingRun = it }
     RunLength.parse(settings["runLength"])?.let { runLength = it }
     settings["muted"]?.toBooleanStrictOrNull()?.let { speaker.setMuted(it) }
+    VoiceChoice.fromSettings(settings)?.let { speaker.setVoice(it) }
   }
 
   /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */
