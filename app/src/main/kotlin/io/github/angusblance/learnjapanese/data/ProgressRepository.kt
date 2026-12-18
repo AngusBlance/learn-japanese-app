@@ -67,12 +67,13 @@ class ProgressRepository(
   }
 
   /**
-   * Replaces all progress with [kana] (restoring a backup) and saves it. The backup's [days] are
-   * merged into this phone's, keeping the higher count per day: that practice happened either way.
+   * Replaces all progress and the day log with a backup's [kana] and [days], and saves them (the
+   * restore dialog says it replaces this phone's progress). An older backup has no day log; the
+   * streak then falls back on each skill's last-practised day ([ProgressSummary.activeDays]).
    */
   fun replaceAll(kana: Map<String, KanaProgress>, days: Map<Long, Int> = emptyMap()) {
     _progress.value = kana
-    _days.update { mine -> (mine.keys + days.keys).associateWith { maxOf(mine[it] ?: 0, days[it] ?: 0) } }
+    _days.value = days
     save()
   }
 

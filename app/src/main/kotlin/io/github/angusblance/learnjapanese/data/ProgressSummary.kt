@@ -1,6 +1,7 @@
 package io.github.angusblance.learnjapanese.data
 
 import io.github.angusblance.learnjapanese.Tuning
+import io.github.angusblance.learnjapanese.lesson.CardWeights
 import io.github.angusblance.learnjapanese.lesson.PhraseLesson
 import java.util.TimeZone
 
@@ -53,13 +54,18 @@ object ProgressSummary {
     }
   }
 
-  /** Started kana under [Tuning.KNOWN], weakest first (ties in table order), at most [n]. */
-  fun weakest(script: KanaScript, progress: Map<String, KanaProgress>, n: Int = WEAKEST_SHOWN): List<WeakKana> =
+  /**
+   * Started kana under [Tuning.KNOWN], weakest first (ties in table order), at most [n]. Each names
+   * its weakest skill among those lessons can ask it now ([CardWeights.skills]: Reading, then
+   * Recall/Typing, then Listening if [listening]; Tracing or Writing by the ghost rule), so a
+   * not-yet-unlocked skill at 0% isn't named.
+   */
+  fun weakest(script: KanaScript, progress: Map<String, KanaProgress>, n: Int = WEAKEST_SHOWN, listening: Boolean = true): List<WeakKana> =
     script.items.mapNotNull { k ->
       val p = progress[k.char]?.takeIf { !it.isNew } ?: return@mapNotNull null
       val known = p.overallFor(k)
       if (known >= Tuning.KNOWN) return@mapNotNull null
-      val skill = k.skills.minBy { p.score(it) }
+      val skill = CardWeights.skills(k, p, listening).ifEmpty { k.skills }.minBy { p.score(it) }
       WeakKana(k, known, skill, p.score(skill))
     }.sortedBy { it.known }.take(n)
 
@@ -70,11 +76,17 @@ object ProgressSummary {
     }
 
   /**
-   * Days with any practice: those in the day log, plus the day of every skill's last practice
-   * (so practice from before the log existed still shows; those days certainly had practice).
+   * Days with any practice: those in the day log, plus, before the log's first day, the day of
+   * every skill's last practice (practice from before the log existed, S-009). Only earlier days
+   * are filled in: the log records each day in the zone it was practised in, while a fill-in uses
+   * today's zone, so after travel it could otherwise mark a day that wasn't practised.
    */
-  fun activeDays(progress: Map<String, KanaProgress>, days: Map<Long, Int>, zone: TimeZone = TimeZone.getDefault()): Set<Long> =
-    days.filterValues { it > 0 }.keys + progress.values.flatMap { p -> p.skills.values.mapNotNull { s -> s.lastPracticed.takeIf { it > 0 }?.let { dayOf(it, zone) } } }
+  fun activeDays(progress: Map<String, KanaProgress>, days: Map<Long, Int>, zone: TimeZone = TimeZone.getDefault()): Set<Long> {
+    val logged = days.filterValues { it > 0 }.keys
+    val logStart = logged.minOrNull() ?: Long.MAX_VALUE
+    val before = progress.values.flatMap { p -> p.skills.values.mapNotNull { s -> s.lastPracticed.takeIf { it > 0 }?.let { dayOf(it, zone) } } }
+    return logged + before.filter { it < logStart }
+  }
 
   /**
    * Days in a row with practice, up to [today]. If today hasn't been practised yet the streak

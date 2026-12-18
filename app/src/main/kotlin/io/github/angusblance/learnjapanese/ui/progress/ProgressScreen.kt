@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.angusblance.learnjapanese.Tuning
 import io.github.angusblance.learnjapanese.app
@@ -158,6 +160,7 @@ fun ProgressScreen(onRestored: () -> Unit, onStartLesson: (List<String>, LessonO
           app.restoreSettings(backup.settings)
           pending = null
           status = "Restored ${backup.kana.size} kana."
+          scriptId = app.script
           onRestored()
         }) { Text("Restore") }
       },
@@ -183,7 +186,12 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
 
 @Composable
 private fun StreakCard(progress: Map<String, KanaProgress>, days: Map<Long, Int>) {
-  val today = ProgressSummary.dayOf(System.currentTimeMillis())
+  // Re-read on resume, so a tab left open past midnight moves on to the new day.
+  var today by remember { mutableLongStateOf(ProgressSummary.dayOf(System.currentTimeMillis())) }
+  LifecycleResumeEffect(Unit) {
+    today = ProgressSummary.dayOf(System.currentTimeMillis())
+    onPauseOrDispose { }
+  }
   val active = ProgressSummary.activeDays(progress, days)
   val streak = ProgressSummary.streak(active, today)
   val best = ProgressSummary.bestStreak(active)
@@ -296,7 +304,7 @@ private fun SkillsCard(script: KanaScript, progress: Map<String, KanaProgress>) 
 @Composable
 private fun WeakestCard(script: KanaScript, progress: Map<String, KanaProgress>, onStartLesson: (List<String>, LessonOptions) -> Unit) {
   val app = LocalContext.current.app
-  val weak = ProgressSummary.weakest(script, progress)
+  val weak = ProgressSummary.weakest(script, progress, listening = app.speaker.listening)
   Card("Work on these") {
     if (weak.isEmpty()) {
       val started = ProgressSummary.kana(script, progress).let { it.known + it.learning }

@@ -50,11 +50,11 @@ Done looks like:
 - `data/ProgressSummary.kt` (pure, unit-tested):
   - `KanaCounts(known, learning, new, averageKnown)` per script, from `script.items`: known = `overallFor ≥ Tuning.KNOWN`, learning = practised but under it, new = never practised (`isNew`). `averageKnown` matches the Kana tab header.
   - `skillStrengths(script, progress)`: for each `Skill`, the average score over **started** kana that have that skill (null if none). Example: あ Reading 1.0, い Reading 0.5 → Reading 75%.
-  - `weakest(script, progress, n = 8)`: started kana under `KNOWN`, lowest `overallFor` first (ties: gojūon order), each with its weakest skill.
+  - `weakest(script, progress, n = 8)`: started kana under `KNOWN`, lowest `overallFor` first (ties: gojūon order), each with its weakest skill among those lessons can ask now (`CardWeights.skills`: Reading → Recall/Typing → Listening with a voice; Tracing or Writing by the ghost rule).
   - `words(progress)`: per `WordSection`, the same known/learning/new counts with `PhraseLesson.known`.
-  - Activity: `activeDays = days in the log ∪ local days of every lastPracticed`; `streak(activeDays, today)` counts back from today, or from yesterday if today isn't done yet (streak still alive). Worked examples (days as numbers, today = 18): {16, 17, 18} → 3; {16, 17} → 2; {15, 17} → 1; {15} → 0. `bestStreak({1, 2, 3, 7, 8}) = 3`.
+  - Activity: `activeDays = days in the log ∪ local days of every lastPracticed that fall before the log's first day` (the log records the zone at answer time; a fill-in uses today's zone, so after travel later fill-ins could mark a wrong day); `streak(activeDays, today)` counts back from today, or from yesterday if today isn't done yet (streak still alive). Worked examples (days as numbers, today = 18): {16, 17, 18} → 3; {16, 17} → 2; {15, 17} → 1; {15} → 0. `bestStreak({1, 2, 3, 7, 8}) = 3`.
   - Unknown map keys (`theory:…`, anything else) are never counted as kana or words.
-- Day log: `SavedProgress.days: Map<Long, Int>` (local epoch day → answers), default empty. `ProgressRepository.record` adds 1 for today; exposed as a `StateFlow`. `ProgressBackup.days` (default empty) carries it; restoring merges it with the phone's log (the higher count per day), since the practice really happened.
+- Day log: `SavedProgress.days: Map<Long, Int>` (local epoch day → answers), default empty. `ProgressRepository.record` adds 1 for today; exposed as a `StateFlow`. `ProgressBackup.days` (default empty) carries it; restoring **replaces** the phone's log with the backup's (as the dialog says); an old backup without `days` relies on the lastPracticed fill-in.
 - `ProgressScreen`: header; streak card (number, best, 7 day dots, answers today); Kana card (both scripts: % known + a 3-part bar known / learning / new); a script switch (ひらがな / カタカナ, starts on the Kana tab's script) over "Skills" (6 bars) and "Work on these" (weakest tiles (tap one → a lesson on that kana, like "Practice あ" on the kana sheet) + "Practise these" → a Choose-kana lesson on them with the saved lesson settings; writing-only settings keep only drawable kana); Words card per section; the backup card last.
 
 ## Checklist
@@ -77,9 +77,15 @@ Done looks like:
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
 
+## Follow-up (owner, 2026-12-18)
+
+- "want to have a settings tab, or my profile with a settings in it that you can choose the voices in it for now. Progress could also be my profile."
+- Plan: a follow-up PR on top of this one turns Progress into a "Profile" tab with Settings (voice choice from S-030 / PR #19) in it. Not renamed in this PR.
+
 ## Context log
 
 - 2026-12-15: Stub written while setting up stories.
 - 2026-12-18: Grounded in the code (agent, overnight). Open questions 1 and 2 decided by agent overnight, pending owner confirmation.
 - 2026-12-18: Built: `data/ProgressSummary.kt`, day log (`days`) in `ProgressRepository`/`ProgressBackup`, new `ProgressScreen`. `ProgressSummaryTest` (12 tests: counts, unknown keys ignored, skill averages, weakest order, words, streak examples, local days, day log saved, old progress file and old backup load, restore merges days). Full `testDebugUnitTest`, `lintDebug` (only the 3 known warning ids), `assembleDebug` pass.
 - 2026-12-18: Emulator: played one 20-question katakana Auto lesson with `tools/lesson_bot.py --perfect` on top of the shared emulator's existing progress (3 days of other agents' practice), then screenshotted the tab at default and at font 1.3 / density 480 (shots in `/data/android-dev/worktrees/s009-shots/`, not committed). Seen: streak 3 (W T F), ひらがな 3 known / 15 learning / 86 new, skills bars, 8 weakest katakana (all weakest in Listening, since the bot can't hear), Words, backup card; nothing clipped at large text. "Practise these" opened a 20-question Choose-kana lesson on ア ネ ノ ワ…. Not checked on the emulator: a single tile tap (same call as the button, one kana), restoring a backup with `days`, a real day rollover (unit-tested only).
+- 2026-12-18: Review fixes: lastPracticed fill-in only before the log's first day (travel test); restore replaces the day log (test); weakest skill only from skills lessons can ask now (test); script switch refreshed after a restore; `today` re-read on resume. 14 tests in `ProgressSummaryTest`; unit tests, lint, build pass. Emulator re-check of "Work on these": tiles still say Listening, correctly: those katakana have Reading 99–100% (Listening unlocked) and Listening 0% because the bot can't hear.

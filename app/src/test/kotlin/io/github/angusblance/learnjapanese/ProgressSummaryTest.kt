@@ -78,6 +78,19 @@ class ProgressSummaryTest {
     assertEquals(0.1f, w.weakestScore, 1e-6f)
   }
 
+  @Test fun `a weak kana's weakest skill is one lessons can ask now`() {
+    // Reading 40%: Listening (needs Reading 50%) isn't unlocked; Tracing 45% is still under the ghost line, so Writing isn't asked.
+    val stats = mapOf(
+      Skill.RECOGNIZE to 0.4f, Skill.RECALL to 0.3f, Skill.TYPE to 0.4f,
+      Skill.LISTEN to 0f, Skill.DRAW_GUIDED to 0.45f, Skill.DRAW to 0f,
+    ).mapValues { SkillStat(it.value, 1) }
+    assertEquals(Skill.RECALL, ProgressSummary.weakest(Hiragana, mapOf("か" to KanaProgress(stats))).single().weakestSkill)
+    // Reading 60% unlocks Listening, but not without a voice (or while muted).
+    val later = KanaProgress(stats + (Skill.RECOGNIZE to SkillStat(0.6f, 1)))
+    assertEquals(Skill.LISTEN, ProgressSummary.weakest(Hiragana, mapOf("か" to later)).single().weakestSkill)
+    assertEquals(Skill.RECALL, ProgressSummary.weakest(Hiragana, mapOf("か" to later), listening = false).single().weakestSkill)
+  }
+
   @Test fun `words count each section's phrases`() {
     val phrases = WordBook.greetings.phrases
     val progress = mapOf(
@@ -100,10 +113,21 @@ class ProgressSummaryTest {
     assertEquals(0, ProgressSummary.bestStreak(emptySet()))
   }
 
-  @Test fun `active days come from the day log and from last-practised times`() {
+  @Test fun `active days come from the day log, and from last-practised times before it`() {
     val progress = mapOf(all("あ", 0.5f, at = 10 * day + 5), "word:ohayoo" to KanaProgress(mapOf(Skill.RECALL to SkillStat(0.2f, 1, 1, 12 * day))))
-    val active = ProgressSummary.activeDays(progress, days = mapOf(11L to 4, 13L to 0), zone = utc)
-    assertEquals(setOf(10L, 11L, 12L), active)
+    // Day 10 is before the log starts (practice from before the update); day 12 is after, and the log has no answers then.
+    assertEquals(setOf(10L, 11L), ProgressSummary.activeDays(progress, days = mapOf(11L to 4, 13L to 0), zone = utc))
+    // With no log at all (just updated), every last-practised day counts.
+    assertEquals(setOf(10L, 12L), ProgressSummary.activeDays(progress, days = emptyMap(), zone = utc))
+  }
+
+  @Test fun `travelling doesn't mark a day that wasn't practised`() {
+    // Practised at 20:00 UTC on day 100 and logged as day 100 at home (UTC). Now in Tokyo that time is day 101.
+    val at = 100 * day + 20 * 60 * 60 * 1000L
+    val progress = mapOf(all("あ", 0.5f, at = at))
+    val tokyo = TimeZone.getTimeZone("Asia/Tokyo")
+    assertEquals(setOf(100L), ProgressSummary.activeDays(progress, days = mapOf(100L to 20), zone = tokyo))
+    assertEquals(0, ProgressSummary.streak(setOf(100L), today = 102))
   }
 
   @Test fun `days follow the local clock`() {
@@ -139,7 +163,7 @@ class ProgressSummaryTest {
     dir.deleteRecursively()
   }
 
-  @Test fun `backups carry the day log, old ones load without it, and restoring merges it`() {
+  @Test fun `backups carry the day log, old ones load without it, and restoring replaces it`() {
     val old = ProgressBackup.decode("""{"app": "learn-japanese", "version": 1, "kana": {}, "settings": {}}""")!!
     assertTrue(old.days.isEmpty())
     val backup = ProgressBackup(days = mapOf(1L to 5, 2L to 3))
@@ -149,9 +173,12 @@ class ProgressSummaryTest {
     val repo = ProgressRepository(file = null, clock = { now })
     repo.record("あ", Skill.RECOGNIZE, correct = true)
     val mine = ProgressSummary.dayOf(now)
+    assertEquals(mapOf(mine to 1), repo.days.value)
     repo.replaceAll(emptyMap(), backup.days)
-    val expected = (backup.days.keys + mine).associateWith { maxOf(backup.days[it] ?: 0, if (it == mine) 1 else 0) }
-    assertEquals(expected, repo.days.value)
+    assertEquals(backup.days, repo.days.value)
     assertNull(repo.progress.value["あ"])
+    // An old backup has no log: restoring it clears the phone's; the streak then uses last-practised days.
+    repo.replaceAll(emptyMap(), old.days)
+    assertTrue(repo.days.value.isEmpty())
   }
 }
