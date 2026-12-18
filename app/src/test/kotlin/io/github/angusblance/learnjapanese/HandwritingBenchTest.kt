@@ -40,9 +40,11 @@ class HandwritingBenchTest {
         val strokes = s.getValue("strokes").jsonArray.map { st ->
           st.jsonArray.map { p -> p.jsonArray.let { Pt(it[0].jsonPrimitive.float, it[1].jsonPrimitive.float) } }
         }
-        val target = ref.getValue(s.getValue("target").jsonPrimitive.content)
+        val char = s.getValue("target").jsonPrimitive.content
+        val target = ref.getValue(char)
+        val ticks = Scripts.shown.firstNotNullOf { sc -> sc.items.firstOrNull { it.char == char } }.dakutenTicks
         val m = LegacyStrokeMatcher.match(strokes, target)
-        val v2 = StrokeMatcher.match(strokes, target)
+        val v2 = StrokeMatcher.match(strokes, target, ticks)
         add(buildJsonObject {
           put("id", s.getValue("id").jsonPrimitive.content)
           put("score", m.score)

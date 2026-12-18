@@ -128,7 +128,7 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
         .verticalScroll(rememberScrollState()),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Text(if (vm.run != null) "Run done" else "Session done", style = MaterialTheme.typography.headlineMedium)
+      Text(if (vm.run != null) "Run done" else if (vm.review) "Review done" else "Session done", style = MaterialTheme.typography.headlineMedium)
       Text(
         if (vm.run != null) "${vm.kanaRight} of ${vm.kanaAnswered} kana right" else "${vm.correctCount} of ${vm.total} right",
         style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted,

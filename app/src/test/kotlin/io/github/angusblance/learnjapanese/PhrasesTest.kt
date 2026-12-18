@@ -35,6 +35,13 @@ class PhrasesTest {
     }
   }
 
+  @Test fun `a long e is accepted as ee or ei, as the theory lesson says`() {
+    val sensei = Phrase("sensei", "せんせい", "Sensee", "teacher")
+    listOf("sensee", "sensei", "Sensē").forEach { assertTrue(it, sensei.accepts(it)) }
+    assertTrue(Phrase("eiga", "えいが", "Eiga", "film").accepts("eega"))
+    assertFalse(sensei.accepts("sense"))
+  }
+
   @Test fun `romaji answers accept any long-vowel spelling, spaces and the optional parts`() {
     listOf("ohayoo", "Ohayou", "ohayō", "OHAYOO.").forEach { assertTrue(it, ph("ohayoo").accepts(it)) }
     assertFalse(ph("ohayoo").accepts("ohayo gozaimasu"))

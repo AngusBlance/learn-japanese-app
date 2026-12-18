@@ -41,6 +41,7 @@ class SessionBuilder(
 
   /** Tells the lesson how a question on [k] went, so a missed kana comes back a few questions later. */
   fun noteAnswer(k: Kana, correct: Boolean) {
+    current?.review?.let { it.onAnswer(correct); return }
     current?.picker?.let { it.onAnswer(k, correct); return }
     val gap = if (!correct || k.char in focus.struggling) Tuning.REASK_GAP.random(random) else 0
     focus.onAnswer(k.char, correct, question, gap)
@@ -101,6 +102,8 @@ class SessionBuilder(
     private val types: Set<Stage>?,
     /** Mixed lessons: chooses each card (S-028). Custom lessons pick by type instead. */
     internal val picker: QuestionPicker?,
+    /** A daily review (S-010): asks these due cards in order instead. */
+    internal val review: ReviewQueue<Kana>? = null,
   ) {
     val intros: List<Exercise>
     private val kinds: List<Stage>
@@ -121,16 +124,24 @@ class SessionBuilder(
         bothWriting = Stage.TRACE in usable && Stage.DRAW in usable
         kinds = if (bothWriting) usable - Stage.TRACE else usable
       }
-      intros = if (picker != null) picker.takeNewcomers().map { make.intro(it, optionsPool()) } else intros(pool)
+      intros = when {
+        picker != null -> picker.takeNewcomers().map { make.intro(it, optionsPool()) }
+        review != null -> emptyList()
+        else -> intros(pool)
+      }
     }
 
-    /** Questions plus "New kana!" cards so far (grows when a new kana joins mid-lesson). */
-    val total: Int get() = intros.size + introsLater + length
-    val done: Boolean get() = made >= length && queue.isEmpty()
+    /** The kana this lesson asks about (a review: the kana of its due cards). */
+    val kana: List<Kana> get() = pool
+
+    /** Questions plus "New kana!" cards so far (grows when a new kana joins mid-lesson, or a review re-asks a miss). */
+    val total: Int get() = review?.total ?: (intros.size + introsLater + length)
+    val done: Boolean get() = review?.done ?: (made >= length && queue.isEmpty())
 
     fun next(): Exercise {
       queue.removeFirstOrNull()?.let { return it }
       made++; question++
+      if (review != null) return reviewQuestion(review)
       if (picker == null) return custom()
       val ex = mixed(picker)
       val newcomers = picker.takeNewcomers()
@@ -140,6 +151,18 @@ class SessionBuilder(
       val cards = newcomers.map { make.intro(it, optionsPool()) }
       queue.addAll(cards.drop(1)); queue.add(ex)
       return cards.first()
+    }
+
+    /**
+     * A due card, asked in its own skill; the other kana in the review give the options. Muted mid-review,
+     * a Listening card is asked another way and stays due: Recall (pick the kana) under the choice line,
+     * typing past it, where a kana no longer gets choice questions (S-025).
+     */
+    private fun reviewQuestion(review: ReviewQueue<Kana>): Exercise {
+      val card = review.next()
+      val silent = if (known(card.item) < CHOICE_UNTIL) Skill.RECALL else Skill.TYPE
+      val skill = if (card.skill == Skill.LISTEN && !listeningNow()) silent else card.skill
+      return make.forSkill(card.item, skill, (pool + card.item).distinct())
     }
 
     /** Distractors for choice questions come from the kana being worked on. */
@@ -179,6 +202,26 @@ class SessionBuilder(
   fun autoLesson(candidates: List<Kana>, length: Int = DEFAULT_LENGTH): Lesson =
     Lesson(candidates, length, null, QuestionPicker(candidates, progressOf, listeningAvailable, random, now, gateNew = true, maxNew = maxNewFor(length), unlocked = ::unlocked, listeningNow = { listeningNow() }))
       .also { current = it }
+
+  /**
+   * The daily review (S-010): this script's cards due by [by] (the end of today), most overdue first,
+   * at most [length] of them; null if nothing is due. Its kana (the ones with due cards) give the options.
+   */
+  fun reviewLesson(length: Int, by: Long = Review.endOfDay(now())): Lesson? {
+    val cards = dueCards(by)
+    if (cards.isEmpty()) return null
+    val queue = ReviewQueue(cards, length, random)
+    val kana = cards.take(length).map { it.item }.distinct()
+    return Lesson(kana, length, null, null, queue).also { current = it }
+  }
+
+  /** This script's cards due by [by] (the end of today), most overdue first (S-010). */
+  fun dueCards(by: Long = Review.endOfDay(now())): List<ReviewCard<Kana>> =
+    Review.kanaCards(script.items, progressOf, listeningNow(), by, now())
+
+  /** A whole review up front, as if every answer were right: for tests. */
+  fun buildReview(length: Int, by: Long = Review.endOfDay(now())): List<Exercise> =
+    reviewLesson(length, by)?.playAllRight().orEmpty()
 
   /** A lesson with only the question [types] the learner picked (S-020), made as you go. */
   fun customLesson(pool: List<Kana>, length: Int, types: Set<Stage>): Lesson = Lesson(pool, length, types, null).also { current = null }
