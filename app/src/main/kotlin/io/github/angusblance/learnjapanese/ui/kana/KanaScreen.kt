@@ -82,6 +82,7 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
   val known = script.items.map { (progress[it.char] ?: KanaProgress()).overallFor(it) }.average().toFloat()
   val muted by app.speaker.muted.collectAsStateWithLifecycle()
   val voice by app.speaker.voice.collectAsStateWithLifecycle()
+  val voiceChoice by app.speaker.choice.collectAsStateWithLifecycle()
   // Back from the voice settings: look for a Japanese voice again.
   LifecycleResumeEffect(Unit) {
     if (app.speaker.voice.value == Speaker.Voice.MISSING) app.speaker.retry()
@@ -171,6 +172,7 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
       runLength = runLength, onRunLengthChange = { runLength = it; app.runLength = it },
       length = length, onLengthChange = { length = it; app.sessionLength = it },
       types = types, onTypesChange = { types = it; app.lessonTypes = it },
+      voice = voiceChoice, onVoiceChange = { app.speaker.setVoice(it); app.speaker.playSample(it) }, onSample = app.speaker::playSample,
       onDismiss = { editingSettings = false },
     )
   }

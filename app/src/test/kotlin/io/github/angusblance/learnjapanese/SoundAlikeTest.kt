@@ -2,6 +2,7 @@ package io.github.angusblance.learnjapanese
 
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.Scripts
+import io.github.angusblance.learnjapanese.data.VoiceChoice
 import io.github.angusblance.learnjapanese.data.VoiceClips
 import io.github.angusblance.learnjapanese.lesson.ExerciseFactory
 import java.io.File
@@ -16,7 +17,7 @@ import org.junit.Test
  * voice says お for both), so picking the "wrong" one of two identical sounds cost the learner.
  */
 class SoundAlikeTest {
-  private val clips by lazy { VoiceClips.parse(File("src/main/assets/${VoiceClips.INDEX}").readText()) }
+  private fun clips(v: VoiceChoice) = VoiceClips.parse(File("src/main/assets/${v.index}").readText(), v.dir)
 
   @Test fun `the sound-alike kana are exactly じぢ, ずづ and おを, in both scripts`() {
     for (script in Scripts.shown) {
@@ -26,11 +27,12 @@ class SoundAlikeTest {
     }
   }
 
-  @Test fun `kana with identical voice clips count as sound-alikes`() {
-    for (script in Scripts.shown) {
+  @Test fun `kana with identical voice clips count as sound-alikes, in every voice`() {
+    for (voice in VoiceChoice.entries) for (script in Scripts.shown) {
+      val clips = clips(voice)
       val bytes = script.items.associateWith { k -> File("src/main/assets/${clips.pathFor(k.char)!!}").readBytes() }
       for (a in script.items) for (b in script.items) {
-        if (a != b && bytes.getValue(a).contentEquals(bytes.getValue(b))) assertTrue("${a.char} and ${b.char} share a sound", a.soundsLike(b))
+        if (a != b && bytes.getValue(a).contentEquals(bytes.getValue(b))) assertTrue("${voice.id}: ${a.char} and ${b.char} share a sound", a.soundsLike(b))
       }
     }
   }
