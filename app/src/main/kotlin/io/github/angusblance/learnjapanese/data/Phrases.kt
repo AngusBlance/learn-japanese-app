@@ -29,12 +29,13 @@ data class Phrase(val id: String, val kana: String, val romaji: String, val mean
       return forms(text.substring(close + 1)).flatMap { rest -> listOf(before + rest, "$before$inside$rest") }
     }
 
-    /** Lower case, ō/ū/â… spelled out, only letters kept, and "ou" read as "oo" (arigatou = arigatoo). */
+    /** Lower case, ō/ū/â… spelled out, only letters kept, "ou" read as "oo" (arigatou = arigatoo) and "ei" as "ee" (sensei = sensee). */
     fun normalise(text: String): String = text.lowercase()
       .replace("ō", "oo").replace("ô", "oo").replace("ū", "uu").replace("û", "uu")
       .replace("ā", "aa").replace("ē", "ee").replace("ī", "ii")
       .filter { it in 'a'..'z' }
       .replace("ou", "oo")
+      .replace("ei", "ee")
   }
 }
 

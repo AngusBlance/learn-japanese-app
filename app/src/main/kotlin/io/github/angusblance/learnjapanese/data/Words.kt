@@ -16,7 +16,7 @@ object Words {
     Word("ちかい", "near"), Word("つくえ", "desk"), Word("いと", "thread"), Word("そと", "outside"),
     Word("なつ", "summer"), Word("ねこ", "cat"), Word("いぬ", "dog"), Word("あなた", "you"),
     Word("はな", "flower"), Word("ひと", "person"), Word("ふね", "boat"), Word("ほし", "star"),
-    Word("はし", "bridge"), Word("ひとつ", "one (thing)"), Word("みみ", "ear"), Word("むし", "insect"),
+    Word("はし", "chopsticks"), Word("ひとつ", "one (thing)"), Word("みみ", "ear"), Word("むし", "insect"),
     Word("もの", "thing"), Word("うみ", "sea"), Word("さかな", "fish"), Word("あたま", "head"),
     Word("やま", "mountain"), Word("ゆき", "snow"), Word("よる", "night"), Word("へや", "room"),
     Word("はる", "spring"), Word("ふゆ", "winter"), Word("そら", "sky"), Word("くるま", "car"),

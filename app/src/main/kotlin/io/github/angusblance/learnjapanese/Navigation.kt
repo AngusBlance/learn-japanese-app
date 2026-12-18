@@ -9,6 +9,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.angusblance.learnjapanese.ui.HomeScreen
 import io.github.angusblance.learnjapanese.ui.lesson.LessonScreen
+import io.github.angusblance.learnjapanese.ui.theory.TheoryQuizScreen
+import io.github.angusblance.learnjapanese.ui.theory.TheoryReadScreen
 import io.github.angusblance.learnjapanese.ui.words.PhraseLessonScreen
 import io.github.angusblance.learnjapanese.ui.words.SectionReadScreen
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
@@ -28,6 +30,12 @@ import kotlinx.serialization.Serializable
 /** A Words practice lesson for one section (S-007), or with [review] the Words review of every section (S-010). */
 @Serializable data class WordLesson(val sectionId: String, val length: Int, val session: Long = System.nanoTime(), val review: Boolean = false) : NavKey
 
+/** A theory lesson's page (S-016). */
+@Serializable data class TheoryReading(val lessonId: String) : NavKey
+
+/** A theory lesson's "Check yourself" quiz (S-016). */
+@Serializable data class TheoryCheck(val lessonId: String, val session: Long = System.nanoTime()) : NavKey
+
 @Composable
 fun MainNavigation() {
   val app = androidx.compose.ui.platform.LocalContext.current.app
@@ -43,11 +51,20 @@ fun MainNavigation() {
           onReadWords = { backStack.add(WordReading(it)) },
           onPractiseWords = { backStack.add(WordLesson(it, app.sessionLength)) },
           onReviewWords = { backStack.add(WordLesson("", app.sessionLength, review = true)) },
+          onOpenTheory = { backStack.add(TheoryReading(it)) },
         )
       }
       entry<WordReading> { key ->
         SectionReadScreen(key.sectionId, onClose = { backStack.removeLastOrNull() }, onPractise = {
           backStack.removeLastOrNull(); backStack.add(WordLesson(key.sectionId, app.sessionLength))
+        })
+      }
+      entry<TheoryReading> { key ->
+        TheoryReadScreen(key.lessonId, onClose = { backStack.removeLastOrNull() }, onQuiz = { backStack.add(TheoryCheck(key.lessonId)) })
+      }
+      entry<TheoryCheck> { key ->
+        TheoryQuizScreen(key.lessonId, onClose = { backStack.removeLastOrNull() }, onNextLesson = { next ->
+          backStack.removeLastOrNull(); backStack.removeLastOrNull(); backStack.add(TheoryReading(next))
         })
       }
       entry<WordLesson> { key ->
