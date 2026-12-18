@@ -67,7 +67,7 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords
         }
         Tab.WORDS -> WordsScreen(onRead = onReadWords, onPractise = onPractiseWords)
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
-        Tab.PROGRESS -> ProgressScreen(onRestored = { script = app.script })
+        Tab.PROGRESS -> ProgressScreen(onRestored = { script = app.script }, onStartLesson = onStartLesson)
       }
     }
   }
