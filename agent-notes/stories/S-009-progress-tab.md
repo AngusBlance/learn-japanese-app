@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | in progress |
+| **Status** | awaiting sign-off |
 | **Branch** | `feat/progress-tab` (from `main`) |
 | **PR** | - |
 | **Related** | S-017 (Back up / Restore, lives on this tab), S-010 (daily review, PR #16), S-016 (theory, PR #17 adds `theory:` keys), S-007 (Words, `word:` keys) |
@@ -36,7 +36,7 @@ Done looks like:
 - Progress lives in `ProgressRepository` (`kana-progress.json`, `SavedProgress(version, kana: Map<String, KanaProgress>)`). The map's keys are kana chars ("あ", "ア"), `word:<id>` for phrases (S-007), and soon `theory:` keys (PR #17). So anything counting kana must look up `script.items`, never iterate the map.
 - Each `KanaProgress` has a `SkillStat` per `Skill` (Reading, Recall, Typing, Listening, Tracing, Writing) with `score`, `attempts`, `lastPracticed`. `overallFor(kana)` = weighted average of the kana's skills (combinations like きゃ have no drawing skills: `Kana.skills`).
 - Thresholds in `Tuning`: `KNOWN = 0.8` (known). The Kana tab header shows "% known" = average `overallFor` over `script.items`.
-- Words: `WordBook.sections` (1 section, Greetings, 15 phrases); `PhraseLesson.known(progress)` = average over `PHRASE_SKILLS`; `WordSection.known(progress)` in `ui/words/WordsScreen.kt`.
+- Words: `WordBook.sections` (1 section, Greetings, 19 phrases); `PhraseLesson.known(progress)` = average over `PHRASE_SKILLS`; `WordSection.known(progress)` in `ui/words/WordsScreen.kt`.
 - **No history is saved.** Only the last time each skill was practised (`SkillStat.lastPracticed`). That can't give a streak: practising a kana today overwrites yesterday's time. Every answer goes through `ProgressRepository.record` (kana: `LessonViewModel`, words: `PhraseLessonViewModel`).
 - Lessons start via `onStartLesson(chars, LessonOptions)` (`HomeScreen` → `Navigation`); a non-empty `chars` list is a Choose-kana lesson.
 
@@ -55,24 +55,24 @@ Done looks like:
   - Activity: `activeDays = days in the log ∪ local days of every lastPracticed`; `streak(activeDays, today)` counts back from today, or from yesterday if today isn't done yet (streak still alive). Worked examples (days as numbers, today = 18): {16, 17, 18} → 3; {16, 17} → 2; {15, 17} → 1; {15} → 0. `bestStreak({1, 2, 3, 7, 8}) = 3`.
   - Unknown map keys (`theory:…`, anything else) are never counted as kana or words.
 - Day log: `SavedProgress.days: Map<Long, Int>` (local epoch day → answers), default empty. `ProgressRepository.record` adds 1 for today; exposed as a `StateFlow`. `ProgressBackup.days` (default empty) carries it; restoring merges it with the phone's log (the higher count per day), since the practice really happened.
-- `ProgressScreen`: header; streak card (number, best, 7 day dots, answers today); Kana card (both scripts: % known + a 3-part bar known / learning / new); a script switch (ひらがな / カタカナ, starts on the Kana tab's script) over "Skills" (6 bars) and "Work on these" (weakest tiles + "Practise these" → a Choose-kana lesson on them with the saved lesson settings; writing-only settings keep only drawable kana); Words card per section; the backup card last.
+- `ProgressScreen`: header; streak card (number, best, 7 day dots, answers today); Kana card (both scripts: % known + a 3-part bar known / learning / new); a script switch (ひらがな / カタカナ, starts on the Kana tab's script) over "Skills" (6 bars) and "Work on these" (weakest tiles (tap one → a lesson on that kana, like "Practice あ" on the kana sheet) + "Practise these" → a Choose-kana lesson on them with the saved lesson settings; writing-only settings keep only drawable kana); Words card per section; the backup card last.
 
 ## Checklist
 
 - [x] Ground the story in the code (above)
-- [ ] `ProgressSummary` + `ProgressSummaryTest`: counts, skill averages, weakest order, words, unknown keys ignored, streak examples, old progress file and old backup load (`./gradlew testDebugUnitTest`)
-- [ ] Day log in `ProgressRepository` / `ProgressBackup` with defaults (same file, so backup rules unchanged)
-- [ ] `ProgressScreen` cards; "Practise these" starts a lesson
-- [ ] Emulator (`emulator-test` skill): seeded with real lessons via `tools/lesson_bot.py`, screenshots at default and large text (font 1.3, density 480), looked at
-- [ ] `CLAUDE.md` bullet updated
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] `ProgressSummary` + `ProgressSummaryTest`: counts, skill averages, weakest order, words, unknown keys ignored, streak examples, old progress file and old backup load (`./gradlew testDebugUnitTest`)
+- [x] Day log in `ProgressRepository` / `ProgressBackup` with defaults (same file, so backup rules unchanged)
+- [x] `ProgressScreen` cards; "Practise these" starts a lesson
+- [x] Emulator (`emulator-test` skill): seeded with real lessons via `tools/lesson_bot.py`, screenshots at default and large text (font 1.3, density 480), looked at
+- [x] `CLAUDE.md` bullet updated
+- [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
 - [ ] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
+- [x] Branch pushed and PR open, **not merged**
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
@@ -81,3 +81,5 @@ Done looks like:
 
 - 2026-12-15: Stub written while setting up stories.
 - 2026-12-18: Grounded in the code (agent, overnight). Open questions 1 and 2 decided by agent overnight, pending owner confirmation.
+- 2026-12-18: Built: `data/ProgressSummary.kt`, day log (`days`) in `ProgressRepository`/`ProgressBackup`, new `ProgressScreen`. `ProgressSummaryTest` (12 tests: counts, unknown keys ignored, skill averages, weakest order, words, streak examples, local days, day log saved, old progress file and old backup load, restore merges days). Full `testDebugUnitTest`, `lintDebug` (only the 3 known warning ids), `assembleDebug` pass.
+- 2026-12-18: Emulator: played one 20-question katakana Auto lesson with `tools/lesson_bot.py --perfect` on top of the shared emulator's existing progress (3 days of other agents' practice), then screenshotted the tab at default and at font 1.3 / density 480 (shots in `/data/android-dev/worktrees/s009-shots/`, not committed). Seen: streak 3 (W T F), ひらがな 3 known / 15 learning / 86 new, skills bars, 8 weakest katakana (all weakest in Listening, since the bot can't hear), Words, backup card; nothing clipped at large text. "Practise these" opened a 20-question Choose-kana lesson on ア ネ ノ ワ…. Not checked on the emulator: a single tile tap (same call as the button, one kana), restoring a backup with `days`, a real day rollover (unit-tested only).
