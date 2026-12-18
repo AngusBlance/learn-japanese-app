@@ -47,6 +47,8 @@ class PhraseReview(
   private val random: Random = Random.Default,
   now: Long = System.currentTimeMillis(),
   by: Long = Review.endOfDay(now),
+  /** Asked for each question: muted mid-review, a Listening card is asked as Recall and stays due. */
+  private val listeningNow: () -> Boolean = { listening },
 ) : PhraseSession {
   private val queue = ReviewQueue(Review.phraseCards(phrases, progressOf, listening, by, now), length, random)
   val isEmpty: Boolean get() = queue.isEmpty
@@ -55,7 +57,8 @@ class PhraseReview(
 
   override fun next(): PhraseExercise {
     val card = queue.next()
-    return PhraseLesson.exercise(card.item, card.skill) { PhraseLesson.options(card.item, emptyList(), phrases, random) }
+    val skill = if (card.skill == Skill.LISTEN && !listeningNow()) Skill.RECALL else card.skill
+    return PhraseLesson.exercise(card.item, skill) { PhraseLesson.options(card.item, emptyList(), phrases, random) }
   }
 
   override fun onAnswer(ph: Phrase, correct: Boolean) = queue.onAnswer(correct)

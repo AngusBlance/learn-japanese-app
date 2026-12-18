@@ -51,14 +51,15 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 
 - `lesson/Review.kt`:
   - `Review.dueAt(stat) = lastPracticed + rest(score) days` (never tried: not due, it's new).
-  - **Due today** = due by the end of today (local midnight), like Anki's day: a card due at 8 pm shows in a morning review. `Review.endOfDay(now)`.
+  - **Due today** = due by the end of today (local midnight), like Anki's day: a card due at 8 pm shows in a morning review. `Review.endOfDay(now)`. And at least `Tuning.REVIEW_MIN_GAP_HOURS` (8) since it was last asked, so a card missed at 23:30 isn't due again at 00:05 (`Review.isDue(stat, by, now)`).
   - `Review.dueCards(items, skillsOf, statOf, by, now)`: the due cards, most overdue first, measured in rests (`days since / rest`), so a weak card a day late and a known card a week late compare fairly; ties: lower score first.
   - `ReviewQueue`: plays the cards in that order, never the same item twice running if it can help it; a missed card comes back once (`Tuning.REVIEW_RETRIES`), `Tuning.REASK_GAP` questions later. Its length = due cards, at most the lesson length chosen in the sheet (10/20/30/50), plus re-asks.
 - Kana: `LessonOptions.review` (default false, so saved nav state still loads) → `SessionBuilder.reviewLesson(length)`: the `Lesson` runs a `ReviewQueue` over the script's started kana; questions are made by `ExerciseFactory.forSkill`, so they look like every other question. Answers are scored as usual (`MasteryEngine`), which moves `lastPracticed` and the rest: the count goes down as you review.
+- Muted mid-review, a due Listening card is asked another way and stays due: kana under the choice line get Recall (romaji → kana), kana past it get Typing (no choice questions past the line, S-025); phrases get Recall (meaning → phrase).
 - If nothing is due when it starts (e.g. "Keep going" after the last one), the lesson is a normal Auto practice lesson instead.
 - Words: `PhraseReview` (same queue, over every section's started phrases), driven by `PhraseLessonViewModel` through a small `PhraseSession` interface that `PhraseLesson` also implements.
-- UI: `ui/kana/ReviewCard.kt`, one rounded row under the Kana header: "Review · 14 due today" + "Start ›", or "Review · all caught up" (nothing started: hidden). Same row on the Words tab. The count refreshes when progress changes and when the app comes back to the front.
-- New numbers in `Tuning.kt`: `REVIEW_RETRIES = 1`.
+- UI: `ui/ReviewRow.kt` (`ReviewRow`), one rounded row under the Kana header: "14 to review today" + "Review ›" (tappable, matcha tint), or "Nothing to review today ✓" (quiet, not tappable); hidden until something is started. The same row is under the Words title. The count refreshes when progress changes and when the app comes back to the front (`rememberResumedNow`).
+- New numbers in `Tuning.kt`: `REVIEW_RETRIES = 1`, `REVIEW_MIN_GAP_HOURS = 8`.
 
 **Worked examples** (now = day 100, noon; end of today = day 101, 00:00):
 | card | score | last asked | rest | due at | due today? |
@@ -112,3 +113,8 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
 - 2026-12-18: Muting mid-review left a due Listening card as a sound question you can't hear; it's now asked as Recall and stays due.
 - 2026-12-18: Emulator (shared, under the lock; emulator progress shifted 4 days back, then restored): the line at default and large text (font 1.3, density 480) on Kana and Words; `lesson_bot.py --hiragana --review --perfect` played a 20-card review (+3 re-asks of listening misses: the bot can't hear), "Review done", 3 left due after it (more than 20 were due); a katakana review (3 cards) left "Nothing to review today ✓"; a Words review opened at 1 / 5. The bot drew hiragana を for katakana ヲ without `--katakana` (old bot limit, not this story). Screenshots in `/data/android-dev/worktrees/s010-shots/`.
 - 2026-12-18: PR #16 opened, not merged; CI green, preview `v0.1.46-pr16`. Awaiting the owner's sign-off.
+- 2026-12-18: Review of PR #16 found three things, all fixed with tests in `DailyReviewTest`:
+  1. The Words review read "listening" once at the start, so muting mid-review still asked "Which phrase did you hear?" silently (and a miss booked a re-ask). `PhraseReview` now takes `listeningNow` and asks a Listening card as Recall while muted; it stays due.
+  2. A score-0 card rests 1 day and "today" runs to midnight, so a kana missed at 23:30 was "to review today" at 00:05. A card now also needs `REVIEW_MIN_GAP_HOURS` (8) since it was last asked.
+  3. Muted, a known kana (≥ 60%) got the easy romaji → kana choice for its Listening card, against S-025. It's now typed instead; the test also checks the Listening card is still due after unmuting.
+  Also: the CLAUDE.md note moved to its own line, and the review's kana list is no longer worked out twice (`Lesson.kana`).

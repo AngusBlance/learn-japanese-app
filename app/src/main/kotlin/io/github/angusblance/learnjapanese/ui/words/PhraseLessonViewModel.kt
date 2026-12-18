@@ -31,7 +31,7 @@ class PhraseLessonViewModel(
 ) : ViewModel() {
   /** The phrases this lesson covers: one section, or (review) every section. */
   private val phrases: List<Phrase> = if (review) WordBook.sections.flatMap { it.phrases } else WordBook.section(sectionId).phrases
-  private val reviewSession = if (review) PhraseReview(phrases, repo::get, listeningNow(), length, random, now()).takeIf { !it.isEmpty } else null
+  private val reviewSession = if (review) PhraseReview(phrases, repo::get, listeningNow(), length, random, now(), listeningNow = listeningNow).takeIf { !it.isEmpty } else null
   /** Whether this is a review; with nothing due it's a practice lesson over every section instead. */
   val reviewing: Boolean get() = reviewSession != null
   private val lesson: PhraseSession = reviewSession ?: PhraseLesson(phrases, repo::get, listening, length, random, now, listeningNow)

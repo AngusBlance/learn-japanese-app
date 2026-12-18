@@ -59,7 +59,7 @@ class DailyReviewTest {
 
   @Test fun `a never-tried card is new, not due`() {
     assertEquals(Long.MAX_VALUE, Review.dueAt(SkillStat()))
-    assertFalse(Review.isDue(SkillStat(), Long.MAX_VALUE - 1))
+    assertFalse(Review.isDue(SkillStat(), Long.MAX_VALUE - 1, now))
   }
 
   @Test fun `due today means due before the next local midnight`() {
@@ -155,15 +155,81 @@ class DailyReviewTest {
     assertTrue(asked.zipWithNext().none { (a, b) -> a.first == b.first })
   }
 
-  @Test fun `muted mid-review, a listening card is asked as recall instead`() {
+  /** Plays [vm] to the end, answering every question right in the skill its exercise trains. */
+  private fun playRight(vm: LessonViewModel): List<Exercise> = buildList {
+    var steps = 0
+    while (!vm.finished && steps++ < 200) {
+      val ex = vm.current!!.also(::add)
+      when (ex) {
+        is Exercise.Draw -> vm.record(ex.target, if (ex.ghost) Skill.DRAW_GUIDED else Skill.DRAW, true)
+        is Exercise.TypeSequence -> vm.record(ex.chars.single(), Skill.TYPE, true)
+        is Exercise.Choice -> vm.record(ex.target, when (ex.mode) {
+          ChoiceMode.KANA_TO_ROMAJI -> Skill.RECOGNIZE
+          ChoiceMode.ROMAJI_TO_KANA -> Skill.RECALL
+          ChoiceMode.SOUND_TO_KANA -> Skill.LISTEN
+        }, true)
+        else -> error("unexpected $ex")
+      }
+      vm.complete(io.github.angusblance.learnjapanese.ui.lesson.Feedback(true, ""))
+      vm.next()
+    }
+  }
+
+  /** A review of [kana]'s cards (all at [score], asked 20 days ago), muted once it has started. */
+  private fun mutedReview(kana: String, score: Float): Triple<List<Exercise>, SessionBuilder, ProgressRepository> {
+    val repo = ProgressRepository(file = null, clock = { now })
+      .apply { replaceAll(mapOf(kana to KanaProgress(Hiragana[kana].skills.associateWith { stat(score, now - 20 * day) }))) }
+    var listening = true
+    val builder = SessionBuilder(Hiragana, repo::get, listeningAvailable = true, random = Random(1), now = { now })
+    val vm = LessonViewModel(repo, emptyList(), LessonOptions(20, stages = false, review = true), true, builder, listeningNow = { listening })
+    assertTrue(vm.review)
+    listening = false // muted after the first question was made
+    return Triple(playRight(vm), builder, repo)
+  }
+
+  @Test fun `muted mid-review, a listening card is asked as recall instead, and is still due after unmuting`() {
+    val (asked, builder, _) = mutedReview("あ", 0.55f)
+    // Reading, Recall, Typing, Listening, Writing; the first question was made while sound was on.
+    assertEquals(5, asked.size)
+    assertTrue(asked.none { it is Exercise.Choice && it.mode == ChoiceMode.SOUND_TO_KANA })
+    assertEquals(ChoiceMode.KANA_TO_ROMAJI, (asked.first() as Exercise.Choice).mode)
+    // Under the choice line the stand-in is Recall (pick the kana); right answers along the way may lift
+    // あ past the line, and then it's typed instead (see the next test).
+    assertTrue(asked.drop(1).all { it is Exercise.Draw || it is Exercise.TypeSequence || (it as Exercise.Choice).mode != ChoiceMode.SOUND_TO_KANA })
+    // Unmuted, Listening is the one card still due: the others were just asked.
+    builder.listeningNow = { true }
+    assertEquals(listOf(ReviewCard(Hiragana["あ"], Skill.LISTEN)), builder.dueCards(endOfToday))
+  }
+
+  @Test fun `muted, a known kana's listening card is typed instead of a choice question`() {
+    val (asked, builder, repo) = mutedReview("か", 0.7f) // past the choice line: Typing, Listening, Writing
+    assertEquals(3, asked.size)
+    assertTrue(asked.none { it is Exercise.Choice })
+    assertEquals(2, asked.count { it is Exercise.TypeSequence })
+    builder.listeningNow = { true }
+    assertEquals(now - 20 * day, repo.get("か").stat(Skill.LISTEN).lastPracticed)
+    assertEquals(listOf(Skill.LISTEN), builder.dueCards(endOfToday).map { it.skill })
+  }
+
+  @Test fun `a card missed late at night isn't due again just after midnight`() {
+    val missed = 100 * day + 23 * hour + 30 * 60_000L // 23:30
+    val card = stat(0f, missed)
+    val utc = TimeZone.getTimeZone("UTC")
+    val justAfter = 101 * day + 5 * 60_000L // 00:05
+    val morning = 101 * day + 8 * hour // 08:00
+    assertFalse(Review.isDue(card, Review.endOfDay(justAfter, utc), justAfter))
+    assertTrue(Review.isDue(card, Review.endOfDay(morning, utc), morning))
+    assertEquals(8, Tuning.REVIEW_MIN_GAP_HOURS)
+  }
+
+  @Test fun `muted, a kana under the choice line gets recall for its listening card`() {
     val map = mapOf("あ" to KanaProgress(Hiragana["あ"].skills.associateWith { stat(0.55f, now - 20 * day) }))
     val builder = SessionBuilder(Hiragana, { map[it] ?: KanaProgress() }, listeningAvailable = true, random = Random(1), now = { now })
     val lesson = builder.reviewLesson(20, endOfToday)!!
     builder.listeningNow = { false }
     val asked = buildList { while (!lesson.done) add(lesson.next().also { builder.noteAnswer(Hiragana["あ"], true) }) }
-    assertEquals(5, asked.size) // Reading, Recall, Typing, Listening, Writing
-    assertTrue(asked.none { it is Exercise.Choice && it.mode == ChoiceMode.SOUND_TO_KANA })
-    assertEquals(2, asked.count { it is Exercise.Choice && it.mode == ChoiceMode.ROMAJI_TO_KANA })
+    assertEquals(5, asked.size)
+    assertEquals(2, asked.count { it is Exercise.Choice && it.mode == ChoiceMode.ROMAJI_TO_KANA }) // Recall, and Listening asked as Recall
   }
 
   @Test fun `nothing due means no review`() {
@@ -224,6 +290,22 @@ class DailyReviewTest {
     assertEquals(listOf(a to Skill.RECOGNIZE, b to Skill.RECOGNIZE), asked.map { (it as PhraseExercise.Choice).let { ch -> ch.target to ch.mode.skill } })
     asked.forEach { ex -> (ex as PhraseExercise.Choice).let { assertEquals(4, it.options.size); assertTrue(it.target in it.options) } }
     assertTrue(PhraseReview(phrases, { KanaProgress() }, false, 20, Random(1), now, endOfToday).isEmpty)
+  }
+
+  @Test fun `muted mid-review, a Words listening card is asked as recall and stays due`() {
+    val phrases = WordBook.sections.flatMap { it.phrases }
+    val a = phrases.first()
+    val map = mapOf(a.key to progress(Skill.RECOGNIZE to stat(0.6f, now), Skill.LISTEN to stat(0.6f, now - 10 * day)))
+    var listening = true
+    val review = PhraseReview(phrases, { map[it] ?: KanaProgress() }, listening = true, length = 20, random = Random(1), now = now, by = endOfToday, listeningNow = { listening })
+    assertEquals(1, review.total)
+    listening = false
+    val ex = review.next() as PhraseExercise.Choice
+    assertEquals(Skill.RECALL, ex.mode.skill)
+    review.onAnswer(a, false) // a miss re-asks it once, still not by sound
+    val again = review.next() as PhraseExercise.Choice
+    assertEquals(Skill.RECALL, again.mode.skill)
+    assertTrue(review.done)
   }
 
   @Test fun `a Words review with nothing due practises every section instead`() {

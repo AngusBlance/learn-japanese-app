@@ -24,7 +24,13 @@ object Review {
     if (stat.attempts == 0 || stat.lastPracticed <= 0L) Long.MAX_VALUE
     else stat.lastPracticed + (CardWeights.rest(stat.score) * CardWeights.DAY_MS).toLong()
 
-  fun isDue(stat: SkillStat, by: Long): Boolean = dueAt(stat) <= by
+  /**
+   * Whether [stat] is due by [by] (the end of today), checked at [now]: its rest runs out by then, and
+   * it was last asked at least [Tuning.REVIEW_MIN_GAP_HOURS] ago, so a card missed at 23:30 isn't
+   * "to review today" at 00:05.
+   */
+  fun isDue(stat: SkillStat, by: Long, now: Long): Boolean =
+    dueAt(stat) <= by && now - stat.lastPracticed >= Tuning.REVIEW_MIN_GAP_HOURS * CardWeights.DAY_MS / 24
 
   /** How late [stat] is at [now], in rests: 1 = exactly due, 2 = a whole rest late. */
   fun lateness(stat: SkillStat, now: Long): Float = CardWeights.daysSince(stat, now) / CardWeights.rest(stat.score)
@@ -34,7 +40,7 @@ object Review {
    * card a day late and a known one a week late compare fairly), then the weaker first.
    */
   fun <T> dueCards(items: List<T>, skillsOf: (T) -> List<Skill>, statOf: (T, Skill) -> SkillStat, by: Long, now: Long): List<ReviewCard<T>> =
-    items.flatMap { item -> skillsOf(item).filter { isDue(statOf(item, it), by) }.map { ReviewCard(item, it) } }
+    items.flatMap { item -> skillsOf(item).filter { isDue(statOf(item, it), by, now) }.map { ReviewCard(item, it) } }
       .sortedWith(
         compareByDescending<ReviewCard<T>> { lateness(statOf(it.item, it.skill), now) }
           .thenBy { statOf(it.item, it.skill).score },

@@ -44,7 +44,7 @@ class LessonViewModel(
   /** Mixed Auto (S-028): the question picker chooses from every started kana as the lesson goes. */
   private val autoMixed = auto && run == null && !options.stages && !options.custom && reviewLesson == null
   val pool: List<Kana> =
-    if (reviewLesson != null) builder.dueCards().map { it.item }.distinct()
+    if (reviewLesson != null) reviewLesson.kana
     else if (auto && run != null) builder.runPool()
     else if (autoMixed) builder.autoCandidates(options.length)
     else if (auto) builder.autoPool(if (options.stages) SessionBuilder.TARGET_POOL else SessionBuilder.poolSizeFor(options.length)) { !options.drawingOnly || it.drawable }

@@ -131,6 +131,9 @@ class SessionBuilder(
       }
     }
 
+    /** The kana this lesson asks about (a review: the kana of its due cards). */
+    val kana: List<Kana> get() = pool
+
     /** Questions plus "New kana!" cards so far (grows when a new kana joins mid-lesson, or a review re-asks a miss). */
     val total: Int get() = review?.total ?: (intros.size + introsLater + length)
     val done: Boolean get() = review?.done ?: (made >= length && queue.isEmpty())
@@ -152,11 +155,13 @@ class SessionBuilder(
 
     /**
      * A due card, asked in its own skill; the other kana in the review give the options. Muted mid-review,
-     * a Listening card is asked as Recall (pick the kana for the sound's romaji) and stays due.
+     * a Listening card is asked another way and stays due: Recall (pick the kana) under the choice line,
+     * typing past it, where a kana no longer gets choice questions (S-025).
      */
     private fun reviewQuestion(review: ReviewQueue<Kana>): Exercise {
       val card = review.next()
-      val skill = if (card.skill == Skill.LISTEN && !listeningNow()) Skill.RECALL else card.skill
+      val silent = if (known(card.item) < CHOICE_UNTIL) Skill.RECALL else Skill.TYPE
+      val skill = if (card.skill == Skill.LISTEN && !listeningNow()) silent else card.skill
       return make.forSkill(card.item, skill, (pool + card.item).distinct())
     }
 
