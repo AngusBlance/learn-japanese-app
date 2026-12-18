@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off (built overnight 2026-12-18; was backlog, "at some point") |
 | **Branch** | `feat/hiragana-theory` (from `main`) |
-| **PR** | (see context log) |
+| **PR** | #17 (not merged) |
 | **Related** | S-012 (notes with quizzes: the theory is notes + quizzes), S-006 (complete hiragana), S-007 (words show these rules in use), S-008 (speaking) |
 
 ## Goal
@@ -107,3 +107,4 @@ Done looks like:
 
 - 2026-12-16: Written from the owner's textbook pages 22-23. Content transcribed above.
 - 2026-12-18 (overnight agent): Grounded in the code (Words Read page, Speaker/VoiceClips, ProgressRepository), built the five lessons, quiz, screens and tests; made 22 clips with VOICEVOX speaker 13 (all read as written; devoicing checked with `/audio_query`). Found: Words lists はし as "bridge" but the clip says it high-low (chopsticks). Screenshots in `/data/android-dev/worktrees/s016-shots/` (not committed).
+- 2026-12-18: Emulator (medium phone, default and font 1.3 + density 480): Words card, Read pages for lessons 1, 3, 4 and 5 (pitch marks drawn as raised/lowered kana), a full quiz on lesson 1 with misses (feedback, retries at the end, counter), summary with "Next: Long vowels". Nothing clipped; at large text the romaji of いってきます wraps onto two lines, which reads fine. PR #17.
