@@ -190,8 +190,13 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
                 # trim silence at both ends, then even the loudness so every clip plays at one level
                 # trim the silence; even out the energy within the clip so a breathy or quiet vowel
                 # (九州そら reduces い/う and vowels after a nasal, so a lone み sounded like "i" and
-                # む like "mu-", S-022) stays as loud as the consonant; then even the loudness across clips
-                "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
+                # む like "mu-", S-022) stays as loud as the consonant; then even the loudness across clips.
+                # The LEADING trim is -70 dB, not -50 dB: a plosive/affricate onset is a silent stop
+                # closure (~-85 dB) then a quiet burst (~-65..-55 dB). At -50 dB the trim ate the burst,
+                # so つ (ts) lost its onset and sounded like す (s); -70 keeps the burst (S-022,
+                # verified by phoneme recognition, tools/listen_check.py). Trailing stays -50 dB (a word
+                # ends on a vowel, so there's no quiet onset to protect).
+                "-af", "silenceremove=start_periods=1:start_threshold=-70dB,areverse,"
                        "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
                        "apad=pad_dur=0.08,"
                        "acompressor=threshold=-24dB:ratio=4:attack=5:release=60:makeup=4,"
