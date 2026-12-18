@@ -15,7 +15,7 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book (greetings first) | backlog (first words received) | - |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
 | [S-009](S-009-progress-tab.md) | Progress tab | backlog | - |
-| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | backlog | - |
+| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | awaiting sign-off (round 1) | PR #16 |
 | [S-011](S-011-server-sync.md) | Sync progress to gus-server | backlog (parked) | - |
 | [S-012](S-012-notes-and-quizzes.md) | Notes with quizzes | backlog | - |
 | [S-013](S-013-bug-fixes.md) | Bug fixes, round 1: typing repeated letters, drawing marking | merged | PR #2 (v0.1.8) |

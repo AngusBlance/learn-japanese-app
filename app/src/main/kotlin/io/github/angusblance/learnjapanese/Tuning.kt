@@ -122,6 +122,15 @@ object Tuning {
   /** A missed kana comes back after this many more questions. */
   val REASK_GAP = 2..4
 
+  // ---- Daily review (S-010) ----
+  // A card is due once it has rested REST_BASE^score days; "due today" = due before midnight.
+  // A review asks the due cards, most overdue first, up to the lesson length chosen in the sheet.
+
+  /** A card missed in a review comes back this many times, [REASK_GAP] questions later. */
+  const val REVIEW_RETRIES = 1
+  /** A card isn't due today until this many hours after it was last asked (missed at 23:30: not due again at 00:05). */
+  const val REVIEW_MIN_GAP_HOURS = 8
+
   // ---- Stages mode ----
 
   const val STAGE_TARGET = 100

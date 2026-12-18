@@ -25,8 +25,8 @@ import kotlinx.serialization.Serializable
 /** A Words section's Read page (S-007). */
 @Serializable data class WordReading(val sectionId: String) : NavKey
 
-/** A Words practice lesson for one section (S-007). */
-@Serializable data class WordLesson(val sectionId: String, val length: Int, val session: Long = System.nanoTime()) : NavKey
+/** A Words practice lesson for one section (S-007), or with [review] the Words review of every section (S-010). */
+@Serializable data class WordLesson(val sectionId: String, val length: Int, val session: Long = System.nanoTime(), val review: Boolean = false) : NavKey
 
 @Composable
 fun MainNavigation() {
@@ -42,6 +42,7 @@ fun MainNavigation() {
           onStartLesson = { chars, options -> backStack.add(Lesson(chars, options)) },
           onReadWords = { backStack.add(WordReading(it)) },
           onPractiseWords = { backStack.add(WordLesson(it, app.sessionLength)) },
+          onReviewWords = { backStack.add(WordLesson("", app.sessionLength, review = true)) },
         )
       }
       entry<WordReading> { key ->
@@ -53,7 +54,8 @@ fun MainNavigation() {
         PhraseLessonScreen(
           key.sectionId, key.length,
           onClose = { backStack.removeLastOrNull() },
-          onRestart = { backStack.removeLastOrNull(); backStack.add(WordLesson(key.sectionId, key.length)) },
+          onRestart = { backStack.removeLastOrNull(); backStack.add(WordLesson(key.sectionId, key.length, review = key.review)) },
+          review = key.review,
         )
       }
       entry<Lesson> { key ->
