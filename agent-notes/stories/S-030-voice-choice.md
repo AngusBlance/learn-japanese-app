@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off |
 | **Branch** | `feat/voice-choice` (from `fix/devoiced-masu`, PR #15, so the PR contains #15 too) |
-| **PR** | (see below) |
+| **PR** | [#19](https://github.com/AngusBlance/learn-japanese-app/pull/19) (contains #15) |
 | **Related** | S-022 (bundled VOICEVOX clips, "No sound on a Samsung tablet", PR #12), S-029 (silent mode / mute), S-007 (Words: phrases have clips too) |
 
 ## Goal
@@ -108,7 +108,7 @@ Done looks like:
 - [ ] Everything above is ticked, and the whole test suite and lint pass
 - [ ] CI is green on the PR, including every other platform's jobs
 - [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
+- [x] Branch pushed and PR open, **not merged** (#19)
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
