@@ -59,7 +59,7 @@ fun DrawExercise(
     checking = true
     scope.launch {
       val strokes = canvas.asStrokes()
-      val shape = StrokeMatcher.match(strokes, reference)
+      val shape = StrokeMatcher.match(strokes, reference, ex.target.dakutenTicks)
       // ML Kit reads it (is it legible as this kana?); StrokeMatcher checks count, order and direction.
       val read = reader.read(strokes, canvas.strokeTimes(), canvasPx, canvasPx)
       val match = DrawingJudge.judge(shape, ex.target, read)

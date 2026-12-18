@@ -66,7 +66,7 @@ class PerfectKanaTest {
 
   @Test fun `every kana's strokes match themselves exactly`() {
     val bad = drawable.mapNotNull { k ->
-      val m = StrokeMatcher.match(reference.getValue(k), reference.getValue(k))
+      val m = StrokeMatcher.match(reference.getValue(k), reference.getValue(k), k.dakutenTicks)
       "${k.char} ${(m.score * 100).toInt()}% ${m.issues}".takeIf { !m.structureOk || m.score < 0.99f }
     }
     assertTrue("reference strokes that don't match themselves: $bad", bad.isEmpty())
@@ -80,7 +80,7 @@ class PerfectKanaTest {
   @Test fun `a perfect drawing of every kana passes`() {
     val failed = drawable.flatMap { k ->
       perfect[k.char].orEmpty().mapNotNull { p ->
-        val judged = DrawingJudge.judge(StrokeMatcher.match(p.strokes, reference.getValue(k)), k, p.read)
+        val judged = DrawingJudge.judge(StrokeMatcher.match(p.strokes, reference.getValue(k), k.dakutenTicks), k, p.read)
         "${p.id}: ${(judged.score * 100).toInt()}% ${judged.issues.firstOrNull() ?: ""} (ML Kit read ${p.read.take(3)})".takeIf { !judged.passed }
       }
     }
@@ -90,7 +90,7 @@ class PerfectKanaTest {
   @Test fun `a perfect drawing scores at least 90 percent`() {
     val low = drawable.flatMap { k ->
       perfect[k.char].orEmpty().mapNotNull { p ->
-        val score = StrokeMatcher.match(p.strokes, reference.getValue(k)).score
+        val score = StrokeMatcher.match(p.strokes, reference.getValue(k), k.dakutenTicks).score
         "${p.id}: ${(score * 100).toInt()}%".takeIf { score < 0.9f }
       }
     }

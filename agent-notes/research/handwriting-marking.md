@@ -39,13 +39,13 @@ The traced copies score the same under the old matcher as the app gave them (こ
 | Marker | clean | natural | owner | messy | wrong order | reversed | missing | extra | wrong kana | accept good | reject bad |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Ours, old | 100 | **20** | **0/4** | 8 | 0 | 0 | 0 | 0 | 0 | 47 | 100 |
-| Ours v2 | 100 | 100 | 3/4 | 99 | 3 | 0 | 0 | 0 | **15** | 100 | 94 |
+| Ours v2 | 100 | 100 | 3/4 | 99 | 3 (0 since S-031) | 0 | 0 | 0 | **15** | 100 | 94 |
 | Hanzi Writer | 100 | 39 | 0/4 | 29 | 0 | 0 | 0 | 0 | 1 | 60 | 99 |
 | ML Kit (reads it) | 99 | 95 | **4/4** | 90 | **86** | **59** | 14 | **89** | **0** | 96 | 58 |
 | Zinnia + Tegaki | 81 | 66 | 1/4 | 68 | 4 | 48 | 6 | 24 | 3 | 71 | 83 |
 | KanjiCanvas | 68 | 56 | 1/4 | 43 | 56 | 33 | 6 | 41 | 4 | 60 | 75 |
 | $P | 100 | 76 | 1/4 | 48 | 87 | 76 | 23 | 70 | 1 | 84 | 55 |
-| **ML Kit + v2 stroke checks** (shipped) | 99 | 95 | **4/4** | 90 | 3 | 0 | 0 | 0 | 0 | **96** | **99** |
+| **ML Kit + v2 stroke checks** (shipped) | 99 | 95 | **4/4** | 90 | 3 (0 since S-031) | 0 | 0 | 0 | 0 | **96** | **99** (100) |
 | ML Kit and v2 both pass | 99 | 95 | 3/4 | 89 | 1 | 0 | 0 | 0 | 0 | 96 | 100 |
 | 2 of 3 recognisers + v2 checks | 93 | 83 | 1/4 | 78 | 1 | 0 | 0 | 0 | 0 | 86 | 100 |
 
@@ -80,6 +80,17 @@ Other combinations scored about the same or worse:
 
 The **score shown** is v2's (shape + layout), clamped to the right side of the 60% pass mark. A pass never shows "55%", and a fail never shows "70%".
 
+## Look-alike strokes in the wrong order (S-031, 2026-12-18)
+
+- **Bug:** v2 picked the best stroke order by shape + layout, but called a drawing out of order only if that order's *shape* fit clearly better. Strokes that look alike (ニ's two lines, ミ, ヨ, シ's dots, き's across strokes) fit each other's shape equally, so swapping them was never flagged; the layout term only lowered the score (a perfect ニ, bottom line first, scored 62% and passed). ML Kit ignores order.
+- **Fix:** also flag it when another order fits clearly better in shape + 0.5 × layout together (same 0.12 margin). Python twin `ours_v2` matches (0 disagreements on all 4,066 bench drawings).
+- How far apart good and bad are (best other order's fit minus the drawn order's): clean and owner 0; natural ≤ 0.097 (always two dakuten ticks trading places); messy ≤ 0.067; the wrong-order drawings v2 used to miss 0.095–0.578, 46 of 49 above 0.12.
+- Wrong-order drawings not flagged, before → after: hiragana 5 → 0 of 70, held-out hiragana 5 → 1, voiced 8 → 0 of 50, katakana 31 → 2 of 134 (ギ, ド, just under the margin). Passed by the app's judge with ML Kit: 4 → 0, 6 → 0, 22 → 2.
+- Clean, natural, messy and owner results are identical before and after on all four sets. Wrong-kana results for the judge are unchanged (0 pass).
+- The two dakuten ticks may be drawn either way round (`StrokeMatcher.match(…, ticks)`): without that, the shape + layout rule flagged 3.3% of natural drawings with only their ticks swapped.
+- Headroom is about 0.02: the worst correctly ordered drawing fits another order 0.097–0.101 better against the 0.12 margin, all voiced kana. No real human drawings of look-alike strokes yet (the owner's four are こ き け い).
+- Perfect strokes of every kana with one neighbouring pair swapped (`WrongStrokeOrderTest`, not counting the two dakuten ticks alone): 35 of 237 swaps were missed, now 0.
+
 ## Limits
 
 - The dummy data is generated from KanjiVG, which favours template matchers. The owner's four real drawings are the only true human data so far. **Recording more of the owner's drawings** (strokes + timing) is the best next step; it's on S-013's checklist.
@@ -88,6 +99,7 @@ The **score shown** is v2's (shape + layout), clamped to the right side of the 6
 
 ## Guarded by
 
-- `HandwritingRegressionTest` (runs in CI): the owner's drawings must pass. With ML Kit's recorded answers, ≥94% of good drawings must pass and ≥97% of bad ones fail. Without ML Kit, ≥97% and ≥90%.
+- `HandwritingRegressionTest` (runs in CI): the owner's drawings must pass. With ML Kit's recorded answers, ≥94% of good drawings must pass and ≥99% of bad ones fail (katakana and voiced: ≥93% and ≥98%). Without ML Kit, ≥97% and ≥93%. Wrong-order drawings fail: ≥98% hiragana and voiced, ≥97% katakana (S-031).
+- `WrongStrokeOrderTest` (S-031): every kana with two neighbouring strokes swapped is called out of order.
 - `StrokeMatcherTest`: v2 alone may let at most 4% of wrong-kana pairs through.
 - `DrawingJudgeTest`: the combination rules.
