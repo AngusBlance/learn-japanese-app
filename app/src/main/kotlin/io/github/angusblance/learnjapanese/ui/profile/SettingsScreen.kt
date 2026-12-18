@@ -144,10 +144,10 @@ private fun SoundCard() {
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Sound", style = MaterialTheme.typography.titleSmall)
+        Text("Say kana and words aloud", style = MaterialTheme.typography.titleSmall)
         Text(
           if (muted) "Off: the app stays quiet and lessons leave out listening questions."
-          else "On: kana and words are said after each answer, and lessons ask listening questions.",
+          else "On: after each answer, and lessons ask listening questions.",
           style = MaterialTheme.typography.bodyMedium, color = Garden.MossMuted,
         )
       }
