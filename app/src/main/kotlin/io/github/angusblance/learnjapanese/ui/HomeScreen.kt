@@ -27,12 +27,12 @@ import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
-import io.github.angusblance.learnjapanese.ui.progress.ProgressScreen
+import io.github.angusblance.learnjapanese.ui.profile.ProfileScreen
 import io.github.angusblance.learnjapanese.ui.words.WordsScreen
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 enum class Tab(val glyph: String, val label: String) {
-  KANA("あ", "Kana"), WORDS("言", "Words"), SPEAKING("話", "Speaking"), PROGRESS("庭", "Progress"),
+  KANA("あ", "Kana"), WORDS("言", "Words"), SPEAKING("話", "Speaking"), PROFILE("私", "Profile"),
 }
 
 @Composable
@@ -67,7 +67,7 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords
         }
         Tab.WORDS -> WordsScreen(onRead = onReadWords, onPractise = onPractiseWords, onReview = onReviewWords, onTheory = onOpenTheory)
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
-        Tab.PROGRESS -> ProgressScreen(onRestored = { script = app.script }, onStartLesson = onStartLesson)
+        Tab.PROFILE -> ProfileScreen(onRestored = { script = app.script }, onStartLesson = onStartLesson)
       }
     }
   }

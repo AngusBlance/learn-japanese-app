@@ -33,7 +33,7 @@ enum class VoiceChoice(val id: String, val label: String, val speaker: String, v
     /** A backup's voice, or null (missing or unknown) to keep the one in use. */
     fun fromSettings(settings: Map<String, String>): VoiceChoice? = settings[SETTING]?.let { id -> entries.firstOrNull { it.id == id } }
 
-    /** What the ▶ next to each voice in the Customise sheet says. */
+    /** What the ▶ next to each voice in Settings (Profile tab) says. */
     const val SAMPLE = "こんにちは"
 
     /** Shown with the other credits: every bundled voice's terms require its credit. */
