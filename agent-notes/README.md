@@ -9,15 +9,21 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 3. Open [stories/README.md](stories/README.md) and find the story for your task. If there isn't one, write one from [stories/template.md](stories/template.md) before writing code (except for tiny fixes). If a story is `in progress`, read its whole file and context log before touching anything.
 4. Use the skills in [skills/](skills/) for the how-to.
 
-## Current state (2026-12-16)
+## Current state (2026-12-18)
 
-- **On the owner's phone (once installed):** release **v0.1.25** (S-024 mastery engine, S-025 questions by mastery, S-026 reading runs, S-021 app icon, 8 kana in progress). v0.1.20 added update in place, Auto Backup and Back up / Restore.
-- **Done:** complete hiragana and katakana (basic, voiced, combinations) with per-skill progress, drawing marked by ML Kit + our stroke matcher, Mixed and Stages lessons, custom question types, a Customise lessons sheet, a script dropdown, and the version under the grid.
-- **Just merged (2026-12-16):** PR #7 with S-024 (mastery engine), S-025 (question types by mastery), S-026 (reading runs) and S-021 (app icon). Gaps: timed runs untested on the emulator; `tools/lesson_bot.py` can't play reading runs (switch Style back to Mixed first).
-- **Merged (2026-12-16):** S-028 (likelihood-based Auto with a rotating working set), and CI now keeps only the newest release and preview. Nothing in review. Backlog: S-027 (speed and size tracking), S-019 (animations), S-007 (Words tab), S-016 (hiragana theory).
-- **Waiting on the owner:** check the S-007 greetings transcription; say whether drawing marking feels fair now (S-015 carried over).
+- **On the owner's phone:** release **v0.1.42** (main): ヲ/り drawing fix, お/を options, PerfectKanaTest. Combined preview of everything below: draft **PR #21** (`preview/overnight`, **never merge**; delete it once the real PRs are in).
+- **Open PRs awaiting the owner's sign-off (none merged; merge in this order):**
+  1. #15 `fix/devoiced-masu`: おはよう ございます silent u, いいえ smoothed (clip script `--only`, `OVERRIDES`)
+  2. #16 `feat/daily-review` S-010 (reviewed, fixed)
+  3. #18 `fix/stroke-order-lookalikes` S-031 (reviewed, fixed; owner asked to draw ニ ミ ヨ シ + voiced kana on a preview)
+  4. #17 `feat/hiragana-theory` S-016 (contains #15; reviewed, fixed)
+  5. #19 `feat/voice-choice` S-030 (contains #15; reviewed; fixes pushed 2026-12-18). After #17 merges: rebase, move theory clips into `voice/ryusei/`, make them for sora/takehiro (`--voice X`), and remake せんせい per voice with `--only` (see PR #21's merge commit)
+  6. #20 `feat/progress-tab` S-009 (reviewed; fixes pushed 2026-12-18)
+- **Next:** S-032 Profile tab with Settings (voice choice moves there), stacked on #19 + #20. Then not started (usage limit hit overnight): S-029 silent travel mode (owner: listen-then-type must be excluded too), S-019 animations (owner: "don't auto merge"), S-027 speed and size tracking.
+- **Worktrees** for the overnight stories are on `/data/android-dev/worktrees/<story>` (s009 s010 s016 s019 s027 s029 s030 s031), with `BRIEF.md` (rules for agents) and `PLAN.md`. Reuse them (s019, s027, s029 are clean branches from main) or remove with `git worktree remove`.
+- **Owner decisions pending:** each open PR records "decided by agent overnight, pending owner confirmation" choices in its story. No One Piece / JoJo voice (real voice actors, copyrighted characters); 玄野武宏 is the anime-style stand-in.
 - **Bugs** go in `stories/S-022-bug-fixes-3.md` (the running list).
-- **Working with the owner:** they review on the phone from preview APKs (a PR builds `v0.1.<run>-pr<N>`). Show screenshots when the look matters, and keep sessions focused: they watch their usage.
+- **Working with the owner:** they review on the phone from preview APKs (a PR builds `v0.1.<run>-pr<N>`; only the newest preview is kept, so re-run a PR's CI to rebuild its preview). Keep sessions focused: they watch their usage. For multi-story work use agents in `/data` worktrees, 2 builders at a time (15 GB RAM), Gradle with `--no-daemon -Pkotlin.compiler.execution.strategy=in-process`, emulator under `flock /data/android-dev/emulator.lock`, and a reviewer agent per PR.
 
 ## Layout
 

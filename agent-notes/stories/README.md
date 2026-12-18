@@ -36,3 +36,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-028](S-028-likelihood-auto.md) | Auto picks from every kana by likelihood (per skill, with an overdue term), with a rotating working set and learning steps so weak kana come back soon | done | `feat/likelihood-auto` |
 | [S-029](S-029-silent-mode.md) | Silent travel mode: a switch that leaves out listening questions (and maybe automatic speech) | backlog | - |
 | [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | backlog | - |
+| [S-032](S-032-profile-settings.md) | Profile tab: progress + Settings (voice choice, sound, backup) | backlog (next up) | - |
