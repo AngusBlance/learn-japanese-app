@@ -293,6 +293,15 @@ def v2_layout_c(uc, rc):
     return max(0.0, 1 - err / 0.3)
 
 
+_TABLE = {k["char"]: k for k in json.loads((HERE.parents[1] / "tools/kana_table.json").read_text(encoding="utf-8"))}
+
+
+def dakuten_ticks(char):
+    """2 for が…ぼ in either script (the ticks' order isn't marked), 0 otherwise; like Kana.dakutenTicks."""
+    k = _TABLE.get(char)
+    return 2 if k and k["base"] and k["row"] != "PA" else 0
+
+
 def ours_v2(strokes, target, reference):
     us, rs = v2_char_norm(strokes), v2_char_norm(reference)
     out = {"count_ok": len(us) == len(rs), "order_ok": True, "dir_ok": True}
@@ -312,7 +321,9 @@ def ours_v2(strokes, target, reference):
         best_perm = max(permutations(range(n)), key=fit)
         perm_shape = float(np.mean([fwd[i, best_perm[i]] for i in range(n)]))
         # S-031: look-alike strokes (ニ's two lines) fit each other's shape, so also compare shape + layout.
-        if list(best_perm) != list(range(n)) and (perm_shape > in_order + 0.12 or fit(best_perm) > fit(range(n)) + 0.12):
+        # The two dakuten ticks may be drawn either way round (StrokeMatcher's `ticks`).
+        right = [tuple(range(n))] + ([tuple(range(n - 2)) + (n - 1, n - 2)] if dakuten_ticks(target) == 2 and n >= 3 else [])
+        if tuple(best_perm) not in right and (perm_shape > in_order + 0.12 or fit(best_perm) > max(fit(p) for p in right) + 0.12):
             out["order_ok"] = False
     per = []
     for i in range(n):

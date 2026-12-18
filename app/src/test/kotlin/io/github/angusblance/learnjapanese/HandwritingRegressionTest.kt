@@ -93,7 +93,7 @@ class HandwritingRegressionTest {
     }
     return samples.filter { it.id in read }.map { s ->
       val kana = Scripts.all.firstNotNullOf { sc -> sc.items.firstOrNull { it.char == s.target } }
-      s to DrawingJudge.judge(StrokeMatcher.match(s.strokes, allRef.getValue(s.target)), kana, read.getValue(s.id)).passed
+      s to DrawingJudge.judge(StrokeMatcher.match(s.strokes, allRef.getValue(s.target), kana.dakutenTicks), kana, read.getValue(s.id)).passed
     }
   }
 

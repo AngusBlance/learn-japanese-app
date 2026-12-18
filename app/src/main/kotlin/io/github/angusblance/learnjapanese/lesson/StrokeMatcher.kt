@@ -57,8 +57,8 @@ object StrokeMatcher {
   /**
    * How much better another stroke order must fit before the drawing is called out of order: in
    * shape alone, or in shape + [ORDER_LAYOUT_WEIGHT] × layout (for look-alike strokes, S-031).
-   * Correct drawings on the bench (natural and messy, 3,700) fit another order at most 0.097 better
-   * (two dakuten ticks), and wrong-order look-alike swaps at least 0.095, mostly over 0.15.
+   * Correct drawings on the bench (natural and messy, 1,880) fit another order at most 0.097 better
+   * (all voiced kana), and wrong-order look-alike swaps at least 0.095, mostly over 0.15.
    */
   private const val ORDER_MARGIN = 0.12f
   /** Weight of layout against shape when comparing stroke orders. */
@@ -69,7 +69,11 @@ object StrokeMatcher {
   private const val MIN_STROKE_FOR_DIRECTION = 0.07f
   private const val OFF_BELOW = 0.45f
 
-  fun match(user: List<Stroke>, reference: List<Stroke>): StrokeMatch {
+  /**
+   * [ticks]: how many strokes at the end are dakuten ticks ([io.github.angusblance.learnjapanese.data.Kana.dakutenTicks]).
+   * Their order isn't marked: the two ticks drawn right one first count as the right order.
+   */
+  fun match(user: List<Stroke>, reference: List<Stroke>, ticks: Int = 0): StrokeMatch {
     val u = charNorm(user.filter { it.isNotEmpty() })
     val r = charNorm(reference)
     if (u.isEmpty()) return StrokeMatch(0f, List(r.size) { 0f }, listOf("Nothing drawn yet"), countOk = false)
@@ -96,11 +100,13 @@ object StrokeMatcher {
       val rc = centres(r)
       fun fit(p: List<Int>) = (0 until n).map { fwd[it][p[it]] }.average().toFloat() + ORDER_LAYOUT_WEIGHT * layoutOf(uc, p.map { rc[it] })
       val inOrderList = (0 until n).toList()
+      // Right orders: as written, and with the two dakuten ticks either way round.
+      val rightOrders = if (ticks == 2 && n >= 3) listOf(inOrderList, inOrderList.dropLast(2) + listOf(n - 1, n - 2)) else listOf(inOrderList)
       val best = permutations(n).maxBy { fit(it) }
       val permShape = (0 until n).map { fwd[it][best[it]] }.average().toFloat()
       // Look-alike strokes (ニ's two lines, ミ, き's two across strokes) fit each other's shape equally
       // well, so shape alone can't see them swapped; where they sit (layout) can.
-      if (best != inOrderList && (permShape > inOrder + ORDER_MARGIN || fit(best) > fit(inOrderList) + ORDER_MARGIN)) orderOk = false
+      if (best !in rightOrders && (permShape > inOrder + ORDER_MARGIN || fit(best) > rightOrders.maxOf { fit(it) } + ORDER_MARGIN)) orderOk = false
     }
 
     val issues = mutableListOf<String>()

@@ -6,7 +6,13 @@ import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
 import io.github.angusblance.learnjapanese.lesson.DrawingJudge
 import io.github.angusblance.learnjapanese.lesson.StrokeMatcher
+import io.github.angusblance.learnjapanese.data.Pt
 import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,7 +50,7 @@ class WrongStrokeOrderTest {
 
   @Test fun `swapping two strokes of any perfect kana is called out as the wrong order`() {
     val missed = swaps.mapNotNull { (label, k, strokes) ->
-      val m = StrokeMatcher.match(strokes, reference.getValue(k.char))
+      val m = StrokeMatcher.match(strokes, reference.getValue(k.char), k.dakutenTicks)
       "$label ${(m.score * 100).toInt()}%".takeIf { m.orderOk }
     }
     assertTrue("${missed.size} of ${swaps.size} swaps not flagged:\n" + missed.joinToString("\n"), missed.isEmpty())
@@ -52,7 +58,7 @@ class WrongStrokeOrderTest {
 
   @Test fun `a perfect kana with two strokes swapped fails, even when ML Kit reads it right`() {
     swaps.forEach { (label, k, strokes) ->
-      val judged = DrawingJudge.judge(StrokeMatcher.match(strokes, reference.getValue(k.char)), k, listOf(k.char))
+      val judged = DrawingJudge.judge(StrokeMatcher.match(strokes, reference.getValue(k.char), k.dakutenTicks), k, listOf(k.char))
       assertFalse("$label passed at ${(judged.score * 100).toInt()}%", judged.passed)
       assertTrue("$label: ${judged.issues}", judged.issues.any { "wrong order" in it })
     }
@@ -64,5 +70,28 @@ class WrongStrokeOrderTest {
     val m = StrokeMatcher.match(ref.reversed(), ref)
     assertFalse(m.orderOk)
     assertFalse(DrawingJudge.judge(m, ni, listOf("ニ", "二")).passed)
+  }
+
+  /**
+   * The order of the two dakuten ticks isn't marked, so a natural or messy drawing with only its ticks
+   * swapped must not be called out of order. Review of S-031 found the shape + layout check flagged
+   * 3.3% of them (ぞ じ で び べ ビ ブ ベ ぐ づ) before the ticks were left out of it. Uses the bench's
+   * seed-7 drawings (tools/handwriting_bench), every が-style kana in both scripts.
+   */
+  @Test fun `swapping only the two dakuten ticks of a natural drawing is not called out of order`() {
+    val data = File("../tools/handwriting_bench/data")
+    val swapped = listOf("voiced_seed7.json", "katakana_seed7.json").flatMap { name ->
+      Json.parseToJsonElement(data.resolve(name).readText()).jsonObject.getValue("samples").jsonArray.map { it.jsonObject }
+        .filter { it.getValue("category").jsonPrimitive.content in setOf("natural", "messy") }
+        .mapNotNull { o ->
+          val k = drawable.firstOrNull { it.char == o.getValue("target").jsonPrimitive.content && marks(it) == 2 } ?: return@mapNotNull null
+          val strokes = o.getValue("strokes").jsonArray.map { s -> s.jsonArray.map { p -> p.jsonArray.let { Pt(it[0].jsonPrimitive.float, it[1].jsonPrimitive.float) } } }
+          val n = strokes.size
+          Triple(o.getValue("id").jsonPrimitive.content, k, strokes.toMutableList().apply { this[n - 2] = strokes[n - 1]; this[n - 1] = strokes[n - 2] })
+        }
+    }
+    val flagged = swapped.filter { (_, k, strokes) -> !StrokeMatcher.match(strokes, reference.getValue(k.char), ticks = k.dakutenTicks).orderOk }.map { it.first }
+    assertTrue("${swapped.size} drawings", swapped.size > 300)
+    assertTrue("${flagged.size} of ${swapped.size} called out of order: $flagged", flagged.isEmpty())
   }
 }
