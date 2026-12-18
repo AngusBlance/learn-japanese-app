@@ -226,7 +226,7 @@ fun TheoryQuizScreen(lessonId: String, onClose: () -> Unit, onNextLesson: ((Stri
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close quiz", tint = Garden.MossMuted) }
       val total = vm.total.coerceAtLeast(1)
       ScoreBar(if (vm.finished) 1f else vm.answered / total.toFloat(), Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
-      Text("${minOf(vm.answered + 1, total)} / $total", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
+      Text("${minOf(vm.answered + if (vm.feedback == null) 1 else 0, total)} / $total", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
       MuteButton(muted) { app.speaker.setMuted(!muted) }
     }
     val ask = vm.current
