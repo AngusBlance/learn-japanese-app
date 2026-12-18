@@ -9,7 +9,16 @@ Opus files in app/src/main/assets/voice/ with an index.json (text -> file) for V
   /data/android-dev/voicevox/linux-cpu-x64/run --host 127.0.0.1 --port 50021 &
   tools/make_voice_clips.py --speaker 13
 
-Clips are named by a hash of the text, so re-running only changes clips whose text changed.
+Clips are named by a hash of the text, so re-running only makes clips for new texts. After
+changing how clips are made, remake the ones affected with --only (VOICEVOX's output isn't
+byte-for-byte repeatable, so --force changes every file):
+
+  tools/make_voice_clips.py --speaker 13 --only "おはよう ございます" です
+
+Devoiced vowels: in です, ます, ひと, した… Japanese drops or whispers the u/i. VOICEVOX marks
+those (vowel "U"/"I") only when given the text as written; read as katakana it says them in full.
+Some phrase clips were made from katakana before the script learned to read them as written, and
+ended "-masu" with a full u (S-022, 2026-12-17). --list-devoiced prints every text with one.
 Needs ffmpeg with libopus.
 """
 import argparse
@@ -67,6 +76,27 @@ def reading(query: dict) -> str:
     return "".join(m["text"] for p in query["accent_phrases"] for m in p["moras"])
 
 
+# Words where VOICEVOX's own timing or pitch sounds wrong, fixed by hand (S-022). "accent": the
+# mora the pitch falls after (1-based); "vowel_lengths": seconds per mora, before --speed.
+OVERRIDES = {
+    # VOICEVOX gave 0.05 s, 0.41 s, 0.33 s: a stretched second い with a dip before え that the
+    # owner heard as a robotic pause (2026-12-17). Even lengths and the standard low-high-low pitch.
+    "いいえ": {"accent": 2, "vowel_lengths": [0.12, 0.14, 0.22]},
+}
+
+
+def apply_override(engine: str, speaker: int, text: str, q: dict) -> None:
+    fix = OVERRIDES.get(text)
+    if not fix:
+        return
+    if "accent" in fix:
+        q["accent_phrases"][0]["accent"] = fix["accent"]
+        q["accent_phrases"] = json.loads(post(engine, "/mora_data", {"speaker": speaker}, json.dumps(q["accent_phrases"]).encode()))
+    moras = [m for p in q["accent_phrases"] for m in p["moras"]]
+    for m, length in zip(moras, fix.get("vowel_lengths", []), strict=False):
+        m["vowel_length"] = length
+
+
 def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
     """An audio query that says exactly the kana written. Kanji-free text can be read differently
     from how it's written (は as a particle "wa", for one); if so, ask again with the katakana,
@@ -93,19 +123,30 @@ def main() -> None:
     ap.add_argument("--speed", type=float, default=0.9, help="a little slower than normal, for learners")
     ap.add_argument("--bitrate", default="32k")
     ap.add_argument("--force", action="store_true", help="remake clips that already exist")
+    ap.add_argument("--only", nargs="+", default=[], metavar="TEXT", help="remake just these texts")
+    ap.add_argument("--list-devoiced", action="store_true", help="print the texts with a devoiced vowel and stop")
     args = ap.parse_args()
 
     texts = json.loads(TEXTS.read_text())
+    if unknown := [t for t in args.only if t not in texts]:
+        raise SystemExit(f"not in {TEXTS.name}: {unknown}")
+    if args.list_devoiced:
+        for text in texts:
+            q, _ = query_for(args.engine, args.speaker, text)
+            if any(m["vowel"] in "AIUEO" for p in q["accent_phrases"] for m in p["moras"]):
+                print(text)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     index, notes = {}, []
     for text in texts:
         name = hashlib.sha1(text.encode()).hexdigest()[:10] + ".ogg"
         index[text] = name
-        if (OUT / name).exists() and not args.force:
+        if (OUT / name).exists() and not args.force and text not in args.only:
             continue
         q, how = query_for(args.engine, args.speaker, text)
         if how != "as written":
             notes.append(f"{text}: {how}")
+        apply_override(args.engine, args.speaker, text, q)
         q["speedScale"] = args.speed
         q["prePhonemeLength"] = 0.05
         q["postPhonemeLength"] = 0.1

@@ -5,6 +5,7 @@ Usage (with the app open on the Kana tab, Android tools on PATH):
   tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--perfect] [--choose=z,d,ky]
 
 --katakana switches the Kana tab to カタカナ first (--hiragana switches back).
+--review starts the daily review (the "N to review today" line, S-010) instead of Auto practice.
 --choose picks whole rows by their row letter (e.g. "z" for ざ…, "ky" for きゃ…) with
 Choose kana instead of starting Auto practice.
 
@@ -132,7 +133,12 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
                 sys.exit(f"{name!r} not in the script menu")
             time.sleep(1)
     start = find(dump(), "Auto practice")
-    if start and rows:
+    review = next((xy for xy, _, t in dump() if t.endswith("to review today")), None)
+    if "--review" in sys.argv and not review:
+        sys.exit("nothing to review today")
+    if start and "--review" in sys.argv:
+        tap(review)
+    elif start and rows:
         choose(rows)
     elif start:  # otherwise carry on with the lesson already open
         tap(start)
@@ -140,7 +146,7 @@ def play(shots: Path, sessions: int, reverse_second: bool, perfect: bool = False
     for _ in range(sessions * 400):  # each exercise takes ~2 steps (answer + Continue)
         els = dump()
         labels = [t for _, _, t in els]
-        if "Session done" in labels:
+        if "Session done" in labels or "Review done" in labels:
             shot("summary")
             log.append("summary")
             sessions -= 1

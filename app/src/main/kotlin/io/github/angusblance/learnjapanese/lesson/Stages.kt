@@ -76,6 +76,8 @@ data class LessonOptions(
   val script: ScriptId = ScriptId.HIRAGANA,
   val types: Set<Stage> = Stage.entries.toSet(),
   val run: RunLength? = null,
+  /** The daily review (S-010): the cards due today instead of a normal lesson. Default false, so older saved state loads. */
+  val review: Boolean = false,
 ) {
   val custom: Boolean get() = types != Stage.entries.toSet()
 
