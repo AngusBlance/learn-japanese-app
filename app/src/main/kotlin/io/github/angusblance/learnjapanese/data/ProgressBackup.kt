@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * A progress file the learner saves and restores from the Progress tab (S-017): every kana's
- * progress plus the lesson settings, as one JSON file they keep wherever they like.
+ * progress plus the lesson settings and the day log, as one JSON file they keep wherever they like.
  */
 @Serializable
 data class ProgressBackup(
@@ -16,6 +16,8 @@ data class ProgressBackup(
   val kana: Map<String, KanaProgress> = emptyMap(),
   /** Lesson settings by name, as strings (see LearnJapaneseApp.settingsSnapshot). */
   val settings: Map<String, String> = emptyMap(),
+  /** Answers per local day (epoch day → count) for the streak (S-009). Older backups have none. */
+  val days: Map<Long, Int> = emptyMap(),
 ) {
   companion object {
     const val APP = "learn-japanese"

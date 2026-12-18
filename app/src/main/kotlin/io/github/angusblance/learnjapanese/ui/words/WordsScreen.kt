@@ -36,10 +36,15 @@ import io.github.angusblance.learnjapanese.data.Phrase
 import io.github.angusblance.learnjapanese.data.WordBook
 import io.github.angusblance.learnjapanese.data.WordSection
 import io.github.angusblance.learnjapanese.lesson.PhraseLesson
+import io.github.angusblance.learnjapanese.lesson.Review
+import io.github.angusblance.learnjapanese.ui.ReviewRow
+import io.github.angusblance.learnjapanese.ui.rememberResumedNow
+import androidx.compose.runtime.remember
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
+import io.github.angusblance.learnjapanese.ui.theory.TheoryCard
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 /** % known for a whole section: the average of its phrases. */
@@ -48,14 +53,24 @@ fun WordSection.known(progress: Map<String, KanaProgress>): Float =
 
 /** The Words tab (S-007): the book's sections, each with Read and Practise. */
 @Composable
-fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit) {
+fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit, onReview: () -> Unit = {}, onTheory: (String) -> Unit = {}) {
   val app = LocalContext.current.app
   val progress by app.progress.progress.collectAsStateWithLifecycle()
+  val now = rememberResumedNow()
+  val available by app.speaker.available.collectAsStateWithLifecycle()
+  val muted by app.speaker.muted.collectAsStateWithLifecycle()
+  val phrases = WordBook.sections.flatMap { it.phrases }
+  val started = phrases.any { progress[it.key]?.isNew == false }
+  val due = remember(progress, now, available, muted) {
+    Review.phraseCards(phrases, { progress[it] ?: KanaProgress() }, available && !muted, Review.endOfDay(now), now).size
+  }
   Column(
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 20.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     Text("Words", style = MaterialTheme.typography.headlineLarge)
+    // S-010: the phrases due today across every section; hidden until a phrase is started.
+    if (started) ReviewRow(due, onReview)
     WordBook.sections.forEach { section ->
       val known = section.known(progress)
       Column(
@@ -74,6 +89,9 @@ fun WordsScreen(onRead: (String) -> Unit, onPractise: (String) -> Unit) {
         }
       }
     }
+    val canSpeak by app.speaker.available.collectAsStateWithLifecycle()
+    val muted by app.speaker.muted.collectAsStateWithLifecycle()
+    TheoryCard(progress, canSpeak && !muted, onTheory)
     Text("More sections come as you send pages from your book.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
   }
 }

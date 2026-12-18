@@ -57,6 +57,9 @@ import io.github.angusblance.learnjapanese.data.KanaScript
 import io.github.angusblance.learnjapanese.data.ScriptId
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
+import io.github.angusblance.learnjapanese.lesson.Review
+import io.github.angusblance.learnjapanese.ui.ReviewRow
+import io.github.angusblance.learnjapanese.ui.rememberResumedNow
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
@@ -104,6 +107,7 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
         if (voice == Speaker.Voice.READY) MuteButton(muted) { app.speaker.setMuted(!muted) }
       }
       if (voice == Speaker.Voice.MISSING) NoVoiceNote()
+      if (!selecting) KanaReview(script, progress) { onStartLesson(emptyList(), LessonOptions(length, false, script.id, review = true)) }
       Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (selecting) {
           SecondaryButton("Cancel", { selecting = false; selected = emptyList() }, Modifier.weight(1f).fillMaxHeight())
@@ -308,4 +312,19 @@ private fun openVoiceSettings(context: Context) {
   for (intent in tries) {
     try { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: ActivityNotFoundException) { }
   }
+}
+
+/** The daily review line (S-010): this script's cards due today; hidden until a kana is started. */
+@Composable
+private fun KanaReview(script: KanaScript, progress: Map<String, KanaProgress>, onStart: () -> Unit) {
+  if (script.items.all { progress[it.char]?.isNew != false }) return
+  val app = LocalContext.current.app
+  val now = rememberResumedNow()
+  val available by app.speaker.available.collectAsStateWithLifecycle()
+  val muted by app.speaker.muted.collectAsStateWithLifecycle()
+  val listening = available && !muted
+  val due = remember(script, progress, now, listening) {
+    Review.kanaCards(script.items, { progress[it] ?: KanaProgress() }, listening, Review.endOfDay(now), now).size
+  }
+  ReviewRow(due, onStart)
 }

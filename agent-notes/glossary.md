@@ -35,6 +35,8 @@
 | card | One kana in one skill, e.g. か · Writing (S-028). Auto picks cards; the card's skill is the question type |
 | card weight | How likely a card is to be asked: weakness² plus an overdue term once it has rested longer than it earned (`CardWeights`). A kana's weight is the sum of its cards' |
 | rest | How long a card can go unasked before it's overdue: 15^score days (1 day at 0%, ~9 at 80%, 15 at 100%) |
+| due (today) | A card whose rest has run out (or will before midnight): `Review.dueAt` = last asked + rest. Never-tried cards are new, not due (S-010) |
+| review | The daily review (S-010): a lesson of only the cards due today, most overdue first, from the "N to review today" line on the Kana and Words tabs |
 | working set | The ~5 kana a Mixed lesson is working on right now (`WorkingSet`); they leave once settled (2 right in a row) and others join |
 | learning steps | A new or missed kana comes back after 2, then 4 questions, and a missed one once more about 8 later |
 | check-up | A quick question early in a lesson on a kana not asked for 7+ days, or a skill never tried; wrong and it joins the working set |
