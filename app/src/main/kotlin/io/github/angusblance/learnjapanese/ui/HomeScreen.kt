@@ -36,7 +36,7 @@ enum class Tab(val glyph: String, val label: String) {
 }
 
 @Composable
-fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}) {
+fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}, onOpenTheory: (String) -> Unit = {}) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   val app = LocalContext.current.app
   var script by rememberSaveable { mutableStateOf(app.script) }
@@ -65,7 +65,7 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords
         Tab.KANA -> key(script) {
           KanaScreen(Scripts[script], onScriptChange = { script = it; app.script = it }, onStartLesson = onStartLesson)
         }
-        Tab.WORDS -> WordsScreen(onRead = onReadWords, onPractise = onPractiseWords, onReview = onReviewWords)
+        Tab.WORDS -> WordsScreen(onRead = onReadWords, onPractise = onPractiseWords, onReview = onReviewWords, onTheory = onOpenTheory)
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
         Tab.PROGRESS -> ProgressScreen(onRestored = { script = app.script }, onStartLesson = onStartLesson)
       }
