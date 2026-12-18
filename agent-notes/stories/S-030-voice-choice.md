@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
-| **Branch** | `feat/voice-choice` (from `fix/devoiced-masu`, PR #15, so the PR contains #15 too) |
+| **Status** | round 1 shipped (voices live in v0.1.78); **Round 2 open: replace the woman's voice 九州そら — see "Round 2" below** |
+| **Branch** | round 1: `feat/voice-choice` (merged, PR #19); round 2: `feat/voice-swap-sora` (from `main`), TBD |
 | **PR** | [#19](https://github.com/AngusBlance/learn-japanese-app/pull/19) (contains #15) |
 | **Related** | S-022 (bundled VOICEVOX clips, "No sound on a Samsung tablet", PR #12), S-029 (silent mode / mute), S-007 (Words: phrases have clips too) |
 
@@ -126,3 +126,53 @@ Done looks like:
   - Size: clips 405 + 523 + 320 KB; debug APK 50.3 MB (about +0.85 MB).
 - 2026-12-18 (review of PR #19): 九州そら was still ~22% slower and 玄野武宏 ~13% faster than 青山龍星, so speeds are now measured on the finished clips (1.3 / 0.75, see Decisions; clips 417 + 366 KB). Picking a voice card no longer plays while muted (`Speaker.speakSample`). Tests: every voice's clips come from its own folder and differ, `VoiceChoice` and the script's `VOICES` name the same speakers, the kana sheet shows `VoiceChoice.CREDITS`, the voice round-trips through a backup (`VoiceChoice.SETTING`, `fromSettings`).
 - 2026-12-18, owner: "want to have a settings tab, or my profile with a settings in it that you can choose the voices in it for now. Progress could also be my profile." The voice choice moves to a new Profile tab's Settings section in a follow-up PR on top of this one (S-032); it stays in the Customise sheet here.
+- 2026-12-18 (round 2): owner — "my fiance says the female voice is a fetish voice, change it". 九州そら is breathy/sultry; replacing it. Sent four neutral-women samples (四国めたん / 春日部つむぎ / 雨晴はう / 冥鳴ひまり) as MP3 for the fiancé to pick. Not started — waiting on the pick. See Round 2 below.
+
+## Round 2: replace the woman's voice (九州そら)
+
+**Goal.** The owner, 2026-12-18: "my fiance says the female voice is a fetish voice, change it". Replace 九州そら (the shipped woman's voice, `sora`, style 16) with a clean, neutral woman's voice. 九州そら is notably breathy/sultry (the same breathiness that made its vowels drop out and needed the S-022 compressor fix), which is why it reads that way.
+
+**Done looks like:**
+- The woman's voice option is a clear, neutral voice the owner + fiancé approve — not breathy/sultry.
+- 青山龍星 (man) and 玄野武宏 (lively) are unchanged.
+- The `sora` folder is gone; the new voice has clips for every text; the voice picker + credits show the new name.
+- Anyone who had the woman's voice selected still gets *a* woman's voice (migrate the saved `voice` id, or fall back cleanly).
+
+**Candidates (samples sent to the owner 2026-12-18, as MP3):** avoiding every breathy/sultry/sweet style (no セクシー/あまあま/ささやき). Each says あいうえお / みず / はな / ありがとうございます:
+- 1 · 四国めたん ノーマル (style 2) — standard, popular, slightly bright/young.
+- 2 · 春日部つむぎ ノーマル (style 8) — bright, friendly.
+- 3 · 雨晴はう ノーマル (style 10) — gentle, soft.
+- 4 · 冥鳴ひまり ノーマル (style 14) — calm, even, more grown-up.
+- (冥鳴ひまり and 春日部つむぎ were already licence-cleared in round 1's terms list; 四国めたん and 雨晴はう need their `policy` re-checked before shipping — see below.)
+
+**Open question (R2).** Which voice replaces 九州そら? `(answer: pending — samples with the owner/fiancé 2026-12-18)` *Recommendation:* 4 (冥鳴ひまり, calm/clear) or 1 (四国めたん, standard).
+
+**Licence note.** Round 1 flagged 四国めたん as a "teen voice" to avoid on *sound*, not licence — if the fiancé picks it, re-read its `policy` (`GET /speaker_info`) and the linked terms page, and 雨晴はう's too, before shipping. 冥鳴ひまり and 春日部つむぎ already have the simple "credit → commercial/non-commercial OK" terms.
+
+**Plan (once picked):**
+- `tools/make_voice_clips.py` `VOICES`: replace the `"sora": (16, 1.0)` entry with the new voice's folder + style id; re-measure its pace against 青山龍星 (round 1 found 九州そら 34% slower at 1.0 — set the new speed so all voices come out about the same length, see the 2026-12-18 pace Decision).
+- Regenerate: `tools/make_voice_clips.py --voice <new> --force`; delete `assets/voice/sora/`.
+- `data/VoiceClips.kt` `VoiceChoice`: rename the SORA entry (id/folder, `label`, `credit`, `fromId`); update `CREDITS` and the kana-sheet credit line.
+- Migration: map a saved `voice = "sora"` to the new id in `restoreSettings` / `fromSettings` so existing selections don't break (unknown ids already fall back to 青山龍星 — decide whether a former Sora user should land on the new woman's voice instead).
+- `VoiceClipsTest` + `check_voice_clips.py` cover the new voice; `SoundAlikeTest` too.
+- Docs: this story, `CLAUDE.md` (voice names), S-022 notes if the credit string changes.
+- Ship like the S-022 voice fix: branch → PR → CI green (incl. the clip check) → owner/fiancé approve on the preview → merge → new main release.
+
+**Checklist (R2):**
+- [ ] Owner/fiancé pick the replacement voice from the samples
+- [ ] Re-check the chosen voice's licence `policy` + linked terms page
+- [ ] `VOICES` + regenerate clips at a matched pace; drop `assets/voice/sora/`
+- [ ] `VoiceChoice` renamed; credits updated; saved `voice="sora"` migrates cleanly (test)
+- [ ] `VoiceClipsTest`, `check_voice_clips.py`, `SoundAlikeTest` green; `testDebugUnitTest` + lint pass
+- [ ] Emulator: pick the woman's voice, confirm clips load from the new folder; font scale 1.3 / density 480
+- [ ] PR; CI green; owner/fiancé approve the sound on the preview APK
+
+### Sign-off — Round 2 (do not remove)
+
+- [ ] Everything in the R2 checklist is ticked, tests + lint pass
+- [ ] CI green on the R2 PR
+- [ ] Nothing outside *Scope* changed (`git diff --stat`)
+- [ ] Branch pushed and PR open, **not merged**
+- [ ] Owner/fiancé confirmed the new voice sounds right on the preview
+- [ ] **Owner signed off** in their own words: "..." (date)
+- [ ] Merged only after the line above is ticked

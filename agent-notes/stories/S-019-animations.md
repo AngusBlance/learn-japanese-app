@@ -34,6 +34,14 @@ Done looks like:
 - **Lesson complete:** the summary screen staggers in each kana's before → after score. Petals fall, and there's a "kana levelled up" moment for any kana that crossed 80%.
 - **Kana grid:** after a lesson, tiles that improved briefly glow as their bar fills.
 
+**Big "well done" moments (owner, 2026-12-18 — the Duolingo / Polymarket idea):**
+- A proper, playful **character celebration** at genuinely good moments: a little mascot (owner's example: a bird) flies up, smiles, gives a thumbs up — a "big congratulations" — and/or **confetti** bursts (owner's example: Polymarket's confetti when you win).
+- **The key constraint, in the owner's words: don't do it constantly or it's "in the way and annoying" — only at "good points."** So this is reserved for real milestones, not ordinary right answers:
+  - clearing a Stage, finishing a lesson, a kana crossing 80% (levelled up), a long typing/reading streak, finishing a table, a daily-goal/streak hit.
+  - Ordinary right answers keep the *subtle* pop/haptic only (see Answering above). Confetti/mascot must feel earned and rare.
+- Needs a reusable mascot asset (a simple character with a few poses: idle, cheer, thumbs-up) and a confetti particle composable. Keep it skippable (respects "Remove animations") and never blocks "Continue".
+- Decide a frequency cap so even milestones don't fire too often (e.g. at most one big celebration per lesson, or a cooldown) — see open question 1.
+
 **Touch (everything you touch):**
 - Every button and tile presses down slightly (scale ~0.96) with a soft ripple in the theme colour.
 - Pills (Mixed/Stages, 10/20/30/50) slide their selected background between options.
@@ -70,7 +78,7 @@ Done looks like:
 
 ## Open questions
 
-1. **How much celebration?** Subtle (pops and slides only) or playful (petals, stamps, level-up banners)? *Recommendation:* subtle by default for every answer; playful for milestones only (stage cleared, lesson done, kana levelled up). (answer: pending)
+1. **How much celebration, and how often?** Subtle (pops and slides only) or playful (petals, stamps, level-up banners, **mascot + confetti**)? And how rare should the big ones be? *Recommendation:* subtle for every answer; the big playful celebrations (mascot cheer, confetti) for milestones only (stage cleared, lesson done, kana levelled up, streak/goal) with a frequency cap (e.g. ≤1 per lesson or a cooldown) so they stay earned — the owner was explicit they must not be constant or annoying. (answer: pending — owner leaning playful-but-rare, 2026-12-18)
 2. **Haptics on every answer?** *Recommendation:* yes, light ticks, with an off switch later if it's annoying. (answer: pending)
 3. **Sound effects** (a soft chime for right answers)? *Recommendation:* not now; it competes with the Japanese TTS. Maybe later as an option. (answer: pending)
 
@@ -81,6 +89,7 @@ Done looks like:
 - [ ] Right/wrong animations + haptics for every exercise type; feedback panel slides in
 - [ ] Animated progress bars (with S-015's thicker bars); Stages points count up/down
 - [ ] Stage cleared and lesson complete celebrations; levelled-up kana
+- [ ] Big "well done" moments (mascot cheer + confetti) at milestones only, with a frequency cap so they're not constant (owner, 2026-12-18); reusable mascot asset + confetti composable
 - [ ] Drawing: stroke-order replay on Check; pass stamp
 - [ ] Screen transitions (Navigation 3 transition specs)
 - [ ] Respect "Remove animations"; no extra delay before Continue (checked with the lesson bot's timing)
@@ -99,3 +108,4 @@ Done looks like:
 ## Context log
 
 - 2026-12-15: Story written at the owner's request, while S-006/S-018 were being built.
+- 2026-12-18: Owner added the big-celebration idea (verbatim): "Did we do a animation type story? Like a having stuff kind of like Julengo [Duolingo] if you get a question right? It's like a bibbing congratulations. Bird flies up, smiles, gives you those thumbs up and shit. Stuff like that or like polymarkets. You give them money and you get like confetti and shit. Something like that could be good, but don't like constantly do it. So it's like in the way and annoying. Do it at like good points to do it at make this a story. Or add to an already existing story if we've if this is a story already." Added to the "Big well done moments" ideas + open question 1: playful mascot/confetti, but milestones only and capped so it's never annoying. Still backlog, not started.
