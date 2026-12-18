@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * A progress file the learner saves and restores from the Progress tab (S-017): every kana's
+ * A progress file the learner saves and restores from Settings on the Profile tab (S-017, S-032): every kana's
  * progress plus the lesson settings and the day log, as one JSON file they keep wherever they like.
  */
 @Serializable

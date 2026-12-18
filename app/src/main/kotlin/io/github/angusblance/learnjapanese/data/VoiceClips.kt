@@ -27,7 +27,7 @@ enum class VoiceChoice(val id: String, val label: String, val speaker: String, v
     /** The saved or backed-up id; anything missing or unknown is [DEFAULT]. */
     fun fromId(id: String?): VoiceChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
 
-    /** What the ▶ next to each voice in the Customise sheet says. */
+    /** What the ▶ next to each voice in Settings (Profile tab) says. */
     const val SAMPLE = "こんにちは"
 
     /** Shown with the other credits: every bundled voice's terms require its credit. */

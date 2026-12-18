@@ -1,7 +1,5 @@
 package io.github.angusblance.learnjapanese.ui.progress
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,87 +21,54 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.angusblance.learnjapanese.R
 import io.github.angusblance.learnjapanese.Tuning
 import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Counts
 import io.github.angusblance.learnjapanese.data.Kana
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaScript
-import io.github.angusblance.learnjapanese.data.ProgressBackup
 import io.github.angusblance.learnjapanese.data.ProgressSummary
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
-import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
- * The Progress tab (S-009): streak and the last week, kana known per script, skill strengths, the
- * weakest kana to work on, Words; then "Back up progress" / "Restore progress" (S-017): one JSON
- * file with every kana's progress, the day log and the lesson settings, saved wherever the learner picks.
- * The sums are in [ProgressSummary].
+ * The progress half of the Profile tab (S-009, S-032): streak and the last week, kana known per
+ * script, skill strengths, the weakest kana to work on, Words. The header's "Settings" button opens
+ * the settings page ([onOpenSettings]). The sums are in [ProgressSummary].
  */
 @Composable
-fun ProgressScreen(onRestored: () -> Unit, onStartLesson: (List<String>, LessonOptions) -> Unit = { _, _ -> }) {
-  val context = LocalContext.current
-  val app = context.app
-  val scope = rememberCoroutineScope()
-  var status by remember { mutableStateOf<String?>(null) }
-  var pending by remember { mutableStateOf<ProgressBackup?>(null) }
-
-  val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-    if (uri == null) return@rememberLauncherForActivityResult
-    val backup = ProgressBackup(kana = app.progress.progress.value, settings = app.settingsSnapshot(), days = app.progress.days.value)
-    scope.launch {
-      status = runCatching {
-        withContext(Dispatchers.IO) {
-          context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(ProgressBackup.encode(backup).toByteArray()) }
-        }
-      }.fold({ "Saved ${backup.kana.size} kana." }, { "Couldn't save the file." })
-    }
-  }
-  val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-    if (uri == null) return@rememberLauncherForActivityResult
-    scope.launch {
-      val text = runCatching {
-        withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() } }
-      }.getOrNull()
-      val backup = text?.let(ProgressBackup::decode)
-      if (backup == null) status = "That file isn't a Learn Japanese progress backup." else pending = backup
-    }
-  }
-
+fun ProgressScreen(onOpenSettings: () -> Unit, onStartLesson: (List<String>, LessonOptions) -> Unit = { _, _ -> }) {
+  val app = LocalContext.current.app
   val progress by app.progress.progress.collectAsStateWithLifecycle()
   val days by app.progress.days.collectAsStateWithLifecycle()
   var scriptId by rememberSaveable { mutableStateOf(app.script) }
@@ -113,7 +78,10 @@ fun ProgressScreen(onRestored: () -> Unit, onStartLesson: (List<String>, LessonO
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
-    Text("Progress", style = MaterialTheme.typography.headlineLarge)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Text("Profile", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+      SettingsButton(onOpenSettings)
+    }
     StreakCard(progress, days)
     KanaCard(progress)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -132,41 +100,21 @@ fun ProgressScreen(onRestored: () -> Unit, onStartLesson: (List<String>, LessonO
     SkillsCard(script, progress)
     WeakestCard(script, progress, onStartLesson)
     WordsCard(progress)
-    Column(
-      Modifier.fillMaxWidth().background(Garden.Card, RoundedCornerShape(24.dp)).padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Text("Back up your progress", style = MaterialTheme.typography.titleMedium)
-      Text(
-        "Save your progress and lesson settings to a file, in Downloads or Google Drive. " +
-          "If you ever reinstall the app or change phones, restore it from that file.",
-        style = MaterialTheme.typography.bodyMedium, color = Garden.MossMuted,
-      )
-      PrimaryButton("Back up progress", onClick = { save.launch("learn-japanese-progress-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.json") }, Modifier.fillMaxWidth())
-      SecondaryButton("Restore from a file", onClick = { open.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
-      status?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Garden.Matcha) }
-      Text("Updating the app never needs a backup: open the new APK and tap Update.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
-    }
   }
+}
 
-  pending?.let { backup ->
-    AlertDialog(
-      onDismissRequest = { pending = null },
-      title = { Text("Restore this backup?") },
-      text = { Text("It has progress for ${backup.kana.size} kana. It replaces the progress on this phone.") },
-      confirmButton = {
-        TextButton(onClick = {
-          app.progress.replaceAll(backup.kana, backup.days)
-          app.restoreSettings(backup.settings)
-          pending = null
-          status = "Restored ${backup.kana.size} kana."
-          scriptId = app.script
-          onRestored()
-        }) { Text("Restore") }
-      },
-      dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancel") } },
-      containerColor = Garden.Rice,
-    )
+/** Opens Settings (voice, sound, back up): a pill like the Kana screen's script picker, at the top so it's never far. */
+@Composable
+private fun SettingsButton(onClick: () -> Unit) {
+  Row(
+    Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(Garden.Card)
+      .clickable(onClickLabel = "Open settings", onClick = onClick)
+      .padding(horizontal = 14.dp, vertical = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Icon(painterResource(R.drawable.ic_settings), contentDescription = null, tint = Garden.Matcha, modifier = Modifier.size(20.dp))
+    Text("Settings", style = MaterialTheme.typography.titleMedium, color = Garden.Moss, maxLines = 1)
   }
 }
 

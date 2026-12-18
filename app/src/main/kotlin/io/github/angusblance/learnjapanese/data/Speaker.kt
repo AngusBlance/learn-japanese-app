@@ -121,7 +121,7 @@ class Speaker(
     saveVoice(choice)
   }
 
-  /** Says [VoiceChoice.SAMPLE] in [choice]'s voice (the ▶ by each voice in the Customise sheet). */
+  /** Says [VoiceChoice.SAMPLE] in [choice]'s voice (the ▶ by each voice in Settings, on the Profile tab). */
   fun playSample(choice: VoiceChoice) {
     stopAll()
     clipsFor(choice).pathFor(VoiceChoice.SAMPLE)?.let(::playClip)
