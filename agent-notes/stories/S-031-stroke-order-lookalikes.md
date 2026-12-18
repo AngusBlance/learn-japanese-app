@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | awaiting sign-off |
 | **Branch** | `fix/stroke-order-lookalikes` (from `main`) |
-| **PR** | see `gh pr list --head fix/stroke-order-lookalikes` |
+| **PR** | #18 (open, not merged) |
 | **Related** | S-002 (drawing scoring), S-013 (marking v2), S-022 (bug list entry "Known, not fixed: StrokeMatcher misses some wrong stroke orders"), research `agent-notes/research/handwriting-marking.md` |
 
 ## Goal
@@ -71,8 +71,8 @@ Done looks like:
 
 - [ ] Everything above is ticked, and the whole test suite and lint pass
 - [ ] CI is green on the PR, including every other platform's jobs
-- [ ] Nothing outside *Scope* changed (checked with `git diff --stat`)
-- [ ] Branch pushed and PR open, **not merged**
+- [x] Nothing outside *Scope* changed (checked with `git diff --stat`; plus the bot's `--swap` flag and a CLAUDE.md line)
+- [x] Branch pushed and PR open, **not merged** (#18)
 - [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
