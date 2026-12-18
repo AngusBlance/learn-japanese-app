@@ -172,7 +172,7 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
       runLength = runLength, onRunLengthChange = { runLength = it; app.runLength = it },
       length = length, onLengthChange = { length = it; app.sessionLength = it },
       types = types, onTypesChange = { types = it; app.lessonTypes = it },
-      voice = voiceChoice, onVoiceChange = { app.speaker.setVoice(it); app.speaker.playSample(it) }, onSample = app.speaker::playSample,
+      voice = voiceChoice, onVoiceChange = { app.speaker.setVoice(it); app.speaker.speakSample(it) }, onSample = app.speaker::playSample,
       onDismiss = { editingSettings = false },
     )
   }

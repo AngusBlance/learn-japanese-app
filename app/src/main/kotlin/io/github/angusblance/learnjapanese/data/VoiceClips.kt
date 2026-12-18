@@ -24,8 +24,14 @@ enum class VoiceChoice(val id: String, val label: String, val speaker: String, v
   companion object {
     val DEFAULT = RYUSEI
 
-    /** The saved or backed-up id; anything missing or unknown is [DEFAULT]. */
+    /** The saved id; anything missing or unknown is [DEFAULT]. */
     fun fromId(id: String?): VoiceChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
+
+    /** The key in the settings prefs and in a backup's settings. */
+    const val SETTING = "voice"
+
+    /** A backup's voice, or null (missing or unknown) to keep the one in use. */
+    fun fromSettings(settings: Map<String, String>): VoiceChoice? = settings[SETTING]?.let { id -> entries.firstOrNull { it.id == id } }
 
     /** What the ▶ next to each voice in the Customise sheet says. */
     const val SAMPLE = "こんにちは"

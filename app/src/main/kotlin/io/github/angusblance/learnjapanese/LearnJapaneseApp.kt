@@ -31,7 +31,7 @@ class LearnJapaneseApp : Application() {
     Speaker(
       this, prefs.getBoolean("muted", false), saveMuted = { m -> prefs.edit { putBoolean("muted", m) } },
       // S-030: whose voice the clips are in; 青山龍星 unless the learner picked another.
-      voiceAtStart = VoiceChoice.fromId(prefs.getString("voice", null)), saveVoice = { v -> prefs.edit { putString("voice", v.id) } },
+      voiceAtStart = VoiceChoice.fromId(prefs.getString(VoiceChoice.SETTING, null)), saveVoice = { v -> prefs.edit { putString(VoiceChoice.SETTING, v.id) } },
     )
   }
   /** ML Kit handwriting reader for drawing exercises; its model starts downloading at launch. */
@@ -88,7 +88,7 @@ class LearnJapaneseApp : Application() {
     "readingRun" to readingRun.toString(),
     "runLength" to runLength.code,
     "muted" to speaker.muted.value.toString(),
-    "voice" to speaker.choice.value.id,
+    VoiceChoice.SETTING to speaker.choice.value.id,
   )
 
   /** Applies settings from a backup; unknown or unreadable values are skipped. */
@@ -101,7 +101,7 @@ class LearnJapaneseApp : Application() {
     settings["readingRun"]?.toBooleanStrictOrNull()?.let { readingRun = it }
     RunLength.parse(settings["runLength"])?.let { runLength = it }
     settings["muted"]?.toBooleanStrictOrNull()?.let { speaker.setMuted(it) }
-    settings["voice"]?.let { id -> VoiceChoice.entries.firstOrNull { it.id == id } }?.let { speaker.setVoice(it) }
+    VoiceChoice.fromSettings(settings)?.let { speaker.setVoice(it) }
   }
 
   /** Correct strokes for every drawable kana of the scripts the app shows, keyed by character. */
