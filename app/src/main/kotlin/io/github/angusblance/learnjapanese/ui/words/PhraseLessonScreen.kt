@@ -68,11 +68,11 @@ import io.github.angusblance.learnjapanese.ui.lesson.OptionState
 import io.github.angusblance.learnjapanese.ui.lesson.PromptHeader
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
-/** A Words practice lesson (S-007). */
+/** A Words practice lesson (S-007), or with [review] the Words review of every section (S-010). */
 @Composable
-fun PhraseLessonScreen(sectionId: String, length: Int, onClose: () -> Unit, onRestart: () -> Unit) {
+fun PhraseLessonScreen(sectionId: String, length: Int, onClose: () -> Unit, onRestart: () -> Unit, review: Boolean = false) {
   val app = LocalContext.current.app
-  val vm = viewModel { PhraseLessonViewModel(app.progress, sectionId, length, app.speaker.listening, listeningNow = { app.speaker.listening }) }
+  val vm = viewModel { PhraseLessonViewModel(app.progress, sectionId, length, app.speaker.listening, listeningNow = { app.speaker.listening }, review = review) }
   val muted by app.speaker.muted.collectAsStateWithLifecycle()
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,7 +234,7 @@ private fun Summary(vm: PhraseLessonViewModel, onClose: () -> Unit, onRestart: (
       Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(Garden.Card).padding(24.dp).verticalScroll(rememberScrollState()),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Text("Session done", style = MaterialTheme.typography.headlineMedium)
+      Text(if (vm.reviewing) "Review done" else "Session done", style = MaterialTheme.typography.headlineMedium)
       Text("${vm.correctCount} of ${vm.answeredCount} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
       vm.asked.forEach { ph ->
         val before = vm.before[ph.id] ?: 0f
