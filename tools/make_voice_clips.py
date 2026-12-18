@@ -188,9 +188,14 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
             subprocess.run([
                 "ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name,
                 # trim silence at both ends, then even the loudness so every clip plays at one level
+                # trim the silence; even out the energy within the clip so a breathy or quiet vowel
+                # (九州そら reduces い/う and vowels after a nasal, so a lone み sounded like "i" and
+                # む like "mu-", S-022) stays as loud as the consonant; then even the loudness across clips
                 "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
                        "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
-                       "apad=pad_dur=0.08,loudnorm=I=-18:TP=-2:LRA=7",
+                       "apad=pad_dur=0.08,"
+                       "acompressor=threshold=-24dB:ratio=4:attack=5:release=60:makeup=4,"
+                       "loudnorm=I=-18:TP=-2:LRA=7",
                 "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", args.bitrate,
                 "-application", "voip", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(out / name),
             ], check=True)

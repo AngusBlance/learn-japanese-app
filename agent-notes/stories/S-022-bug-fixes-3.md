@@ -24,6 +24,8 @@ The running list of bugs and small polish the owner finds after v0.1.13. **Add e
 
 ## Bugs
 
+- **The woman's voice (九州そら) cuts single kana short** (owner, 2026-12-18, on v0.1.76: the female voice's chars "are still cut off a lot", み sounded like "i", む like "mu-", よ like "oh"): 九州そら renders い/う and vowels after a nasal with much less energy than the men's voices, so the vowel faded out on short clips (VOICEVOX reports normal vowel *lengths*, so it was energy, not length or devoicing). Fixed by an `acompressor` before `loudnorm` in `tools/make_voice_clips.py` (lifts the quiet vowel to the consonant's level; benign for the men's voices) and regenerating every clip. New guard `tools/check_voice_clips.py` (CI step) measures each clip's voiced length and fails if any kana's vowel is swallowed. Fixed on `fix/voice-vowel-energy`.
+
 - **Kana tile text overlaps the progress bar** (owner, 2026-12-16, on v0.1.13: "Characters and such are overlapping make sure they don't"; screenshots `images/17-kana-tiles-overlap-voiced.png`, `images/18-kana-screen-settings-space.png`):
   - On the phone, the bar covers the bottom of the romaji: "ga" reads "ɑa", "ji" reads "ii", "pa" loses its tail.
   - Cause: `KanaCell` (`ui/kana/KanaScreen.kt`) has a fixed shape (`aspectRatio(0.95f)`) but its text is sized in sp, so it grows with the phone's font size and display size. The bar is pinned to the bottom (S-015), so the text runs under it. The emulator uses default sizes, so it fit there.
