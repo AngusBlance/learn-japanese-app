@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog — **design; open questions for the owner** (do not start building until they're answered) |
-| **Branch** | `feat/kanji` (from `main`), TBD |
+| **Status** | **in progress** (2026-12-20, owner said "carry on"; building on the recommended answers) |
+| **Branch** | `feat/kanji` (from `main`) |
 | **PR** | - |
 | **Related** | S-005 (katakana as a second script), S-022/S-030 (voice clips), S-016 (hiragana theory), S-007 (Words), the `add-exercise` skill |
 
@@ -148,18 +148,15 @@ Owner, 2026-12-18: "kanji['s] made out of different symbols… if there are symb
 
 2. **Where do kanji live?** `(answer: 2026-12-18 — the leftmost character tab, as sections.)` Not a new bottom-nav tab. The owner wants kanji (and radicals) in the same leftmost tab as hiragana/katakana, as **sections/scripts** (likely hiragana · katakana · radicals · kanji). Words/context stay in the Words tab.
 
-3. **Rollout.** `(answer: pending)`
-   - A) **Pipeline + a small batch first** (~10–20 kanji end-to-end to prove it), then bulk-add the rest.
-   - B) **Pipeline + all ~80 N5 in one PR.**
-   - *Recommendation:* **A** — something installable on the phone sooner, lower risk.
+3. **Rollout.** `(answer: 2026-12-20 — A, go with recs. Owner: "Carry on I gues".)` Pipeline + a small batch first (~15 kanji + their radicals) end-to-end, then bulk-add the rest.
 
-4. **Which reading does the character tab teach (and voice) for each kanji?** `(answer: pending)` A lone kanji has several readings. *Recommendation:* teach **one primary reading per kanji** (WaniKani's model — usually the on'yomi, or the kun'yomi when that's how the kanji stands alone, e.g. 水→みず), chosen in the data; the other readings are learned through words in the Words tab. Store all readings, teach/voice one.
+4. **Which reading does the character tab teach (and voice) for each kanji?** `(answer: 2026-12-20 — rec: one primary reading per kanji.)` Store all readings; teach/voice **one** (usually on'yomi, or the kun'yomi when the kanji stands alone, e.g. 水→みず). Other readings come through words in the Words tab.
 
-5. **Radicals: own section, and how many?** `(answer: pending)` *Recommendation:* yes, a **radicals section** in the character tab, learned before kanji; use a **curated set that only covers the N5 kanji's parts** (~80–120), not the classical 214, to stay small. Each kanji's radicals become its `prerequisites`.
+5. **Radicals: own section, and how many?** `(answer: 2026-12-20 — rec: yes, curated set.)` A radicals section in the character tab, learned before kanji; a **curated set covering only the batch's kanji's parts** (grows with the kanji), not the classical 214. Each kanji's radicals become its `prerequisites`.
 
-6. **Do we teach kanji *writing* (drawing) in the character tab, or recognition only?** `(answer: pending)` Forums split on this. *Recommendation:* recognition + reading first; drawing optional/behind a Tracing-style gate like kana, since handwriting is costly and less practical than reading. Owner leaning: "see it and know the noise / hear it and write it down" implies writing matters to them — confirm.
+6. **Do we teach kanji *writing* (drawing) in the character tab, or recognition only?** `(answer: 2026-12-20 — rec: recognition+reading first, drawing gated like kana.)` Drawing behind a Tracing-style gate (owner's "hear it and write it down" says writing matters, but not as the first thing). Can revisit once it's on the phone.
 
-Owner can just say "go with your recs."
+All answered on the owner's "carry on" — **pending their override** if any feels wrong once it's on the phone.
 
 ## Checklist
 
@@ -190,6 +187,8 @@ Owner can just say "go with your recs."
 - [ ] Merged into `origin` only after the line above is ticked
 
 ## Context log
+
+- 2026-12-20: Owner said "Carry on I gues" (carry on) and chose to build S-033. Adopted the recommended answers to Q3–Q6 (small batch first; one primary reading per kanji; radicals as a curated section learnt first; recognition+reading before writing), pending owner override. Branch `feat/kanji`. Starting with grounding + the data model.
 
 - 2026-12-18 (research round, owner asked how other apps/forums/intro-pages handle kanji): added the Research, fundamentals, question-type and radicals sections. Owner decisions recorded: character ("leftmost") tab teaches kanji in **isolation** (shape↔reading↔meaning, "just the noises"), Words tab teaches words/context/theory (Q1); kanji + radicals are **sections in the leftmost tab**, not a new bottom-nav tab (Q2); **radicals are their own section** learned before kanji (owner: "symbols to memorize before even learning kanji… could be its own section"). New open questions: which single reading to teach/voice per kanji (Q4), radical set size (Q5), writing vs recognition-only (Q6). Sources in the Research section (Duolingo blog, WaniKani knowledge base + forum, Tofugu, Tae Kim, italki, Fluent in 3 Months). Still **not started** — blocked on Q3–Q6.
 - 2026-12-18: Story written from the owner's request to add N5 kanji + an easy add-a-character pipeline. Owner doesn't want to decide the kanji-teaching questions yet, so they're recorded as open questions 1–3 with recommendations. Grounded in `data/Kana.kt`, `KanaScript`, `VoiceClipsTest`/`voice_texts.json`, `make_voice_clips.py`, `check_voice_clips.py` (S-022), `kanjivg_to_json.py`, the engine and `ui/HomeScreen.kt`. Key finding: the kana side is already a derive-from-data pipeline (sounds, tables, strokes), but kanji don't fit the `Kana` model (meaning + multiple readings, ambiguous lone-char sound), so they need their own item type — hence the open questions. N5 list compiled from jlptsensei/ejable/kanji.jepang.org (no official list exists). **Not started** — blocked on the open questions.
