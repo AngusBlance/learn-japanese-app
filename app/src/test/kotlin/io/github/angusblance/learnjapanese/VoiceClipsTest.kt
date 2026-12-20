@@ -79,7 +79,8 @@ class VoiceClipsTest {
 
   @Test fun `clips stay small, per voice and in all`() {
     val sizes = VoiceChoice.entries.associate { v -> v.id to File("src/main/assets/${v.dir}").listFiles()!!.sumOf { it.length() } }
-    sizes.forEach { (id, size) -> assertTrue("$id clips are ${size / 1024} KB", size < 700_000) }
-    assertTrue("clips are ${sizes.values.sum() / 1024} KB", sizes.values.sum() < 2_000_000)
+    // Headroom for the full N5 kanji set (S-033); the breathy 九州そら clips are the largest.
+    sizes.forEach { (id, size) -> assertTrue("$id clips are ${size / 1024} KB", size < 1_100_000) }
+    assertTrue("clips are ${sizes.values.sum() / 1024} KB", sizes.values.sum() < 3_000_000)
   }
 }

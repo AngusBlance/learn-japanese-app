@@ -7,52 +7,44 @@ import io.github.angusblance.learnjapanese.data.Skill
 import kotlin.random.Random
 
 /**
- * A character studied in isolation on the leftmost tab (S-033): a kanji or a radical. This is a thin
- * study view over [Characters] data, built by [kanji] / [radicals] — the same shape the engine wants
- * whether the item is a kanji or a radical, so one lesson loop teaches both.
+ * An N5 kanji studied by sound on the leftmost tab (S-033): shape ↔ reading, no meaning. The
+ * Radicals section is the subset of N5 kanji that act as building blocks ([CharItem.radicals]); it
+ * teaches the same way and shares the same `kanji:<char>` progress, so practising a character counts
+ * once wherever you meet it.
  *
- * Deliberately a near-copy of [PhraseLesson]: both run the kana mastery engine over a non-kana item.
- * Unifying the two (and the kana picker) is its own research story, S-034.
+ * A near-copy of [PhraseLesson]: both run the kana mastery engine over a non-kana item. Unifying the
+ * two (and the kana picker) is its own research story, S-034.
  */
 data class CharItem(
   val char: String,
-  /** Progress-key prefix: "kanji" or "radical" (scores live in the same file, S-033). */
-  val keyPrefix: String,
-  /** English meaning(s) / radical name(s), most common first; the answer for MEANING questions. */
-  val meanings: List<String>,
-  /** The reading taught and voiced here (hiragana), or null for a radical (known by name only). */
-  val reading: String? = null,
+  /** The reading taught and voiced here (hiragana) — the character's "sound". */
+  val reading: String,
 ) {
-  val key: String get() = "$keyPrefix:$char"
-  val meaning: String get() = meanings.first()
-  val isKanji: Boolean get() = reading != null
+  /** Progress key: kanji and radicals share it (same character, same sound). */
+  val key: String get() = "kanji:$char"
 
-  /** The skills that make up this item's "% known": radicals have no reading, so no Reading/Listening. */
-  val allSkills: List<Skill> get() =
-    if (isKanji) listOf(Skill.RECOGNIZE, Skill.MEANING, Skill.RECALL, Skill.LISTEN)
-    else listOf(Skill.MEANING, Skill.RECALL)
+  /** The skills a character's "% known" is made of: read it, recall it, hear it (drawing comes later). */
+  val allSkills: List<Skill> get() = listOf(Skill.RECOGNIZE, Skill.RECALL, Skill.LISTEN)
 
   companion object {
-    val kanji: List<CharItem> = Characters.kanji.map { CharItem(it.char, "kanji", it.meanings, it.taughtReading) }
-    val radicals: List<CharItem> = Characters.radicals.map { CharItem(it.char, "radical", it.accepted) }
+    val kanji: List<CharItem> = Characters.kanji.map { CharItem(it.char, it.taughtReading) }
+    val radicals: List<CharItem> = Characters.radicals.map { CharItem(it.char, it.taughtReading) }
   }
 }
 
-/** How a character question asks (S-033). All are 4-option choice questions (typing/drawing come later). */
+/** How a character question asks (S-033). All are 4-option choice questions (drawing comes later). */
 enum class CharMode(val skill: Skill) {
-  /** See the character, pick what it means. */
-  MEANING(Skill.MEANING),
-  /** See the meaning/name, pick the character. */
-  RECALL(Skill.RECALL),
-  /** See the character, pick its reading in hiragana (kanji only) — "what noise does it make". */
+  /** See the character, pick its reading in hiragana — "what noise does it make". */
   READING(Skill.RECOGNIZE),
-  /** Hear the reading, pick the character (kanji only). */
+  /** See the reading, pick the character. */
+  RECALL(Skill.RECALL),
+  /** Hear the reading, pick the character. */
   LISTEN(Skill.LISTEN),
 }
 
 /** One question in a character practice lesson. */
 sealed interface CharExercise {
-  /** "New character": shown with its meaning (and reading) before its first question. Not scored. */
+  /** "New character": shown with its reading (and spoken) before its first question. Not scored. */
   data class Intro(val item: CharItem) : CharExercise
   data class Choice(val target: CharItem, val options: List<CharItem>, val mode: CharMode) : CharExercise
 }
@@ -125,8 +117,8 @@ class KanjiLesson(
     if (set.onAnswer(item.char, correct, made, counts = item == target) && item.char !in wantIn) wantIn += item.char
   }
 
-  /** The skills [item] has cards for now: a radical only ever has Meaning/Recall; a kanji adds Reading, then Listening at 30% reading. */
-  fun skills(item: CharItem): List<Skill> = skills(item, p(item), listeningNow())
+  /** The skills [item] has cards for now: Reading and Recall, then Listening once the reading is 30%. */
+  fun skills(item: CharItem): List<Skill> = skills(p(item), listeningNow())
 
   fun weight(item: CharItem): Float =
     skills(item).sumOf { CardWeights.weight(p(item).stat(it), now(), set.boost(item.char)).toDouble() }.toFloat() *
@@ -174,37 +166,34 @@ class KanjiLesson(
   }
 
   companion object {
-    /** The skills [item] with [progress] has cards for now. */
-    fun skills(item: CharItem, progress: KanaProgress, listening: Boolean): List<Skill> =
-      if (!item.isKanji) listOf(Skill.MEANING, Skill.RECALL)
-      else buildList {
-        add(Skill.RECOGNIZE); add(Skill.MEANING); add(Skill.RECALL)
-        if (listening && progress.score(Skill.RECOGNIZE) >= 0.3f) add(Skill.LISTEN)
-      }
+    /** The skills a character with [progress] has cards for now. */
+    fun skills(progress: KanaProgress, listening: Boolean): List<Skill> = buildList {
+      add(Skill.RECOGNIZE); add(Skill.RECALL)
+      if (listening && progress.score(Skill.RECOGNIZE) >= 0.3f) add(Skill.LISTEN)
+    }
 
     /** The question for [item] that trains [skill]; [options] makes the choices. */
     fun exercise(item: CharItem, skill: Skill, options: () -> List<CharItem>): CharExercise = when (skill) {
       Skill.RECOGNIZE -> CharExercise.Choice(item, options(), CharMode.READING)
-      Skill.RECALL -> CharExercise.Choice(item, options(), CharMode.RECALL)
       Skill.LISTEN -> CharExercise.Choice(item, options(), CharMode.LISTEN)
-      else -> CharExercise.Choice(item, options(), CharMode.MEANING)
+      else -> CharExercise.Choice(item, options(), CharMode.RECALL)
     }
 
     /**
      * 4 options with [item]: [near] items (being worked on) first, then the rest of [all]; never two
-     * that share the character, meaning or reading, so no question is ambiguous whichever facet shows.
+     * that share the character or the reading, so no question is ambiguous whichever facet shows.
      */
     fun options(item: CharItem, near: List<CharItem>, all: List<CharItem>, random: Random): List<CharItem> {
       val first = near.filter { it != item }.shuffled(random)
       val rest = all.filter { it != item && it !in first }.shuffled(random)
       val distractors = (first + rest)
-        .distinctBy { it.char }.distinctBy { it.meaning }
-        .filter { it.meaning != item.meaning && (it.reading == null || it.reading != item.reading) }
+        .distinctBy { it.char }.distinctBy { it.reading }
+        .filter { it.reading != item.reading }
         .take(3)
       return (distractors + item).shuffled(random)
     }
 
-    /** % known for a character: the weighted average of the skills it has ([CharItem.allSkills]). */
+    /** % known for a character: the weighted average of its skills ([CharItem.allSkills]). */
     fun known(progress: KanaProgress, item: CharItem): Float = progress.overall(item.allSkills)
   }
 }

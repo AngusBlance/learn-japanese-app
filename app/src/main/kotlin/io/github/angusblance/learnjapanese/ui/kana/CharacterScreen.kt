@@ -66,8 +66,8 @@ fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit
         if (voice == Speaker.Voice.READY) MuteButton(muted) { app.speaker.setMuted(!muted) }
       }
       Text(
-        if (section == CharSection.KANJI) "See the kanji, know its meaning and reading. Words and context are on the Words tab."
-        else "The building-block symbols kanji are made from. Learn their names first.",
+        if (section == CharSection.KANJI) "See the kanji, know the sound it makes. Meaning and words are on the Words tab."
+        else "The foundational kanji that build the others. Learn these sounds first.",
         style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
       )
       PrimaryButton("Auto practice", { onPractise(section) }, Modifier.fillMaxWidth().heightIn(min = 52.dp))
@@ -81,7 +81,7 @@ fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           rowItems.forEach { item ->
             Box(Modifier.weight(1f).fillMaxHeight()) {
-              CharCell(item, progress[item.key] ?: KanaProgress()) { item.reading?.let { app.speaker.play(it) } }
+              CharCell(item, progress[item.key] ?: KanaProgress()) { app.speaker.play(item.reading) }
             }
           }
           repeat(4 - rowItems.size) { Spacer(Modifier.weight(1f)) }
@@ -105,9 +105,8 @@ private fun CharCell(item: CharItem, progress: KanaProgress, onClick: () -> Unit
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Spacer(Modifier.weight(1f))
-    Text(item.char, fontSize = 30.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 34.sp)
-    item.reading?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Garden.DarkMatcha, maxLines = 1) }
-    Text(item.meaning, style = MaterialTheme.typography.labelSmall, color = Garden.MossMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(item.char, fontSize = 32.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 36.sp)
+    Text(item.reading, style = MaterialTheme.typography.labelMedium, color = Garden.DarkMatcha, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.weight(1f))
     ScoreBar(KanjiLesson.known(progress, item), Modifier.fillMaxWidth().padding(top = 4.dp), height = 6.dp, track = Garden.Sand)
   }

@@ -16,7 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** S-033: radicals and kanji studied in isolation, on the kana mastery engine. */
+/** S-033: N5 kanji (and the radical subset) studied by sound on the kana mastery engine. */
 class KanjiLessonTest {
   private val kanji = CharItem.kanji
   private val radicals = CharItem.radicals
@@ -40,65 +40,49 @@ class KanjiLessonTest {
     return choices
   }
 
-  @Test fun `kanji seed batch and radicals are well-formed study items`() {
-    assertEquals(Characters.kanji.size, kanji.size)
-    assertEquals(Characters.radicals.size, radicals.size)
-    assertTrue("every kanji voices a reading", kanji.all { it.isKanji && !it.reading.isNullOrBlank() })
-    assertTrue("radicals are known by name, no reading", radicals.all { !it.isKanji && it.reading == null })
-    assertTrue("keys are namespaced so they never clash with kana", kanji.all { it.key.startsWith("kanji:") } && radicals.all { it.key.startsWith("radical:") })
+  @Test fun `the full N5 set and the radical subset are study items`() {
+    assertEquals(80, kanji.size)
+    assertEquals(Characters.radicalChars.size, radicals.size)
+    assertTrue("every item voices a reading", (kanji + radicals).all { it.reading.isNotBlank() })
+    assertTrue("radicals are a subset of the kanji", radicals.all { r -> kanji.any { it.char == r.char } })
+    assertTrue("kanji and radicals share the kanji: progress key", (kanji + radicals).all { it.key.startsWith("kanji:") })
   }
 
-  @Test fun `a radical only has Meaning and Recall skills - a kanji adds Reading, then Listening`() {
-    val rad = radicals.first()
-    assertEquals(listOf(Skill.MEANING, Skill.RECALL), KanjiLesson.skills(rad, KanaProgress(), listening = true))
-
-    val k = kanji.first()
-    assertEquals(listOf(Skill.RECOGNIZE, Skill.MEANING, Skill.RECALL), KanjiLesson.skills(k, KanaProgress(), listening = true))
-    // Listening unlocks once the reading (RECOGNIZE) is 30%, and only with a voice.
+  @Test fun `a character has Reading and Recall, then Listening once the reading is known`() {
+    assertEquals(listOf(Skill.RECOGNIZE, Skill.RECALL), KanjiLesson.skills(KanaProgress(), listening = true))
     val reading30 = KanaProgress(mapOf(Skill.RECOGNIZE to SkillStat(0.4f, 1)))
-    assertTrue(Skill.LISTEN in KanjiLesson.skills(k, reading30, listening = true))
-    assertFalse("no voice, no listening", Skill.LISTEN in KanjiLesson.skills(k, reading30, listening = false))
+    assertTrue(Skill.LISTEN in KanjiLesson.skills(reading30, listening = true))
+    assertFalse("no voice, no listening", Skill.LISTEN in KanjiLesson.skills(reading30, listening = false))
   }
 
-  @Test fun `known counts only the item's own skills`() {
-    val rad = radicals.first()
-    val full = KanaProgress(mapOf(Skill.MEANING to SkillStat(1f, 1), Skill.RECALL to SkillStat(1f, 1)))
-    assertEquals(1f, KanjiLesson.known(full, rad), 1e-4f)
-    // Meaning alone is half of a radical's two equal-weighted skills.
-    val half = KanaProgress(mapOf(Skill.MEANING to SkillStat(1f, 1)))
-    assertEquals(0.5f, KanjiLesson.known(half, rad), 1e-4f)
+  @Test fun `known counts the character's three sound skills`() {
+    val item = kanji.first()
+    val full = KanaProgress(mapOf(
+      Skill.RECOGNIZE to SkillStat(1f, 1), Skill.RECALL to SkillStat(1f, 1), Skill.LISTEN to SkillStat(1f, 1),
+    ))
+    assertEquals(1f, KanjiLesson.known(full, item), 1e-4f)
   }
 
-  @Test fun `a kanji lesson introduces new kanji, asks every facet, and only asks items in the set`() {
+  @Test fun `a kanji lesson asks every sound facet and only items in the set`() {
     val choices = play(kanji, right = true)
     assertTrue("the lesson ran", choices.size >= 30)
-    assertTrue("every target is a kanji in the batch", choices.all { it.target in kanji })
+    assertTrue("every target is an N5 kanji", choices.all { it.target in kanji })
     val modes = choices.map { it.mode }.toSet()
     assertTrue("reading is asked", CharMode.READING in modes)
-    assertTrue("meaning is asked", CharMode.MEANING in modes)
     assertTrue("recall is asked", CharMode.RECALL in modes)
     assertTrue("listening unlocks once readings are known", CharMode.LISTEN in modes)
   }
 
-  @Test fun `radical lessons never ask reading or listening`() {
-    val modes = play(radicals, right = true).map { it.mode }.toSet()
-    assertTrue(modes.isNotEmpty())
-    assertTrue("only meaning and recall", modes.all { it == CharMode.MEANING || it == CharMode.RECALL })
-  }
-
-  @Test fun `options never repeat the target's character, meaning or reading`() {
+  @Test fun `options never repeat the target's character or reading`() {
     (play(kanji, right = true) + play(radicals, right = true)).forEach { ex ->
       val opts = ex.options
       assertTrue("target is an option", ex.target in opts)
       assertEquals("no duplicate characters", opts.size, opts.map { it.char }.toSet().size)
-      assertEquals("no duplicate meanings", opts.size, opts.map { it.meaning }.toSet().size)
-      val readings = opts.mapNotNull { it.reading }
-      assertEquals("no duplicate readings", readings.size, readings.toSet().size)
+      assertEquals("no duplicate readings", opts.size, opts.map { it.reading }.toSet().size)
     }
   }
 
   @Test fun `an old progress file loads - kanji start fresh and kana are untouched`() {
-    // A file written before kanji existed: only kana keys, no "kanji:"/"radical:" keys, no MEANING skill.
     val f = File.createTempFile("progress", ".json").apply {
       writeText("""{"version":1,"kana":{"あ":{"skills":{"RECOGNIZE":{"score":0.9,"attempts":3,"correct":3}}}}}""")
       deleteOnExit()
@@ -106,9 +90,7 @@ class KanjiLessonTest {
     val repo = ProgressRepository(file = f)
     assertEquals("existing kana progress is kept", 0.9f, repo.get("あ").score(Skill.RECOGNIZE), 1e-3f)
     assertTrue("a kanji with no saved key starts fresh", repo.get("kanji:水").isNew)
-    assertTrue("a radical starts fresh", repo.get("radical:木").isNew)
-    // Recording a kanji doesn't disturb the kana progress alongside it in the same file.
-    repo.record("kanji:水", Skill.MEANING, true)
+    repo.record("kanji:水", Skill.RECOGNIZE, true)
     assertFalse(repo.get("kanji:水").isNew)
     assertEquals(0.9f, repo.get("あ").score(Skill.RECOGNIZE), 1e-3f)
   }

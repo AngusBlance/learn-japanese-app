@@ -125,6 +125,9 @@ def query_for(engine: str, speaker: int, text: str) -> tuple[dict, str]:
     got = same_sound(reading(q))
     if got == want:
         return q, "as written"
+    # A long vowel is the same sound written two ways (こう → コオ, せい → セエ), right at any length.
+    if long_vowels(got) == long_vowels(want):
+        return q, "as written"
     # In a word or phrase, は and へ are often particles said "wa" and "e" (こんにちは), which is right.
     if len(text) > 2 and long_vowels(particles(got)) == long_vowels(particles(want)):
         return q, "as written"

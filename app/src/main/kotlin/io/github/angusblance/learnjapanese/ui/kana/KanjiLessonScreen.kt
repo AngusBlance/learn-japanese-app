@@ -58,7 +58,7 @@ import io.github.angusblance.learnjapanese.ui.lesson.OptionState
 import io.github.angusblance.learnjapanese.ui.lesson.PromptHeader
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
-/** A radicals or kanji practice lesson (S-033), studied in isolation on the leftmost tab. */
+/** A radicals or kanji practice lesson (S-033): characters studied by sound, no meaning. */
 @Composable
 fun KanjiLessonScreen(radicals: Boolean, length: Int, onClose: () -> Unit, onRestart: () -> Unit) {
   val app = LocalContext.current.app
@@ -105,23 +105,21 @@ private fun BigChar(text: String) {
 
 @Composable
 private fun IntroCard(item: CharItem, speaker: Speaker) {
-  LaunchedEffect(Unit) { item.reading?.let { speaker.speak(it) } }
+  LaunchedEffect(Unit) { speaker.speak(item.reading) }
   Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-    PromptHeader(if (item.isKanji) "New kanji!" else "New radical!")
-    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
+    PromptHeader("New character!")
+    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
       BigChar(item.char)
-      item.reading?.let { Text(it, style = MaterialTheme.typography.titleLarge, color = Garden.DarkMatcha) }
-      Text(item.meanings.joinToString(", "), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-      if (item.isKanji) PlayButton(item, speaker)
+      Text(item.reading, style = MaterialTheme.typography.headlineSmall, color = Garden.DarkMatcha)
+      PlayButton(item, speaker)
     }
   }
 }
 
 @Composable
 private fun PlayButton(item: CharItem, speaker: Speaker, big: Boolean = false) {
-  val reading = item.reading ?: return
   FilledTonalIconButton(
-    onClick = { speaker.play(reading) },
+    onClick = { speaker.play(item.reading) },
     modifier = Modifier.size(if (big) 96.dp else 56.dp),
     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Garden.MatchaSoft, contentColor = Garden.Moss),
   ) { Icon(painterResource(R.drawable.ic_volume), "Play the reading", Modifier.size(if (big) 44.dp else 28.dp)) }
@@ -131,45 +129,35 @@ private fun PlayButton(item: CharItem, speaker: Speaker, big: Boolean = false) {
 private fun ChoiceCard(ex: CharExercise.Choice, answered: Boolean, speaker: Speaker, record: (CharItem, Skill, Boolean) -> Unit, complete: (Feedback) -> Unit) {
   var picked by remember { mutableStateOf<CharItem?>(null) }
   var revealed by remember { mutableStateOf(false) }
-  LaunchedEffect(Unit) { if (ex.mode == CharMode.LISTEN) ex.target.reading?.let { speaker.speak(it) } }
+  LaunchedEffect(Unit) { if (ex.mode == CharMode.LISTEN) speaker.speak(ex.target.reading) }
   val t = ex.target
-  fun answerDetail(right: Boolean, option: CharItem): String {
-    val head = t.meanings.joinToString(", ") + (t.reading?.let { " · $it" } ?: "")
-    if (right) return head
-    val yours = when (ex.mode) {
-      CharMode.MEANING -> option.meaning
-      CharMode.READING -> option.reading ?: option.char
-      else -> option.char
-    }
-    return "$head\nYou picked: $yours"
-  }
-  fun title(): String = t.char + (t.reading?.let { "  $it" } ?: "")
+  fun title(): String = "${t.char}  ${t.reading}"
   fun choose(option: CharItem) {
     if (answered) return
     picked = option
     val right = option == t
     record(t, ex.mode.skill, right)
-    t.reading?.let { speaker.speak(it) }
-    complete(Feedback(right, title(), answerDetail(right, option)))
+    speaker.speak(t.reading)
+    val detail = if (right) t.reading else "${t.reading}\nYou picked: ${if (ex.mode == CharMode.READING) option.reading else option.char}"
+    complete(Feedback(right, title(), detail))
   }
   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     PromptHeader(
       when (ex.mode) {
-        CharMode.MEANING -> "What does this mean?"
-        CharMode.RECALL -> "Which character is this?"
         CharMode.READING -> "What's the reading?"
+        CharMode.RECALL -> "Which character is this?"
         CharMode.LISTEN -> "Which did you hear?"
       },
       onReveal = if (answered) null else ({
         revealed = true
         record(t, ex.mode.skill, false)
-        complete(Feedback(false, title(), "${t.meanings.joinToString(", ")}\nShown with the eye, so it counts as a miss"))
+        complete(Feedback(false, title(), "${t.reading}\nShown with the eye, so it counts as a miss"))
       }),
     )
     Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
       when (ex.mode) {
-        CharMode.MEANING, CharMode.READING -> BigChar(t.char)
-        CharMode.RECALL -> Text(t.meaning, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        CharMode.READING -> BigChar(t.char)
+        CharMode.RECALL -> Text(t.reading, style = MaterialTheme.typography.displaySmall, color = Garden.DarkMatcha, textAlign = TextAlign.Center)
         CharMode.LISTEN -> PlayButton(t, speaker, big = true)
       }
     }
@@ -179,13 +167,9 @@ private fun ChoiceCard(ex: CharExercise.Choice, answered: Boolean, speaker: Spea
         answered && option == picked -> OptionState.WRONG
         else -> OptionState.IDLE
       }
-      val label = when (ex.mode) {
-        CharMode.MEANING -> option.meaning
-        CharMode.READING -> option.reading ?: option.char
-        else -> option.char
-      }
-      val byText = ex.mode == CharMode.MEANING
-      OptionButton(label, state, Modifier.fillMaxWidth(), fontSize = if (byText) 17 else 30, height = 64) { choose(option) }
+      val byReading = ex.mode == CharMode.READING
+      val label = if (byReading) option.reading else option.char
+      OptionButton(label, state, Modifier.fillMaxWidth(), fontSize = if (byReading) 22 else 30, height = 64) { choose(option) }
     }
   }
 }
@@ -204,7 +188,7 @@ private fun Summary(vm: KanjiLessonViewModel, onClose: () -> Unit, onRestart: ()
         val nowKnown = vm.known(item)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${item.char}  ${item.meaning}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text("${item.char}  ${item.reading}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text("${was.asPercent()} → ${nowKnown.asPercent()}", style = MaterialTheme.typography.bodySmall, color = if (nowKnown >= was) Garden.DarkMatcha else Garden.DarkHojicha)
           }
           ScoreBar(nowKnown, Modifier.fillMaxWidth(), height = 6.dp)

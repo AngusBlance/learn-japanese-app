@@ -14,13 +14,6 @@ enum class Skill(val label: String, val description: String, val weight: Float) 
   LISTEN("Listening", "Hear it, pick the kana", 1f),
   DRAW_GUIDED("Tracing", "Draw over a ghost guide", 0.5f),
   DRAW("Writing", "Draw it from memory", 1.5f),
-
-  /**
-   * See the character, know what it means (S-033). Only kanji and radicals use it; kana never do, so
-   * it is left out of [Kana.skills] and of the kana Progress tab. A character "knows" its meaning
-   * when this is strong.
-   */
-  MEANING("Meaning", "See the character, pick what it means", 2f),
 }
 
 @Serializable
