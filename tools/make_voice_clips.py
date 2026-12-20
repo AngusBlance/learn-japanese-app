@@ -54,6 +54,81 @@ def to_katakana(s: str) -> str:
     return "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in s)
 
 
+def to_hiragana(s: str) -> str:
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
+
+
+# Hepburn-ish romaji for every hiragana mora, so a clip is named ri.ogg / sukidesu.ogg rather than a
+# hash (easier to see what a file is in the repo). The app never parses the name — it looks clips up
+# by text in index.json — so this only has to be readable and unique, not perfect Hepburn.
+ROMAJI = {
+    "きゃ": "kya", "きゅ": "kyu", "きょ": "kyo", "しゃ": "sha", "しゅ": "shu", "しょ": "sho",
+    "ちゃ": "cha", "ちゅ": "chu", "ちょ": "cho", "にゃ": "nya", "にゅ": "nyu", "にょ": "nyo",
+    "ひゃ": "hya", "ひゅ": "hyu", "ひょ": "hyo", "みゃ": "mya", "みゅ": "myu", "みょ": "myo",
+    "りゃ": "rya", "りゅ": "ryu", "りょ": "ryo", "ぎゃ": "gya", "ぎゅ": "gyu", "ぎょ": "gyo",
+    "じゃ": "ja", "じゅ": "ju", "じょ": "jo", "びゃ": "bya", "びゅ": "byu", "びょ": "byo",
+    "ぴゃ": "pya", "ぴゅ": "pyu", "ぴょ": "pyo",
+    "あ": "a", "い": "i", "う": "u", "え": "e", "お": "o",
+    "か": "ka", "き": "ki", "く": "ku", "け": "ke", "こ": "ko",
+    "が": "ga", "ぎ": "gi", "ぐ": "gu", "げ": "ge", "ご": "go",
+    "さ": "sa", "し": "shi", "す": "su", "せ": "se", "そ": "so",
+    "ざ": "za", "じ": "ji", "ず": "zu", "ぜ": "ze", "ぞ": "zo",
+    "た": "ta", "ち": "chi", "つ": "tsu", "て": "te", "と": "to",
+    "だ": "da", "ぢ": "ji", "づ": "zu", "で": "de", "ど": "do",
+    "な": "na", "に": "ni", "ぬ": "nu", "ね": "ne", "の": "no",
+    "は": "ha", "ひ": "hi", "ふ": "fu", "へ": "he", "ほ": "ho",
+    "ば": "ba", "び": "bi", "ぶ": "bu", "べ": "be", "ぼ": "bo",
+    "ぱ": "pa", "ぴ": "pi", "ぷ": "pu", "ぺ": "pe", "ぽ": "po",
+    "ま": "ma", "み": "mi", "む": "mu", "め": "me", "も": "mo",
+    "や": "ya", "ゆ": "yu", "よ": "yo",
+    "ら": "ra", "り": "ri", "る": "ru", "れ": "re", "ろ": "ro",
+    "わ": "wa", "ゐ": "wi", "ゑ": "we", "を": "wo", "ん": "n",
+    "ぁ": "a", "ぃ": "i", "ぅ": "u", "ぇ": "e", "ぉ": "o",
+}
+
+
+def romaji(text: str) -> str:
+    """A filename-safe romaji slug of kana text; '' if a character isn't kana (caller falls back)."""
+    s = to_hiragana(text.strip())
+    out, i, geminate = [], 0, False
+    while i < len(s):
+        if s[i] == "っ":  # small tsu doubles the next consonant
+            geminate = True
+            i += 1
+            continue
+        if s[i] == "ー":  # long-vowel mark: repeat the last vowel letter
+            if out and out[-1][-1] in "aiueo":
+                out.append(out[-1][-1])
+            i += 1
+            continue
+        pair = s[i : i + 2]
+        if pair in ROMAJI:
+            rom, i = ROMAJI[pair], i + 2
+        elif s[i] in ROMAJI:
+            rom, i = ROMAJI[s[i]], i + 1
+        else:
+            return ""  # not kana (a stray symbol): let the caller use a hash instead
+        if geminate:
+            rom = ("t" if rom.startswith("ch") else rom[0]) + rom
+            geminate = False
+        out.append(rom)
+    return "".join(out)
+
+
+def clip_names(texts: list[str]) -> dict[str, str]:
+    """Map each text to a readable, unique '<romaji>.ogg' file name (hash fallback / de-dup suffix)."""
+    names: dict[str, str] = {}
+    used: set[str] = set()
+    for text in texts:
+        base = romaji(text) or hashlib.sha1(text.encode()).hexdigest()[:10]
+        name = f"{base}.ogg"
+        if name in used:  # two texts share a romaji (を/お, ぢ/じ…): keep both, suffix with a short hash
+            name = f"{base}-{hashlib.sha1(text.encode()).hexdigest()[:4]}.ogg"
+        used.add(name)
+        names[text] = name
+    return names
+
+
 def post(engine: str, path: str, params: dict, body: bytes | None = None) -> bytes:
     url = f"{engine}{path}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, data=body if body is not None else b"", method="POST",
@@ -69,6 +144,9 @@ def same_sound(kata: str) -> str:
 
 O_SOUNDS = set("オコソトノホモヨロヲゴゾドボポョ")
 E_SOUNDS = set("エケセテネヘメレゲゼデベペ")
+
+# The r-row kana, whose /r/ is a quick tap the compressor's fast attack mangles (see make_voice).
+R_ROW_KANA = {"ら", "り", "る", "れ", "ろ"}
 
 
 def long_vowels(kata: str) -> str:
@@ -171,9 +249,10 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
                 print(text)
         return
     out.mkdir(parents=True, exist_ok=True)
+    names = clip_names(texts)
     index, notes = {}, []
     for text in texts:
-        name = hashlib.sha1(text.encode()).hexdigest()[:10] + ".ogg"
+        name = names[text]
         index[text] = name
         if (out / name).exists() and not args.force and text not in args.only:
             continue
@@ -185,6 +264,13 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
         q["prePhonemeLength"] = 0.05
         q["postPhonemeLength"] = 0.1
         wav = post(args.engine, "/synthesis", {"speaker": speaker}, json.dumps(q).encode())
+        # The compressor's attack is normally 5 ms, which tames a loud onset burst so the vowel stays
+        # the clip's peak (keeps a short kana like ほ/ぴ measurably voiced, check_voice_clips.py). But
+        # 5 ms also clamps the brief /r/ tap, so at 青山龍星's 0.9 speed a lone り came out nasal and
+        # sounded like に (owner, 2026-12-20; the ASR agreed — tools/listen_check.py heard [n i]). The
+        # r-row single kana have no loud onset to tame, so they take a 20 ms attack that lets the tap
+        # through; everything else keeps 5 ms. (In a word the tap sits between vowels and is fine.)
+        attack = 20 if text in R_ROW_KANA else 5
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             tmp.write(wav)
             tmp.flush()
@@ -202,7 +288,7 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
                 "-af", "silenceremove=start_periods=1:start_threshold=-70dB,areverse,"
                        "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
                        "apad=pad_dur=0.08,"
-                       "acompressor=threshold=-24dB:ratio=4:attack=5:release=60:makeup=4,"
+                       f"acompressor=threshold=-24dB:ratio=4:attack={attack}:release=60:makeup=4,"
                        "loudnorm=I=-18:TP=-2:LRA=7",
                 "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", args.bitrate,
                 "-application", "voip", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(out / name),
