@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | **awaiting sign-off** (2026-12-20, increments 1–2 on the preview APK: full N5 (80 kanji) studiable **by sound only**, radicals = the foundational-kanji subset; drawing + Words-tab meaning side still to come) |
+| **Status** | **Round 2 planned** (2026-12-20): pivoting the character tab from isolated sound → **meaning** (two-layer model, owner approved — see Round 2 below). Increments 1–2 (pipeline, 80-kanji data, 4 sections, voice fix) are on the preview APK; Round 2 is the next build. |
 | **Branch** | `feat/kanji` (from `main`) |
 | **PR** | #25 (preview) |
 | **Related** | S-005 (katakana as a second script), S-022/S-030 (voice clips), S-016 (hiragana theory), S-007 (Words), the `add-exercise` skill |
@@ -185,7 +185,86 @@ All answered on the owner's "carry on" — **pending their override** if any fee
 - [ ] **Owner signed off** in their own words: "..." (date)
 - [ ] Merged into `origin` only after the line above is ticked
 
+## Round 2 (2026-12-20): teach kanji by **meaning**, not an isolated sound
+
+Increments 1–2 shipped the character tab as **shape ↔ one isolated reading, no meaning**. Trying the preview, the owner questioned that, and he's right: it's the least standard way to learn kanji. This round pivots the character tab to **shape ↔ meaning** and pushes readings-in-context to the Words tab. Supersedes the "sound only" facet decision in increments 2–2b (the pipeline, the 80-kanji data, the 4 sections, the voice fix all stand).
+
+### Goal
+
+Owner, 2026-12-20 (verbatim):
+> How is kanji usually learned? Through reading and in context? Is just memorizing symbols and sounds not usual?
+
+> But kanji also has different meaning depending on the kanji around it, so this also doesn't work perfectly.
+
+> If a kanji has a few meaning add them all
+
+He approved the two-layer model after I explained it (below), then: **"Yes! Do this story next."**
+
+Done looks like:
+- The character tab asks **"what does this kanji mean?"** (shape → meaning) and **"which kanji means X?"** (meaning → shape) — not an isolated reading.
+- **All** of a kanji's core meanings are taught and shown (日 = "day, sun"; 本 = "book, origin").
+- The tab is framed honestly as the **building-block meaning**; real readings and real (compound) meanings are learned in words on the Words tab.
+- Readings stay in the data (for the Words tab and any audio); kana study is untouched.
+
+### Why this model (the discussion, for a fresh session)
+
+- Pure "symbol → one sound" is the least common method: a lone kanji has several readings, so the one you drill often isn't the contextual one.
+- The owner's deeper point: **meaning is contextual too** (大 "big" → 大人 "adult", 大家 "landlord"). Nothing in isolation is "perfect."
+- Resolution (mainstream, Heisig / WaniKani / Genki): the isolated kanji is a **scaffold / mnemonic**, not the source of truth. A kanji has a stable *core sense* that makes compounds *learnable*; the real meaning + reading always live in the **word**. So every serious method is two layers:
+  - **Kanji layer = character tab**: shape ↔ core meaning(s). A hook, labelled as such.
+  - **Vocabulary layer = Words tab**: real readings and meanings in context (later work / its own story).
+- Core meaning is a far stronger isolated hook than an isolated reading, which is why meaning (not sound) is the character-tab facet.
+
+### Design / plan
+
+- **Data (`data/Kanji.kt`):** add `meanings: List<String>` to `Kanji` (all core meanings, taken from the Meaning column of `agent-notes/reference/n5-kanji-curriculum.md`). Keep `taughtReading` / `onYomi` / `kunYomi` (Words tab + audio). This re-adds the field removed in 2b, now as a list.
+- **Facets (`lesson/KanjiLesson.kt`):** `CharMode` becomes meaning-based — `MEANING` = shape → meaning, `RECALL` = meaning → shape. **Drop the listening facet.** Reuse `Skill.RECOGNIZE` (shape→meaning) and `Skill.RECALL` (meaning→shape) so there's still **no new Skill** and kana are untouched; progress stays under `kanji:<char>`. (Impl note: `Skill.RECOGNIZE`'s label is "Reading" — only shown on the *kana* Progress tab, which ignores `kanji:` keys, so the mismatch is invisible; don't rename it.)
+- **All meanings:** the intro and feedback show every meaning ("day, sun"). For shape→meaning the options are meaning-strings (target = its full meaning list); for meaning→shape the prompt is the meaning list and the options are kanji. Options must not be **ambiguous**: no two choices may share a shown meaning in one question (guard in `KanjiLessonTest`).
+- **Radicals section:** now teaches each foundational kanji's **meaning / name** (一 "one", 人 "person", 口 "mouth") — the classic radical approach. Same `Characters.radicalChars` subset, same `kanji:` keys.
+- **UI (`ui/kana/CharacterScreen.kt`, `KanjiLessonScreen.kt`):** tiles show kanji + meaning(s); intro/choice/feedback cards show meaning(s). Tab subtitle names it the *building-block meaning*, with "real meanings & readings are in words (Words tab)".
+- **Docs:** flip the "How the app uses this" section of the curriculum MD to the two-layer model (meanings are taught content now); update the `data/Kanji.kt` bullet in `CLAUDE.md`.
+
+Worked examples (become table-driven tests):
+- 日 `meanings=["day","sun"]`: shape→meaning shows "day, sun" as the right option among 3 other kanji's meanings; meaning→shape prompts "day, sun" with 日 among 3 other kanji.
+- 大 `meanings=["large","big"]`; its options never include another kanji also showing "big/large".
+
+### Open questions (Round 2)
+
+1. **Keep the reading audio on the character tab?** A play button that says the kanji's `taughtReading` as *supplementary* exposure (we have the clips), vs. dropping sound from this tab entirely (readings are the Words tab's job). *Recommendation:* keep it as an optional play button, not a tested facet. `(answer: pending)`
+2. **Drawing/writing on the kanji side** — unchanged from increment 3 (later, behind a Tracing-style gate). `(answer: pending, carried over)`
+3. **Which meanings?** `(answer: 2026-12-20 — all of them, owner: "If a kanji has a few meaning add them all".)` Use every meaning the curriculum MD lists, verbatim.
+
+### Decisions (Round 2)
+
+- 2026-12-20: Character-tab core = shape ↔ meaning(s); readings move to the Words-tab layer. The tab is a scaffold, not the source of truth. (owner approved)
+- 2026-12-20: Teach **all** of a kanji's core meanings. (owner)
+
+### Checklist (Round 2)
+
+- [ ] `Kanji.meanings: List<String>` filled from the curriculum MD (all meanings); `KanjiDataTest` asserts every kanji has ≥1 non-blank meaning
+- [ ] `CharMode` → meaning facets (shape→meaning, meaning→shape); listening dropped; reuse `Skill.RECOGNIZE`/`RECALL`; `kanji:` keys unchanged
+- [ ] Options never ambiguous (no shared shown meaning in a question); `KanjiLessonTest` updated for the meaning model
+- [ ] `CharacterScreen` tiles + `KanjiLessonScreen` intro/choice/feedback show meaning(s); "building-block meaning" framing in the tab subtitle
+- [ ] Open question 1 (audio) answered, and implemented accordingly
+- [ ] Radicals section teaches the component's meaning/name
+- [ ] Curriculum MD "How the app uses this" + `CLAUDE.md` `data/Kanji.kt` bullet updated to the two-layer / meaning model
+- [ ] Emulator-tested at default **and** large text (grid, intro, meaning↔shape choices, feedback) — `emulator-test` skill
+- [ ] Full unit suite + lint green (no new warnings); kana golden snapshot unchanged
+- [ ] `ship-release`: preview APK on PR #25, shown to owner, **sign-off below**
+
+### Sign-off — Round 2 (do not remove)
+
+- [ ] Everything in the Round 2 checklist is ticked, and the whole test suite and lint pass
+- [ ] CI green on PR #25
+- [ ] Nothing outside *Scope* changed (`git diff --stat`)
+- [ ] Branch pushed, PR open, **not merged**
+- [ ] Shown to the owner working: how to try it, what was verified, what isn't covered
+- [ ] **Owner signed off** in their own words: "..." (date)
+- [ ] Merged into `origin` only after the line above is ticked
+
 ## Context log
+
+- 2026-12-20 (Round 2 planned, branch `feat/kanji`): trying the preview, the owner asked whether "memorizing symbols and sounds" is really how kanji is learned, and noted meaning is context-dependent too (大 big → 大人 adult). Discussed the mainstream **two-layer model**: the isolated kanji is a scaffold (core meaning + shape), real readings/meanings live in words. Owner approved pivoting the character tab from sound → **meaning**, teaching **all** of a kanji's meanings, and said "Do this story next." Wrote the Round 2 section above (goal, why, design, one open question — whether to keep supplementary reading audio, checklist, fresh sign-off). **Not built yet** — awaiting the owner's answer on the audio question, then build. The sound-only increments 1–2b stay on the preview until Round 2 replaces the facet.
 
 - 2026-12-20 (increment 2b — reworked after owner feedback, branch `feat/kanji`): two corrections from the owner while trying the preview. (1) *"we are just memorizing the characters and sounds at this point without meaning, meaning and such is in the other section"* → **dropped the whole Meaning facet**: reverted `Skill.MEANING` out of `Progress.kt`/`Kana.kt`/`ProgressScreen`/`ExerciseFactory`; kanji now use only `Skill.RECOGNIZE`/`RECALL`/`LISTEN`, so there's no new Skill at all and kana are literally unchanged. `CharItem` is now `(char, reading)` with no meaning; `CharMode` = reading / recall / listen; the grid tiles and intro/choice/feedback cards show char + reading only. (2) *"radicals and kanji consist of only N5 curriculum content … take away radical and kanji that is not in N5"* + the AskUserQuestion answer **"Radicals = N5 kanji only"** → dropped the separate `Radical(char, name, altNames)` class; `Characters` is now **all 80 N5 kanji** (jlptsensei order, saved as `agent-notes/reference/n5-kanji-curriculum.md`), and the **radicals section = `Characters.radicalChars`**, the ~18 foundational kanji (一 二 十 … 雨), a subset taught by the same sound facets. Radicals share the `kanji:<char>` progress key (a radical *is* one of the kanji). Added 48 new reading clips in all 3 voices via `make_voice_clips.py --all` (also fixed its reading-validator to accept 2-char long vowels like こう→コオ, which it had only allowed for words); clip check green; bumped the per-voice/total size caps in `VoiceClipsTest` for the bigger set. Rewrote `KanjiDataTest`/`KanjiTableExportTest`/`KanjiLessonTest` for the sound-only model. Full unit suite + lint green (same 13 pre-existing findings); **re-verified on the emulator**: kanji grid (char+reading, "know the sound it makes"), radicals grid (the 18 foundational kanji), intro card (char+reading+audio, no meaning), recall choice (reading→character), feedback "Nice! 日 ひ". Next: owner tries the updated preview; then drawing (increment 3) + Words-tab meaning side.
 
