@@ -148,10 +148,6 @@ E_SOUNDS = set("エケセテネヘメレゲゼデベペ")
 # The r-row kana, whose /r/ is a quick tap the compressor's fast attack mangles (see make_voice).
 R_ROW_KANA = {"ら", "り", "る", "れ", "ろ"}
 
-# Affricate kana (stop + fricative): they need a lead-in silence so the burst reads as a release and
-# they don't sound like the plain fricative す/し/ず/じ (see make_voice).
-AFFRICATE_KANA = {"つ", "ち", "づ", "ぢ"}
-
 
 def long_vowels(kata: str) -> str:
     """おう and えい are said as a long お and え (さよう → sayō), so ウ after an o-sound reads as オ
@@ -288,13 +284,6 @@ def make_voice(args, texts: list[str], out: Path, speaker: int, speed: float) ->
               "apad=pad_dur=0.08,"
               f"acompressor=threshold=-24dB:ratio=4:attack={attack}:release=60:makeup=4,"
               "loudnorm=I=-18:TP=-2:LRA=7")
-        # An affricate (つ=ts, ち=tɕ) is a stop closure (silence) then a sharp burst into frication. The
-        # trim above starts the clip flush at the burst, with no silence before it, so the ear hears
-        # plain frication and つ/ち sound like す/し (owner, 2026-12-20: "su and tsu sound identical").
-        # Re-add a short lead-in silence so the burst is heard as a release — the closure cue that makes
-        # it an affricate. Only the affricate kana need it; a fricative like す has no closure to restore.
-        if text in AFFRICATE_KANA:
-            af += ",adelay=50"
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             tmp.write(wav)
             tmp.flush()
