@@ -46,7 +46,7 @@ PRs build a signed **preview pre-release** `v0.1.<run>-pr<N>` the owner can inst
 
 ## Agent notes, stories and skills
 
-Start every task with `agent-notes/README.md`: it explains the layout (vision, decisions log, glossary, reference images, **stories** with checklists and context logs, skills). Feature work has a story in `agent-notes/stories/`. Bugs the owner reports go in the running list in `agent-notes/stories/S-022-bug-fixes-3.md` (S-013 and S-015 were rounds 1 and 2). Keep it updated as you go. Project skills live in `.claude/skills/`: `write-story` (how to write a story here), `emulator-test`, `ship-release`, `add-exercise`, `android-cli`.
+Start every task with `agent-notes/README.md`: it explains the layout (vision, decisions log, glossary, reference images, **stories** with checklists and context logs, skills). Feature work has a story in `agent-notes/stories/`. Bugs the owner reports go in the running list in `agent-notes/stories/S-022-bug-fixes-3.md` (S-013 and S-015 were rounds 1 and 2). Keep it updated as you go. Project skills live in `.claude/skills/`: `write-story` (how to write a story here), `emulator-test`, `ship-release`, `add-exercise`, `add-character` (add a kanji/radical from one `data/Kanji.kt` edit), `android-cli`.
 
 ## App structure
 
