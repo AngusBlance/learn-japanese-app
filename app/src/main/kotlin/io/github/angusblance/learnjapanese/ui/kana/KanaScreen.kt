@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,8 +52,6 @@ import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
 import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.KanaScript
-import io.github.angusblance.learnjapanese.data.ScriptId
-import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.Review
 import io.github.angusblance.learnjapanese.ui.ReviewRow
@@ -66,9 +62,9 @@ import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
-/** The grid and lesson buttons for one kana [script]. */
+/** The grid and lesson buttons for one kana [script]. [section] drives the shared section picker. */
 @Composable
-fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLesson: (List<String>, LessonOptions) -> Unit) {
+fun KanaScreen(script: KanaScript, section: CharSection, onSectionChange: (CharSection) -> Unit, onStartLesson: (List<String>, LessonOptions) -> Unit) {
   val app = LocalContext.current.app
   var length by rememberSaveable { mutableStateOf(app.sessionLength) }
   var style by rememberSaveable {
@@ -100,7 +96,7 @@ fun KanaScreen(script: KanaScript, onScriptChange: (ScriptId) -> Unit, onStartLe
     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Kana", style = MaterialTheme.typography.headlineLarge)
-        ScriptPicker(script, onScriptChange)
+        SectionPicker(section, onSectionChange)
         Spacer(Modifier.weight(1f))
         Text("${known.asPercent()} known", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted, maxLines = 1)
         if (voice == Speaker.Voice.READY) MuteButton(muted) { app.speaker.setMuted(!muted) }
@@ -246,40 +242,6 @@ private fun SettingsLine(summary: String, onClick: () -> Unit) {
     Text("Customise ›", style = MaterialTheme.typography.labelLarge, color = Garden.Matcha, maxLines = 1)
   }
 }
-
-/** Which script the grid shows, as a clear button with a menu (S-023: the two coloured words didn't look tappable). */
-@Composable
-private fun ScriptPicker(script: KanaScript, onScriptChange: (ScriptId) -> Unit) {
-  var open by remember { mutableStateOf(false) }
-  Box {
-    Row(
-      Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(Garden.Card)
-        .clickable(onClickLabel = "Change script") { open = true }
-        .padding(horizontal = 14.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      Text(script.nativeTitle, style = MaterialTheme.typography.titleMedium, color = Garden.Matcha, maxLines = 1)
-      Text("▾", style = MaterialTheme.typography.labelLarge, color = Garden.Moss)
-    }
-    DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Garden.Rice) {
-      Scripts.shown.forEach { s ->
-        DropdownMenuItem(
-          text = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-              Text(s.nativeTitle, style = MaterialTheme.typography.titleMedium, color = if (s == script) Garden.Matcha else Garden.Moss)
-              Text(s.id.englishName, style = MaterialTheme.typography.bodyMedium, color = Garden.MossMuted)
-              if (s == script) Text("✓", style = MaterialTheme.typography.labelLarge, color = Garden.Matcha)
-            }
-          },
-          onClick = { open = false; if (s != script) onScriptChange(s.id) },
-        )
-      }
-    }
-  }
-}
-
-private val ScriptId.englishName get() = name.lowercase().replaceFirstChar { it.uppercase() }
 
 /** No engine on the phone speaks Japanese (S-022, no sound on a Samsung tablet): say so, and open the voice settings. */
 @Composable

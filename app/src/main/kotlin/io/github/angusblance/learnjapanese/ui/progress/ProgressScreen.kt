@@ -232,7 +232,8 @@ private fun SkillsCard(script: KanaScript, progress: Map<String, KanaProgress>) 
       return@Card
     }
     Text("Average over the kana you've started.", style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
-    Skill.entries.forEach { skill ->
+    // MEANING is kanji-only (S-033); kana never have it, so don't show an empty row here.
+    Skill.entries.filter { it != Skill.MEANING }.forEach { skill ->
       val v = strengths.getValue(skill)
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

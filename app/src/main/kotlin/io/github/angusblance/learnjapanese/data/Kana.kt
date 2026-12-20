@@ -40,8 +40,9 @@ data class Kana(
   /** Combinations are two characters and have no drawing exercises. */
   val drawable: Boolean get() = group != KanaGroup.COMBO
 
-  /** The skills that make up this item's "% known". */
-  val skills: List<Skill> get() = if (drawable) Skill.entries else Skill.entries - setOf(Skill.DRAW_GUIDED, Skill.DRAW)
+  /** The skills that make up this item's "% known". [Skill.MEANING] is kanji-only, never a kana's. */
+  val skills: List<Skill> get() =
+    (if (drawable) Skill.entries else Skill.entries - setOf(Skill.DRAW_GUIDED, Skill.DRAW)) - Skill.MEANING
 }
 
 internal class Cell(val char: String, val romaji: String, val alts: List<String>)

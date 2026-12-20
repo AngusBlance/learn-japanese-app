@@ -39,6 +39,8 @@ class ExerciseFactory(
     Skill.LISTEN -> Exercise.Choice(target, options(target, pool, byRomaji = false), ChoiceMode.SOUND_TO_KANA)
     Skill.TYPE -> Exercise.TypeSequence(listOf(target))
     Skill.DRAW_GUIDED, Skill.DRAW -> draw(target)
+    // Kana have no Meaning skill (S-033: it's kanji-only, excluded from Kana.skills), so this never happens.
+    Skill.MEANING -> error("kana have no Meaning skill")
   }
 
   /** A question for [stage] about [target]; [pool] gives the options and words, [targets] the Pairs. */

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
+import io.github.angusblance.learnjapanese.ui.kana.CharSection
+import io.github.angusblance.learnjapanese.ui.kana.CharacterScreen
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
 import io.github.angusblance.learnjapanese.ui.profile.ProfileScreen
 import io.github.angusblance.learnjapanese.ui.words.WordsScreen
@@ -36,10 +38,13 @@ enum class Tab(val glyph: String, val label: String) {
 }
 
 @Composable
-fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}, onOpenTheory: (String) -> Unit = {}) {
+fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}, onOpenTheory: (String) -> Unit = {}, onPractiseChars: (CharSection) -> Unit = {}) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   val app = LocalContext.current.app
-  var script by rememberSaveable { mutableStateOf(app.script) }
+  var section by rememberSaveable { mutableStateOf(CharSection.of(app.script)) }
+  // The leftmost tab's section picker drives both the kana screen and the radicals/kanji screen;
+  // choosing a kana section remembers it as the app's script so a restart lands back there.
+  val onSectionChange: (CharSection) -> Unit = { s -> section = s; s.scriptId?.let { app.script = it } }
   Scaffold(
     containerColor = Garden.Rice,
     bottomBar = {
@@ -62,12 +67,17 @@ fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords
   ) { padding ->
     Box(Modifier.padding(padding)) {
       when (tab) {
-        Tab.KANA -> key(script) {
-          KanaScreen(Scripts[script], onScriptChange = { script = it; app.script = it }, onStartLesson = onStartLesson)
+        Tab.KANA -> key(section) {
+          val scriptId = section.scriptId
+          if (scriptId != null) {
+            KanaScreen(Scripts[scriptId], section, onSectionChange, onStartLesson = onStartLesson)
+          } else {
+            CharacterScreen(section, onSectionChange, onPractise = onPractiseChars)
+          }
         }
         Tab.WORDS -> WordsScreen(onRead = onReadWords, onPractise = onPractiseWords, onReview = onReviewWords, onTheory = onOpenTheory)
         Tab.SPEAKING -> Placeholder("話す", "Speaking", "Listen and repeat, with pronunciation feedback.")
-        Tab.PROFILE -> ProfileScreen(onRestored = { script = app.script }, onStartLesson = onStartLesson)
+        Tab.PROFILE -> ProfileScreen(onRestored = { section = CharSection.of(app.script) }, onStartLesson = onStartLesson)
       }
     }
   }
