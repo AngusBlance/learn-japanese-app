@@ -38,5 +38,5 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | awaiting sign-off | `feat/voice-choice`, PR #19 |
 | [S-031](S-031-stroke-order-lookalikes.md) | Catch wrong stroke order between look-alike strokes (ニ's bottom line first passed) | awaiting sign-off | `fix/stroke-order-lookalikes` |
 | [S-032](S-032-profile-settings.md) | Profile tab: progress + Settings (voice choice, sound, backup) | awaiting sign-off | `feat/profile-settings`, #22 |
-| [S-033](S-033-kanji-and-character-pipeline.md) | Add N5 kanji + an easy "add a character" pipeline (clips/UI/tests auto) | in progress (increments 1–2) | `feat/kanji` |
+| [S-033](S-033-kanji-and-character-pipeline.md) | Add N5 kanji + an easy "add a character" pipeline (clips/UI/tests auto) | awaiting sign-off (increments 1–2) | `feat/kanji`, PR #25 |
 | [S-034](S-034-generic-study-engine.md) | Research: make adding a new *kind* of character cheap (a generic study engine) | backlog (research/spike) | - |

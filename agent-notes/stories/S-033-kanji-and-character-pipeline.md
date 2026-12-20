@@ -5,7 +5,7 @@
 | **Platform** | Android |
 | **Status** | **awaiting sign-off** (2026-12-20, increments 1–2 on the preview APK; drawing + bulk N5 + Words-tab still to come) |
 | **Branch** | `feat/kanji` (from `main`) |
-| **PR** | - |
+| **PR** | #25 (preview) |
 | **Related** | S-005 (katakana as a second script), S-022/S-030 (voice clips), S-016 (hiragana theory), S-007 (Words), the `add-exercise` skill |
 
 ## Goal
