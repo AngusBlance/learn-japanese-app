@@ -1,0 +1,37 @@
+{
+"radicals": [
+{"char":"一","name":"one","altNames":[]},
+{"char":"二","name":"two","altNames":[]},
+{"char":"人","name":"person","altNames":[]},
+{"char":"日","name":"sun","altNames":["day"]},
+{"char":"月","name":"moon","altNames":["month"]},
+{"char":"木","name":"tree","altNames":["wood"]},
+{"char":"山","name":"mountain","altNames":[]},
+{"char":"川","name":"river","altNames":[]},
+{"char":"口","name":"mouth","altNames":[]},
+{"char":"水","name":"water","altNames":[]},
+{"char":"火","name":"fire","altNames":[]},
+{"char":"大","name":"big","altNames":[]},
+{"char":"女","name":"woman","altNames":[]},
+{"char":"子","name":"child","altNames":[]},
+{"char":"丨","name":"line","altNames":["stick"]}
+],
+"kanji": [
+{"char":"一","meanings":["one"],"taughtReading":"いち","onYomi":["イチ","イツ"],"kunYomi":["ひと"],"radicals":["一"]},
+{"char":"二","meanings":["two"],"taughtReading":"に","onYomi":["ニ"],"kunYomi":["ふた"],"radicals":["一","二"]},
+{"char":"三","meanings":["three"],"taughtReading":"さん","onYomi":["サン"],"kunYomi":["み"],"radicals":["一"]},
+{"char":"人","meanings":["person","people"],"taughtReading":"ひと","onYomi":["ジン","ニン"],"kunYomi":["ひと"],"radicals":["人"]},
+{"char":"日","meanings":["sun","day"],"taughtReading":"ひ","onYomi":["ニチ","ジツ"],"kunYomi":["ひ","か"],"radicals":["日"]},
+{"char":"月","meanings":["moon","month"],"taughtReading":"つき","onYomi":["ゲツ","ガツ"],"kunYomi":["つき"],"radicals":["月"]},
+{"char":"木","meanings":["tree","wood"],"taughtReading":"き","onYomi":["モク","ボク"],"kunYomi":["き"],"radicals":["木"]},
+{"char":"山","meanings":["mountain"],"taughtReading":"やま","onYomi":["サン"],"kunYomi":["やま"],"radicals":["山"]},
+{"char":"川","meanings":["river"],"taughtReading":"かわ","onYomi":["セン"],"kunYomi":["かわ"],"radicals":["川"]},
+{"char":"口","meanings":["mouth"],"taughtReading":"くち","onYomi":["コウ"],"kunYomi":["くち"],"radicals":["口"]},
+{"char":"水","meanings":["water"],"taughtReading":"みず","onYomi":["スイ"],"kunYomi":["みず"],"radicals":["水"]},
+{"char":"火","meanings":["fire"],"taughtReading":"ひ","onYomi":["カ"],"kunYomi":["ひ"],"radicals":["火"]},
+{"char":"大","meanings":["big","large"],"taughtReading":"おおきい","onYomi":["ダイ","タイ"],"kunYomi":["おお"],"radicals":["大"]},
+{"char":"中","meanings":["middle","inside"],"taughtReading":"なか","onYomi":["チュウ"],"kunYomi":["なか"],"radicals":["口","丨"]},
+{"char":"女","meanings":["woman"],"taughtReading":"おんな","onYomi":["ジョ","ニョ"],"kunYomi":["おんな"],"radicals":["女"]},
+{"char":"子","meanings":["child"],"taughtReading":"こ","onYomi":["シ","ス"],"kunYomi":["こ"],"radicals":["子"]}
+]
+}

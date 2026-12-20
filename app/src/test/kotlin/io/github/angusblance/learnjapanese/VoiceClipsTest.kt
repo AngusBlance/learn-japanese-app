@@ -1,5 +1,6 @@
 package io.github.angusblance.learnjapanese
 
+import io.github.angusblance.learnjapanese.data.Characters
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.data.Theory
 import io.github.angusblance.learnjapanese.data.VoiceChoice
@@ -23,7 +24,8 @@ class VoiceClipsTest {
   /** One per sound: katakana kana use the hiragana clip, so only hiragana kana are listed. */
   private val texts: List<String> =
     (Scripts.hiragana.items.map { it.char } + Words.hiragana.map { it.kana } + Words.katakana.map { it.kana } +
-      WordBook.sections.flatMap { s -> s.phrases.map { it.spoken } } + Theory.spoken).distinct()
+      WordBook.sections.flatMap { s -> s.phrases.map { it.spoken } } + Theory.spoken +
+      Characters.spoken).distinct()
 
   @Test fun `tools voice texts list is up to date`() {
     val file = File("../tools/voice_texts.json")
