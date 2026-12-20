@@ -9,6 +9,7 @@ import io.github.angusblance.learnjapanese.lesson.CharExercise
 import io.github.angusblance.learnjapanese.lesson.CharItem
 import io.github.angusblance.learnjapanese.lesson.CharMode
 import io.github.angusblance.learnjapanese.lesson.KanjiLesson
+import java.io.File
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -94,6 +95,22 @@ class KanjiLessonTest {
       val readings = opts.mapNotNull { it.reading }
       assertEquals("no duplicate readings", readings.size, readings.toSet().size)
     }
+  }
+
+  @Test fun `an old progress file loads - kanji start fresh and kana are untouched`() {
+    // A file written before kanji existed: only kana keys, no "kanji:"/"radical:" keys, no MEANING skill.
+    val f = File.createTempFile("progress", ".json").apply {
+      writeText("""{"version":1,"kana":{"あ":{"skills":{"RECOGNIZE":{"score":0.9,"attempts":3,"correct":3}}}}}""")
+      deleteOnExit()
+    }
+    val repo = ProgressRepository(file = f)
+    assertEquals("existing kana progress is kept", 0.9f, repo.get("あ").score(Skill.RECOGNIZE), 1e-3f)
+    assertTrue("a kanji with no saved key starts fresh", repo.get("kanji:水").isNew)
+    assertTrue("a radical starts fresh", repo.get("radical:木").isNew)
+    // Recording a kanji doesn't disturb the kana progress alongside it in the same file.
+    repo.record("kanji:水", Skill.MEANING, true)
+    assertFalse(repo.get("kanji:水").isNew)
+    assertEquals(0.9f, repo.get("あ").score(Skill.RECOGNIZE), 1e-3f)
   }
 
   @Test fun `answering lifts a character's percent known`() {
