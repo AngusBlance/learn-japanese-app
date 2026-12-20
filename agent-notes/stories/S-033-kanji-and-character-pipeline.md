@@ -166,10 +166,10 @@ All answered on the owner's "carry on" — **pending their override** if any fee
 - [ ] New **Meaning** facet/Skill for kanji (kanji→meaning, meaning→kanji) alongside Reading/Listening/Draw; character-tab questions stay in isolation (no word context)
 - [ ] Words-tab side (separate PR/story if large): reading-in-context, okurigana, example words/sentences, kanji theory in our own words (lean on the Tofugu/Tae Kim intro pages)
 - [ ] Kanji progress under new keys (`kanji:<char>`) with defaults + a load-an-old-file test; added to both backup rules (`BackupRulesTest`)
-- [ ] Voice: kanji readings flow into `voice_texts.json` via `VoiceClipsTest`; clips made with `tools/make_voice_clips.py --all`; `check_voice_clips.py` green
+- [x] Voice: kanji readings flow into `voice_texts.json` via `VoiceClipsTest`; clips made with `tools/make_voice_clips.py --all`; `check_voice_clips.py` green (increment 1)
 - [ ] Stroke data: `kanjivg_to_json.py` emits `assets/strokes/kanji.json` for the set
 - [ ] Exercise/session wiring for kanji (reuse `MasteryEngine`, `WorkingSet`, `Tuning`, drawing canvas where possible; new types via the `add-exercise` skill)
-- [ ] `CharacterPipelineTest`: every studyable has its clips, strokes (if drawable) and grid cell
+- [x] Data guard `KanjiDataTest` (unique chars, well-formed readings, known radicals) + `KanjiTableExportTest` writes `tools/kanji_table.json` (increment 1; strokes/grid checks added with the UI/drawing)
 - [ ] UI per open question 2; check at default **and** large text (font 1.3, density 480) with the `emulator-test` skill and `tools/lesson_bot.py`
 - [ ] If lesson building changed: regenerate the golden snapshot (`-Pgolden.update=true`) and describe the diff in the PR
 - [ ] N5 kanji data filled in (readings + meanings), per the rollout choice
@@ -187,6 +187,8 @@ All answered on the owner's "carry on" — **pending their override** if any fee
 - [ ] Merged into `origin` only after the line above is ticked
 
 ## Context log
+
+- 2026-12-20 (increment 1, branch `feat/kanji`): built the data layer + audio pipeline. `data/Kanji.kt` = `Radical`, `Kanji`, `Characters` (seed: 15 pictographic N5 kanji that double as the foundational radicals + 丨; meanings, one taught hiragana reading each, on/kun, radical links). Taught readings now flow into `voice_texts.json` (VoiceClipsTest) and have clips in all 3 voices; `tools/kanji_table.json` exported for the Python tools; `KanjiDataTest` guards the data. Tests + clip check green. **Next (increment 2):** a `Studyable`/`CharItem` interface over the `Kana`-typed engine (Progress/MasteryEngine/cards/picker/exercises all take `Kana` today) so kanji + radicals can be studied; then the character-tab sections (dropdown: hiragana/katakana/radicals/kanji), the Meaning facet/Skill, and kanji exercises. Strokes (increment 3) need the KanjiVG kanji SVG set downloaded to /data.
 
 - 2026-12-20: Owner said "Carry on I gues" (carry on) and chose to build S-033. Adopted the recommended answers to Q3–Q6 (small batch first; one primary reading per kanji; radicals as a curated section learnt first; recognition+reading before writing), pending owner override. Branch `feat/kanji`. Starting with grounding + the data model.
 
