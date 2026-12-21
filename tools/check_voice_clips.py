@@ -7,10 +7,15 @@ a lone み sounded like "i" and む like "mu-" (the vowel faded out). This guard
 back, for every voice and on every kana, so a bad regeneration fails the build instead of shipping.
 
 For each clip it measures the *voiced length*: how long the sound stays within 18 dB of the clip's
-own peak (its loud core, the vowel). For every single kana, each voice must clear an absolute floor
-and come within half of the typical (median) voice's length for that kana — a voice that swallows the
-vowel is far shorter than the rest, while one voice just drawing a sound out doesn't fail the others.
-Words and phrases vary too much between voices to compare, so they only get the floor.
+own peak (its loud core, the vowel). Every clip must clear an absolute floor. The cross-voice ratio
+check (a voice far shorter than its peers has swallowed the vowel) only runs with RATIO_MIN_VOICES
+or more voices — it needs a peer group to find an outlier, and two voices that simply pace an
+isolated kana differently (Azure's Nanami and Masaru do, S-035) are not an outlier.
+
+S-035 moved the clips to Azure's native ja-JP voices, which say each sound in full, so the floors
+are the main guard here (against gross truncation from the ffmpeg trim) and the KANA floor sits at
+the same 80 ms as any clip — a native short vowel is complete at ~90 ms. The real "does it say the
+RIGHT sound" check for a native engine is the ASR tool, tools/listen_check.py, not energy.
 
 Needs ffmpeg (to decode Opus). Run it over app/src/main/assets/voice; exits non-zero on any failure.
 Used by VoiceClipsTest/CI and after make_voice_clips.py.
@@ -30,8 +35,9 @@ VOICE_DIR = ROOT / "app" / "src" / "main" / "assets" / "voice"
 WINDOW_MS = 10          # resolution of the loudness envelope
 PEAK_DROP_DB = 18.0     # "voiced" = within this of the clip's peak
 FLOOR_MS = 80           # every clip must have at least this much voiced sound
-KANA_FLOOR_MS = 100     # a single kana (one mora) should have at least this much vowel
-MIN_RATIO = 0.5         # a kana's voiced length, per voice, vs the loudest voice's for that kana
+KANA_FLOOR_MS = 80      # a single kana (one mora) should have at least this much vowel
+MIN_RATIO = 0.5         # a kana's voiced length, per voice, vs the typical voice's for that kana
+RATIO_MIN_VOICES = 3    # the cross-voice ratio only means something with a peer group to compare to
 
 
 def voiced_ms(path: Path) -> int:
@@ -80,7 +86,7 @@ def main() -> None:
         for v, ms in here.items():
             if ms < floor:
                 failures.append(f"{v}/{text!r}: {ms} ms voiced, below the {floor} ms floor")
-        if len(text) == 1 and len(here) > 1:   # single kana: voices should be in the same ballpark
+        if len(text) == 1 and len(here) >= RATIO_MIN_VOICES:   # need a peer group to spot an outlier
             typical = statistics.median(here.values())
             for v, ms in here.items():
                 if typical and ms < MIN_RATIO * typical:

@@ -36,7 +36,7 @@ class VoiceClipsTest {
   }
 
   private fun index(v: VoiceChoice) = VoiceClips.parse(File("src/main/assets/${v.index}").readText(), v.dir)
-  private val ryusei by lazy { index(VoiceChoice.RYUSEI) }
+  private val nanami by lazy { index(VoiceChoice.NANAMI) }
 
   @Test fun `every kana and word has a clip file, in every voice`() {
     for (v in VoiceChoice.entries) {
@@ -54,32 +54,35 @@ class VoiceClipsTest {
   }
 
   @Test fun `each voice's clips come from its own folder`() {
-    assertEquals("voice/ryusei/${File(ryusei.pathFor("あ")!!).name}", ryusei.pathFor("あ"))
-    val sora = index(VoiceChoice.SORA)
-    assertEquals("voice/sora/${File(ryusei.pathFor("あ")!!).name}", sora.pathFor("あ"))
-    assertEquals(sora.pathFor("あ"), sora.pathFor("ア"))
+    assertEquals("voice/nanami/${File(nanami.pathFor("あ")!!).name}", nanami.pathFor("あ"))
+    val masaru = index(VoiceChoice.MASARU)
+    assertEquals("voice/masaru/${File(nanami.pathFor("あ")!!).name}", masaru.pathFor("あ"))
+    assertEquals(masaru.pathFor("あ"), masaru.pathFor("ア"))
   }
 
   @Test fun `katakana kana use their hiragana clip, katakana words their own`() {
-    assertEquals(ryusei.pathFor("あ"), ryusei.pathFor("ア"))
-    assertEquals(ryusei.pathFor("きゃ"), ryusei.pathFor("キャ"))
-    assertTrue(ryusei.pathFor("カメラ") != null && ryusei.pathFor("カメラ") != ryusei.pathFor("かめら"))
+    assertEquals(nanami.pathFor("あ"), nanami.pathFor("ア"))
+    assertEquals(nanami.pathFor("きゃ"), nanami.pathFor("キャ"))
+    assertTrue(nanami.pathFor("カメラ") != null && nanami.pathFor("カメラ") != nanami.pathFor("かめら"))
   }
 
-  @Test fun `the saved voice defaults to 青山龍星`() {
-    assertEquals(VoiceChoice.RYUSEI, VoiceChoice.DEFAULT)
-    assertEquals(VoiceChoice.RYUSEI, VoiceChoice.fromId(null))
-    assertEquals(VoiceChoice.RYUSEI, VoiceChoice.fromId("a voice from a newer version"))
+  @Test fun `the saved voice defaults to Nanami`() {
+    assertEquals(VoiceChoice.NANAMI, VoiceChoice.DEFAULT)
+    assertEquals(VoiceChoice.NANAMI, VoiceChoice.fromId(null))
+    assertEquals(VoiceChoice.NANAMI, VoiceChoice.fromId("a voice from a newer version"))
+    // A voice id saved by an older (VOICEVOX) version is unknown now and falls back to the default.
+    assertEquals(VoiceChoice.NANAMI, VoiceChoice.fromId("ryusei"))
     VoiceChoice.entries.forEach { assertEquals(it, VoiceChoice.fromId(it.id)) }
   }
 
   @Test fun `every voice is credited`() {
-    VoiceChoice.entries.forEach { assertTrue(it.id, "VOICEVOX:${it.speaker}" in VoiceChoice.CREDITS) }
+    VoiceChoice.entries.forEach { assertTrue(it.id, it.speaker in VoiceChoice.CREDITS) }
+    assertTrue("Azure" in VoiceChoice.CREDITS)
   }
 
   @Test fun `clips stay small, per voice and in all`() {
     val sizes = VoiceChoice.entries.associate { v -> v.id to File("src/main/assets/${v.dir}").listFiles()!!.sumOf { it.length() } }
-    // Headroom for the full N5 kanji set (S-033); the breathy 九州そら clips are the largest.
+    // Headroom for the full N5 kanji set (S-033).
     sizes.forEach { (id, size) -> assertTrue("$id clips are ${size / 1024} KB", size < 1_100_000) }
     assertTrue("clips are ${sizes.values.sum() / 1024} KB", sizes.values.sum() < 3_000_000)
   }

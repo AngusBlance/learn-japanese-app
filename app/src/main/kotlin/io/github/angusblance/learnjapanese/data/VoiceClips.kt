@@ -5,24 +5,22 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The voices the learner can pick (S-030), each a folder of clips in `assets/voice/<id>/` made by
- * `tools/make_voice_clips.py --voice <id>` (its `VOICES` table gives the VOICEVOX style). Every
- * voice's terms (the engine's `GET /speaker_info` policy) allow use with the credit "VOICEVOX:<name>",
- * which the kana sheet shows. [RYUSEI] is the default, so anyone who never picks keeps today's voice.
+ * The voices the learner can pick (S-030; S-035 moved them to Microsoft Azure's native ja-JP neural
+ * voices), each a folder of clips in `assets/voice/<id>/` made by `tools/make_voice_clips.py --voice
+ * <id>` (its `VOICES` table gives the Azure voice). The voices are Azure's newest "DragonHD" tier;
+ * the kana sheet credits them. [NANAMI] is the default. A saved id from an older version (ryusei,
+ * sora, takehiro) is unknown now and falls back to [DEFAULT], so nobody is left without a voice.
  */
 enum class VoiceChoice(val id: String, val label: String, val speaker: String, val about: String) {
-  RYUSEI("ryusei", "Man", "青山龍星", "Calm and clear"),
-  SORA("sora", "Woman", "九州そら", "A clear, grown-up voice"),
-  TAKEHIRO("takehiro", "Lively", "玄野武宏", "Upbeat and anime-style"),
+  NANAMI("nanami", "Woman", "七海 Nanami", "Clear and natural"),
+  MASARU("masaru", "Man", "勝 Masaru", "Warm and natural"),
   ;
-
-  val credit: String get() = "VOICEVOX:$speaker"
 
   val dir: String get() = "${VoiceClips.DIR}/$id"
   val index: String get() = "$dir/index.json"
 
   companion object {
-    val DEFAULT = RYUSEI
+    val DEFAULT = NANAMI
 
     /** The saved id; anything missing or unknown is [DEFAULT]. */
     fun fromId(id: String?): VoiceChoice = entries.firstOrNull { it.id == id } ?: DEFAULT
@@ -36,8 +34,8 @@ enum class VoiceChoice(val id: String, val label: String, val speaker: String, v
     /** What the ▶ next to each voice in Settings (Profile tab) says. */
     const val SAMPLE = "こんにちは"
 
-    /** Shown with the other credits: every bundled voice's terms require its credit. */
-    val CREDITS: String get() = "Voices: " + entries.joinToString(", ") { it.credit }
+    /** Shown with the other credits: the bundled voices are Microsoft Azure's ja-JP neural voices. */
+    val CREDITS: String get() = "Voices: Microsoft Azure Neural (" + entries.joinToString(", ") { it.speaker } + ")"
   }
 }
 
