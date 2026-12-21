@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | **Round 2 built, awaiting sign-off** (2026-12-21): character tab now teaches **meaning** (shape↔meaning), reading kept as an optional ▶ play button. Built on `feat/kanji`/PR #25 alongside the S-035 Azure voice swap; owner asked to merge both. Emulator check + preview still to confirm. |
+| **Status** | **Round 2 merged & shipped in v0.1.90** (2026-12-21): character tab now teaches **meaning** (shape↔meaning), reading kept as an optional ▶ play button. Shipped on PR #25 with the S-035 Azure voice swap; owner: "just merge all changes". Emulator-verified both facets at default + large text. |
 | **Branch** | `feat/kanji` (from `main`) |
 | **PR** | #25 (preview) |
 | **Related** | S-005 (katakana as a second script), S-022/S-030 (voice clips), S-016 (hiragana theory), S-007 (Words), the `add-exercise` skill |
@@ -248,9 +248,9 @@ Worked examples (become table-driven tests):
 - [x] Open question 1 (audio) answered — kept as an optional ▶ play button (intro/meaning cards) + tap-to-play on grid cells; not a tested facet
 - [x] Radicals section teaches the kanji's meaning, same as the kanji section (radical = one of the N5 kanji)
 - [x] Curriculum MD "How the app uses this" + `CLAUDE.md` `data/Kanji.kt` bullet + `add-character` skill updated to the meaning model
-- [ ] Emulator-tested at default **and** large text (grid, intro, meaning↔shape choices, feedback) — `emulator-test` skill
-- [ ] Full unit suite + lint green (no new warnings); kana golden snapshot unchanged
-- [ ] `ship-release`: preview APK on PR #25, shown to owner, **sign-off below**
+- [x] Emulator-tested at default **and** large text (grid shows meanings, intro char+meaning+▶, "What does it mean?" + "Which character means this?" choices, feedback "Nice! 一 one / いち") — `emulator-test` skill
+- [x] Full unit suite + lint green (13 pre-existing lint findings, no new); kana golden snapshot unchanged
+- [x] `ship-release`: merged on PR #25, shipped in **v0.1.90** (owner: "just merge all changes")
 
 ### Sign-off — Round 2 (do not remove)
 
