@@ -16,12 +16,13 @@ class ProfileSettingsTest {
     assertEquals(listOf("Kana", "Words", "Speaking", "Profile"), Tab.entries.map { it.label })
   }
 
-  @Test fun `a backup made before the move still restores the voice and mute`() {
-    // Written by the S-030 build, when the voice was picked in the Customise sheet.
+  @Test fun `an old backup restores mute, and its retired voice keeps the one in use`() {
+    // Written by the S-030 build (VOICEVOX voices). S-035 moved to Azure voices, so "sora" is gone:
+    // restoring an unknown voice returns null, which the app reads as "keep the voice in use".
     val text = """{"app": "learn-japanese", "version": 1, "kana": {}, "settings": {"muted": "true", "voice": "sora", "sessionLength": "20"}}"""
     val settings = ProgressBackup.decode(text)!!.settings
     assertEquals("true", settings["muted"])
-    assertEquals(VoiceChoice.SORA, VoiceChoice.fromSettings(settings))
+    assertEquals(null, VoiceChoice.fromSettings(settings))
   }
 
   @Test fun `every voice survives a backup under the same key`() {

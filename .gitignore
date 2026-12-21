@@ -22,3 +22,6 @@ signing.env
 # Python
 __pycache__/
 .kotlin/
+
+# listen_check.py ASR scratch files
+*.ogg.*.wav
