@@ -6,10 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The N5 kanji data is well-formed (S-033), so adding a character can't silently ship with a bad
- * reading or a radical that isn't in the set. The character tab teaches by sound only (no meaning),
- * so only readings are checked here. Voice-clip coverage is VoiceClipsTest's job (Characters.spoken
- * is in its list); stroke coverage is added when drawing is wired.
+ * The N5 kanji data is well-formed (S-033; Round 2 adds meanings), so adding a character can't
+ * silently ship with a bad reading, a missing meaning or a radical that isn't in the set. Voice-clip
+ * coverage is VoiceClipsTest's job (Characters.spoken is in its list); stroke coverage is added when
+ * drawing is wired.
  */
 class KanjiDataTest {
   private fun isHiragana(s: String) = s.isNotEmpty() && s.all { it in '\u3041'..'\u3096' || it == 'ー' }
@@ -29,6 +29,20 @@ class KanjiDataTest {
       assertTrue("${k.char}: kun'yomi must be hiragana", k.kunYomi.all(::isHiragana))
       assertTrue("${k.char}: needs at least one reading", k.onYomi.isNotEmpty() || k.kunYomi.isNotEmpty())
     }
+  }
+
+  @Test fun `every kanji has at least one meaning, each non-blank and unique within the kanji`() {
+    for (k in Characters.kanji) {
+      assertTrue("${k.char}: needs at least one meaning", k.meanings.isNotEmpty())
+      assertTrue("${k.char}: a meaning is blank", k.meanings.all { it.isNotBlank() })
+      assertEquals("${k.char}: duplicate meaning", k.meanings.size, k.meanings.toSet().size)
+    }
+  }
+
+  @Test fun `no two kanji share the exact meaning text, so a meaning question is never ambiguous`() {
+    val joined = Characters.kanji.map { it.meanings.joinToString(", ") }
+    val dupes = joined.groupingBy { it }.eachCount().filter { it.value > 1 }.keys
+    assertTrue("kanji share a meaning string: $dupes", dupes.isEmpty())
   }
 
   @Test fun `the taught reading is one of the kanji's own readings`() {

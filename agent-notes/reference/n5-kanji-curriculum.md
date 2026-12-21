@@ -6,14 +6,14 @@ The full JLPT N5 kanji set — **80 kanji** — as the source of truth for S-033
 
 ## How the app uses this
 
-- **Character ("leftmost") tab = shape ↔ sound only.** The learner memorises the character and the noise it makes — no meaning here (owner, 2026-12-20: "we are just memorizing the characters and sounds at this point without meaning, meaning and such is in the other section"). So the app teaches/voices the **taught reading** below, and asks kanji→reading, reading→kanji and listening (and drawing later). **Meaning is NOT taught in this tab** — it belongs to the Words tab.
-- **Meaning column** is kept here only as reference for the Words tab; it is not shown in the character tab.
-- **Taught reading** is my recommended single reading to teach as the character's "sound" (hiragana). Usually the kun'yomi when the kanji is commonly said alone (水→みず, 山→やま), the on'yomi otherwise. **Review and change freely** — it must be one of the on/kun readings listed (the data-guard test checks that).
+- **Character ("leftmost") tab = shape ↔ meaning** (S-033 Round 2, owner 2026-12-21: "change the kanji so that it gives us a general meaning to individual kanji rather than sounds"). The learner sees the kanji and picks its general meaning, or sees a meaning and picks the kanji. The **taught reading** is still carried and playable (▶ button, tap a grid cell) but is **not** a question. Real readings-in-context are the Words tab's job.
+- **Meaning column** is the source of truth for what the tab teaches: `Kanji.meanings` holds **all** of a kanji's meanings (most common first). No two kanji may share the exact meaning string (the data guard enforces it, so a choice is never ambiguous).
+- **Taught reading** is the single reading voiced here (hiragana). Usually the kun'yomi when the kanji is commonly said alone (水→みず, 山→やま), the on'yomi otherwise. **Review and change freely** — it must be one of the on/kun readings listed (the data-guard test checks that).
 - Readings: on'yomi in カタカナ, kun'yomi in ひらがな (okurigana in parentheses), exactly as the source gives them.
 
 ## The 80 kanji (jlptsensei order ≈ by frequency)
 
-| # | Kanji | Taught reading (sound) | On'yomi | Kun'yomi | Meaning (Words tab only) |
+| # | Kanji | Taught reading (sound) | On'yomi | Kun'yomi | Meaning (taught here) |
 |---|---|---|---|---|---|
 | 1 | 日 | ひ | ニチ, ジツ | ひ, -び, -か | day, sun |
 | 2 | 一 | いち | イチ | ひと(つ) | one |

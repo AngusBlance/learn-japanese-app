@@ -10,10 +10,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Writes tools/kanji_table.json from [Characters] (S-033), so the Python tools (stroke generation
- * from KanjiVG, future bots) read the same kanji instead of keeping their own copy. The character
- * tab teaches by sound only, so the export carries readings, not meanings. Rewritten every run;
- * fails if that changed it, so commit the new file.
+ * Writes tools/kanji_table.json from [Characters] (S-033; Round 2 adds meanings), so the Python
+ * tools (stroke generation from KanjiVG, future bots) read the same kanji instead of keeping their
+ * own copy. Rewritten every run; fails if that changed it, so commit the new file.
  */
 class KanjiTableExportTest {
   @Test fun `tools kanji table is up to date`() {
@@ -24,6 +23,7 @@ class KanjiTableExportTest {
         put("taughtReading", k.taughtReading)
         put("onYomi", JsonArray(k.onYomi.map(::JsonPrimitive)))
         put("kunYomi", JsonArray(k.kunYomi.map(::JsonPrimitive)))
+        put("meanings", JsonArray(k.meanings.map(::JsonPrimitive)))
         put("radical", k.char in Characters.radicalChars)
       }.toString()
     }

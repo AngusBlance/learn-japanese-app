@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | **Round 2 planned** (2026-12-20): pivoting the character tab from isolated sound → **meaning** (two-layer model, owner approved — see Round 2 below). Increments 1–2 (pipeline, 80-kanji data, 4 sections, voice fix) are on the preview APK; Round 2 is the next build. |
+| **Status** | **Round 2 built, awaiting sign-off** (2026-12-21): character tab now teaches **meaning** (shape↔meaning), reading kept as an optional ▶ play button. Built on `feat/kanji`/PR #25 alongside the S-035 Azure voice swap; owner asked to merge both. Emulator check + preview still to confirm. |
 | **Branch** | `feat/kanji` (from `main`) |
 | **PR** | #25 (preview) |
 | **Related** | S-005 (katakana as a second script), S-022/S-030 (voice clips), S-016 (hiragana theory), S-007 (Words), the `add-exercise` skill |
@@ -230,7 +230,7 @@ Worked examples (become table-driven tests):
 
 ### Open questions (Round 2)
 
-1. **Keep the reading audio on the character tab?** A play button that says the kanji's `taughtReading` as *supplementary* exposure (we have the clips), vs. dropping sound from this tab entirely (readings are the Words tab's job). *Recommendation:* keep it as an optional play button, not a tested facet. `(answer: pending)`
+1. **Keep the reading audio on the character tab?** A play button that says the kanji's `taughtReading` as *supplementary* exposure (we have the clips), vs. dropping sound from this tab entirely (readings are the Words tab's job). *Recommendation:* keep it as an optional play button, not a tested facet. `(answer: 2026-12-21 — kept, built: ▶ on the intro/meaning cards and tap-to-play on grid cells; not a question. Done on my recommendation since the owner said "just merge all changes" — owner can switch to meaning-only if preferred.)`
 2. **Drawing/writing on the kanji side** — unchanged from increment 3 (later, behind a Tracing-style gate). `(answer: pending, carried over)`
 3. **Which meanings?** `(answer: 2026-12-20 — all of them, owner: "If a kanji has a few meaning add them all".)` Use every meaning the curriculum MD lists, verbatim.
 
@@ -241,13 +241,13 @@ Worked examples (become table-driven tests):
 
 ### Checklist (Round 2)
 
-- [ ] `Kanji.meanings: List<String>` filled from the curriculum MD (all meanings); `KanjiDataTest` asserts every kanji has ≥1 non-blank meaning
-- [ ] `CharMode` → meaning facets (shape→meaning, meaning→shape); listening dropped; reuse `Skill.RECOGNIZE`/`RECALL`; `kanji:` keys unchanged
-- [ ] Options never ambiguous (no shared shown meaning in a question); `KanjiLessonTest` updated for the meaning model
-- [ ] `CharacterScreen` tiles + `KanjiLessonScreen` intro/choice/feedback show meaning(s); "building-block meaning" framing in the tab subtitle
-- [ ] Open question 1 (audio) answered, and implemented accordingly
-- [ ] Radicals section teaches the component's meaning/name
-- [ ] Curriculum MD "How the app uses this" + `CLAUDE.md` `data/Kanji.kt` bullet updated to the two-layer / meaning model
+- [x] `Kanji.meanings: List<String>` filled from the curriculum MD (all meanings); `KanjiDataTest` asserts every kanji has ≥1 non-blank meaning, and no two kanji share a meaning string
+- [x] `CharMode` → meaning facets (`MEANING` shape→meaning, `RECALL` meaning→shape); listening dropped; reuse `Skill.RECOGNIZE`/`RECALL`; `kanji:` keys unchanged
+- [x] Options never ambiguous (no shared shown meaning in a question); `KanjiLessonTest` updated for the meaning model
+- [x] `CharacterScreen` tiles + `KanjiLessonScreen` intro/choice/feedback show meaning(s); meaning framing in the tab subtitle
+- [x] Open question 1 (audio) answered — kept as an optional ▶ play button (intro/meaning cards) + tap-to-play on grid cells; not a tested facet
+- [x] Radicals section teaches the kanji's meaning, same as the kanji section (radical = one of the N5 kanji)
+- [x] Curriculum MD "How the app uses this" + `CLAUDE.md` `data/Kanji.kt` bullet + `add-character` skill updated to the meaning model
 - [ ] Emulator-tested at default **and** large text (grid, intro, meaning↔shape choices, feedback) — `emulator-test` skill
 - [ ] Full unit suite + lint green (no new warnings); kana golden snapshot unchanged
 - [ ] `ship-release`: preview APK on PR #25, shown to owner, **sign-off below**
@@ -276,3 +276,5 @@ Worked examples (become table-driven tests):
 
 - 2026-12-18 (research round, owner asked how other apps/forums/intro-pages handle kanji): added the Research, fundamentals, question-type and radicals sections. Owner decisions recorded: character ("leftmost") tab teaches kanji in **isolation** (shape↔reading↔meaning, "just the noises"), Words tab teaches words/context/theory (Q1); kanji + radicals are **sections in the leftmost tab**, not a new bottom-nav tab (Q2); **radicals are their own section** learned before kanji (owner: "symbols to memorize before even learning kanji… could be its own section"). New open questions: which single reading to teach/voice per kanji (Q4), radical set size (Q5), writing vs recognition-only (Q6). Sources in the Research section (Duolingo blog, WaniKani knowledge base + forum, Tofugu, Tae Kim, italki, Fluent in 3 Months). Still **not started** — blocked on Q3–Q6.
 - 2026-12-18: Story written from the owner's request to add N5 kanji + an easy add-a-character pipeline. Owner doesn't want to decide the kanji-teaching questions yet, so they're recorded as open questions 1–3 with recommendations. Grounded in `data/Kana.kt`, `KanaScript`, `VoiceClipsTest`/`voice_texts.json`, `make_voice_clips.py`, `check_voice_clips.py` (S-022), `kanjivg_to_json.py`, the engine and `ui/HomeScreen.kt`. Key finding: the kana side is already a derive-from-data pipeline (sounds, tables, strokes), but kanji don't fit the `Kana` model (meaning + multiple readings, ambiguous lone-char sound), so they need their own item type — hence the open questions. N5 list compiled from jlptsensei/ejable/kanji.jepang.org (no official list exists). **Not started** — blocked on the open questions.
+
+- 2026-12-21 (Round 2 built, branch `feat/kanji`): owner — "change the kanji so that it gives us a general meaning to individual kanji rather than sounds … just merge all changes". Built the meaning pivot: `Kanji.meanings` filled for all 80 from the curriculum MD (all meanings, most common first); `CharItem(char, reading, meaning)`; `CharMode` = `MEANING` (see→meaning) + `RECALL` (meaning→shape), `LISTEN` dropped; `allSkills`/`skills` now `[RECOGNIZE, RECALL]`; `options()` dedups by meaning. The reading is kept as an optional ▶ play button (intro + meaning cards) and tap-to-play on grid cells — not a question (open-Q1 resolved on my recommendation, owner said merge). UI: grid cells show meaning, lesson prompts "What does it mean?" / "Which character means this?", summary/feedback show char + meaning. Tests rewritten (`KanjiDataTest` adds meaning guards incl. no-shared-meaning; `KanjiLessonTest` meaning facets; `KanjiTableExportTest` exports `meanings`). Docs updated (CLAUDE.md, curriculum MD, add-character skill). Still to do: regenerate `tools/kanji_table.json` (export test), full suite + lint, emulator check, preview. Ridealong with S-035 (Azure voices) on the same PR.

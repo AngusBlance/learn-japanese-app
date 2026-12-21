@@ -19,13 +19,11 @@ class KanjiLessonViewModel(
   private val repo: ProgressRepository,
   radicals: Boolean,
   length: Int,
-  listening: Boolean,
   random: Random = Random.Default,
   now: () -> Long = System::currentTimeMillis,
-  listeningNow: () -> Boolean = { listening },
 ) : ViewModel() {
   private val items: List<CharItem> = if (radicals) CharItem.radicals else CharItem.kanji
-  private val lesson = KanjiLesson(items, repo::get, listening, length, random, now, listeningNow)
+  private val lesson = KanjiLesson(items, repo::get, length, random, now)
 
   val exercises = mutableStateListOf<CharExercise>().apply { add(lesson.next()) }
   var index by mutableIntStateOf(0)

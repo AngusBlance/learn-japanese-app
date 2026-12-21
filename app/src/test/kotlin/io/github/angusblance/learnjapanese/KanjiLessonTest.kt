@@ -16,15 +16,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** S-033: N5 kanji (and the radical subset) studied by sound on the kana mastery engine. */
+/** S-033 Round 2: N5 kanji (and the radical subset) studied by meaning on the kana mastery engine. */
 class KanjiLessonTest {
   private val kanji = CharItem.kanji
   private val radicals = CharItem.radicals
 
   /** Plays a whole lesson, answering every question [right], and returns the questions asked. */
-  private fun play(items: List<CharItem>, right: Boolean, listening: Boolean = true, seed: Int = 1): List<CharExercise.Choice> {
+  private fun play(items: List<CharItem>, right: Boolean, seed: Int = 1): List<CharExercise.Choice> {
     val repo = ProgressRepository(file = null)
-    val lesson = KanjiLesson(items, repo::get, listening, length = 40, random = Random(seed))
+    val lesson = KanjiLesson(items, repo::get, length = 40, random = Random(seed))
     val choices = mutableListOf<CharExercise.Choice>()
     var guard = 0
     while (true) {
@@ -43,42 +43,40 @@ class KanjiLessonTest {
   @Test fun `the full N5 set and the radical subset are study items`() {
     assertEquals(80, kanji.size)
     assertEquals(Characters.radicalChars.size, radicals.size)
-    assertTrue("every item voices a reading", (kanji + radicals).all { it.reading.isNotBlank() })
+    assertTrue("every item has a meaning", (kanji + radicals).all { it.meaning.isNotBlank() })
+    assertTrue("every item carries a reading to play", (kanji + radicals).all { it.reading.isNotBlank() })
     assertTrue("radicals are a subset of the kanji", radicals.all { r -> kanji.any { it.char == r.char } })
     assertTrue("kanji and radicals share the kanji: progress key", (kanji + radicals).all { it.key.startsWith("kanji:") })
   }
 
-  @Test fun `a character has Reading and Recall, then Listening once the reading is known`() {
-    assertEquals(listOf(Skill.RECOGNIZE, Skill.RECALL), KanjiLesson.skills(KanaProgress(), listening = true))
-    val reading30 = KanaProgress(mapOf(Skill.RECOGNIZE to SkillStat(0.4f, 1)))
-    assertTrue(Skill.LISTEN in KanjiLesson.skills(reading30, listening = true))
-    assertFalse("no voice, no listening", Skill.LISTEN in KanjiLesson.skills(reading30, listening = false))
+  @Test fun `a character is studied by meaning and recall, with no listening`() {
+    assertEquals(listOf(Skill.RECOGNIZE, Skill.RECALL), KanjiLesson.skills(KanaProgress()))
+    assertFalse("no sound questions on the meaning tab", Skill.LISTEN in KanjiLesson.skills(KanaProgress()))
   }
 
-  @Test fun `known counts the character's three sound skills`() {
+  @Test fun `known counts the character's two meaning skills`() {
     val item = kanji.first()
     val full = KanaProgress(mapOf(
-      Skill.RECOGNIZE to SkillStat(1f, 1), Skill.RECALL to SkillStat(1f, 1), Skill.LISTEN to SkillStat(1f, 1),
+      Skill.RECOGNIZE to SkillStat(1f, 1), Skill.RECALL to SkillStat(1f, 1),
     ))
     assertEquals(1f, KanjiLesson.known(full, item), 1e-4f)
   }
 
-  @Test fun `a kanji lesson asks every sound facet and only items in the set`() {
+  @Test fun `a kanji lesson asks both meaning facets and only items in the set`() {
     val choices = play(kanji, right = true)
     assertTrue("the lesson ran", choices.size >= 30)
     assertTrue("every target is an N5 kanji", choices.all { it.target in kanji })
     val modes = choices.map { it.mode }.toSet()
-    assertTrue("reading is asked", CharMode.READING in modes)
-    assertTrue("recall is asked", CharMode.RECALL in modes)
-    assertTrue("listening unlocks once readings are known", CharMode.LISTEN in modes)
+    assertTrue("see->meaning is asked", CharMode.MEANING in modes)
+    assertTrue("meaning->shape is asked", CharMode.RECALL in modes)
   }
 
-  @Test fun `options never repeat the target's character or reading`() {
+  @Test fun `options never repeat the target's character or meaning`() {
     (play(kanji, right = true) + play(radicals, right = true)).forEach { ex ->
       val opts = ex.options
       assertTrue("target is an option", ex.target in opts)
       assertEquals("no duplicate characters", opts.size, opts.map { it.char }.toSet().size)
-      assertEquals("no duplicate readings", opts.size, opts.map { it.reading }.toSet().size)
+      assertEquals("no duplicate meanings", opts.size, opts.map { it.meaning }.toSet().size)
     }
   }
 

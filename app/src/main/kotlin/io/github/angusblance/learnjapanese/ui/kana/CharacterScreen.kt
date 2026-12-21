@@ -43,9 +43,9 @@ import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 /**
- * The radicals or kanji section of the leftmost tab (S-033): a grid of characters with their meaning
- * and % known, and one "Auto practice" button. Studied in isolation (shape ↔ reading ↔ meaning);
- * words and context are on the Words tab.
+ * The radicals or kanji section of the leftmost tab (S-033 Round 2): a grid of characters with their
+ * general meaning and % known, and one "Auto practice" button. Studied by meaning (character ↔
+ * meaning); tap a cell to hear its reading. Words and real context are on the Words tab.
  */
 @Composable
 fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit, onPractise: (CharSection) -> Unit) {
@@ -66,8 +66,8 @@ fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit
         if (voice == Speaker.Voice.READY) MuteButton(muted) { app.speaker.setMuted(!muted) }
       }
       Text(
-        if (section == CharSection.KANJI) "See the kanji, know the sound it makes. Meaning and words are on the Words tab."
-        else "The foundational kanji that build the others. Learn these sounds first.",
+        if (section == CharSection.KANJI) "See the kanji, know what it means. Tap one to hear its reading; words and context are on the Words tab."
+        else "The foundational kanji that build the others — learn what each one means first.",
         style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
       )
       PrimaryButton("Auto practice", { onPractise(section) }, Modifier.fillMaxWidth().heightIn(min = 52.dp))
@@ -106,7 +106,7 @@ private fun CharCell(item: CharItem, progress: KanaProgress, onClick: () -> Unit
   ) {
     Spacer(Modifier.weight(1f))
     Text(item.char, fontSize = 32.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge, lineHeight = 36.sp)
-    Text(item.reading, style = MaterialTheme.typography.labelMedium, color = Garden.DarkMatcha, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(item.meaning, style = MaterialTheme.typography.labelMedium, color = Garden.DarkMatcha, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     Spacer(Modifier.weight(1f))
     ScoreBar(KanjiLesson.known(progress, item), Modifier.fillMaxWidth().padding(top = 4.dp), height = 6.dp, track = Garden.Sand)
   }

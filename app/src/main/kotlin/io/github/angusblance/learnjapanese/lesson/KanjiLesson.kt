@@ -7,39 +7,41 @@ import io.github.angusblance.learnjapanese.data.Skill
 import kotlin.random.Random
 
 /**
- * An N5 kanji studied by sound on the leftmost tab (S-033): shape ↔ reading, no meaning. The
- * Radicals section is the subset of N5 kanji that act as building blocks ([CharItem.radicals]); it
- * teaches the same way and shares the same `kanji:<char>` progress, so practising a character counts
- * once wherever you meet it.
+ * An N5 kanji studied by meaning on the leftmost tab (S-033 Round 2): character ↔ meaning. The
+ * reading is carried for the ▶ play button but is not a question. The Radicals section is the subset
+ * of N5 kanji that act as building blocks ([CharItem.radicals]); it teaches the same way and shares
+ * the same `kanji:<char>` progress, so practising a character counts once wherever you meet it.
  *
  * A near-copy of [PhraseLesson]: both run the kana mastery engine over a non-kana item. Unifying the
  * two (and the kana picker) is its own research story, S-034.
  */
 data class CharItem(
   val char: String,
-  /** The reading taught and voiced here (hiragana) — the character's "sound". */
+  /** The reading voiced here (hiragana), playable with ▶ — the character's sound on its own. */
   val reading: String,
+  /** The general meaning(s) of the character, joined for display (e.g. "day, sun") — what's taught. */
+  val meaning: String,
 ) {
-  /** Progress key: kanji and radicals share it (same character, same sound). */
+  /** Progress key: kanji and radicals share it (same character, same meaning). */
   val key: String get() = "kanji:$char"
 
-  /** The skills a character's "% known" is made of: read it, recall it, hear it (drawing comes later). */
-  val allSkills: List<Skill> get() = listOf(Skill.RECOGNIZE, Skill.RECALL, Skill.LISTEN)
+  /** The skills a character's "% known" is made of: read its meaning, recall its shape (drawing later). */
+  val allSkills: List<Skill> get() = listOf(Skill.RECOGNIZE, Skill.RECALL)
 
   companion object {
-    val kanji: List<CharItem> = Characters.kanji.map { CharItem(it.char, it.taughtReading) }
-    val radicals: List<CharItem> = Characters.radicals.map { CharItem(it.char, it.taughtReading) }
+    private fun of(k: io.github.angusblance.learnjapanese.data.Kanji) =
+      CharItem(k.char, k.taughtReading, k.meanings.joinToString(", "))
+    val kanji: List<CharItem> = Characters.kanji.map(::of)
+    val radicals: List<CharItem> = Characters.radicals.map(::of)
   }
 }
 
-/** How a character question asks (S-033). All are 4-option choice questions (drawing comes later). */
+/** How a character question asks (S-033 Round 2). All are 4-option choice questions (drawing later). */
 enum class CharMode(val skill: Skill) {
-  /** See the character, pick its reading in hiragana — "what noise does it make". */
-  READING(Skill.RECOGNIZE),
-  /** See the reading, pick the character. */
+  /** See the character, pick what it means. */
+  MEANING(Skill.RECOGNIZE),
+  /** See the meaning, pick the character. */
   RECALL(Skill.RECALL),
-  /** Hear the reading, pick the character. */
-  LISTEN(Skill.LISTEN),
 }
 
 /** One question in a character practice lesson. */
@@ -68,11 +70,9 @@ interface CharSession {
 class KanjiLesson(
   private val items: List<CharItem>,
   private val progressOf: (String) -> KanaProgress,
-  private val listening: Boolean,
   val length: Int,
   private val random: Random = Random.Default,
   private val now: () -> Long = System::currentTimeMillis,
-  private val listeningNow: () -> Boolean = { listening },
 ) : CharSession {
   val set = WorkingSet(random = random)
   private val byChar = items.associateBy { it.char }
@@ -117,8 +117,8 @@ class KanjiLesson(
     if (set.onAnswer(item.char, correct, made, counts = item == target) && item.char !in wantIn) wantIn += item.char
   }
 
-  /** The skills [item] has cards for now: Reading and Recall, then Listening once the reading is 30%. */
-  fun skills(item: CharItem): List<Skill> = skills(p(item), listeningNow())
+  /** The skills [item] has cards for: see→meaning and meaning→shape. */
+  fun skills(item: CharItem): List<Skill> = skills(p(item))
 
   fun weight(item: CharItem): Float =
     skills(item).sumOf { CardWeights.weight(p(item).stat(it), now(), set.boost(item.char)).toDouble() }.toFloat() *
@@ -166,29 +166,25 @@ class KanjiLesson(
   }
 
   companion object {
-    /** The skills a character with [progress] has cards for now. */
-    fun skills(progress: KanaProgress, listening: Boolean): List<Skill> = buildList {
-      add(Skill.RECOGNIZE); add(Skill.RECALL)
-      if (listening && progress.score(Skill.RECOGNIZE) >= 0.3f) add(Skill.LISTEN)
-    }
+    /** The skills a character has cards for: see→meaning (RECOGNIZE) and meaning→shape (RECALL). */
+    fun skills(progress: KanaProgress): List<Skill> = listOf(Skill.RECOGNIZE, Skill.RECALL)
 
     /** The question for [item] that trains [skill]; [options] makes the choices. */
     fun exercise(item: CharItem, skill: Skill, options: () -> List<CharItem>): CharExercise = when (skill) {
-      Skill.RECOGNIZE -> CharExercise.Choice(item, options(), CharMode.READING)
-      Skill.LISTEN -> CharExercise.Choice(item, options(), CharMode.LISTEN)
+      Skill.RECOGNIZE -> CharExercise.Choice(item, options(), CharMode.MEANING)
       else -> CharExercise.Choice(item, options(), CharMode.RECALL)
     }
 
     /**
      * 4 options with [item]: [near] items (being worked on) first, then the rest of [all]; never two
-     * that share the character or the reading, so no question is ambiguous whichever facet shows.
+     * that share the character or the meaning, so no question is ambiguous whichever facet shows.
      */
     fun options(item: CharItem, near: List<CharItem>, all: List<CharItem>, random: Random): List<CharItem> {
       val first = near.filter { it != item }.shuffled(random)
       val rest = all.filter { it != item && it !in first }.shuffled(random)
       val distractors = (first + rest)
-        .distinctBy { it.char }.distinctBy { it.reading }
-        .filter { it.reading != item.reading }
+        .distinctBy { it.char }.distinctBy { it.meaning }
+        .filter { it.meaning != item.meaning }
         .take(3)
       return (distractors + item).shuffled(random)
     }
