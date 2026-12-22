@@ -150,72 +150,68 @@ autolesson new
   choice ROMAJI_TO_KANA あ [あ,や,う,ま]
   pairs [い,あ,う] [あ,い,う]
 autolesson learner1/10
-  choice KANA_TO_ROMAJI え [え,か,く,き] intro
-  type [え]
-  choice KANA_TO_ROMAJI か [え,く,お,か]
-  choice KANA_TO_ROMAJI き [え,き,お,か]
-  draw え ghost
-  pairs [か,あ,く,き,え] [く,か,き,あ,え]
-  choice SOUND_TO_KANA お [う,か,き,お]
-  type [あ,い] love
-  choice KANA_TO_ROMAJI か [く,お,か,き]
-  draw う ghost
-  pairs [あ,く,こ,え,き] [え,く,き,こ,あ]
-  choice KANA_TO_ROMAJI き [う,お,く,き]
-  draw く
-  choice SOUND_TO_KANA お [い,あ,お,く]
-  type [う,く,え,お,こ,い,こ,く]
-  pairs [あ,こ,え,く,き] [き,こ,く,あ,え]
-  choice KANA_TO_ROMAJI あ [あ,う,こ,く]
-  draw う ghost
-  choice SOUND_TO_KANA い [く,こ,あ,い]
-  choice KANA_TO_ROMAJI こ [い,あ,く,こ]
-  pairs [き,こ,あ,く,え] [こ,く,き,あ,え]
-autolesson learner2/10
-  choice KANA_TO_ROMAJI い [か,お,け,い] intro
-  choice ROMAJI_TO_KANA い [あ,け,い,か]
-  choice KANA_TO_ROMAJI お [い,あ,か,お]
-  type [け]
-  choice ROMAJI_TO_KANA あ [あ,け,お,い]
-  pairs [け,い,え,こ,お] [え,こ,け,い,お]
-  draw い ghost
-  type [あ,お,い] blue (adj.)
-  choice SOUND_TO_KANA け [け,こ,か,あ]
-  choice KANA_TO_ROMAJI お [あ,え,お,こ]
-  pairs [え,お,い,け,こ] [い,え,こ,お,け]
-  draw あ ghost
-  choice KANA_TO_ROMAJI こ [え,こ,か,う]
-  type [か]
-  type [う,け,い,け,か,あ,い,う]
-  pairs [え,い,こ,け,お] [こ,け,え,い,お]
-  draw え
-  choice SOUND_TO_KANA う [こ,か,う,え]
-  choice KANA_TO_ROMAJI こ [こ,う,え,か]
-  type [か]
-  pairs [こ,い,け,え,お] [い,け,え,お,こ]
-autolesson learner3/10
-  choice KANA_TO_ROMAJI あ [あ,い,く,け] intro
-  choice KANA_TO_ROMAJI い [く,け,い,え] intro
-  choice ROMAJI_TO_KANA あ [い,え,く,あ]
-  choice KANA_TO_ROMAJI け [え,い,く,け]
+  choice KANA_TO_ROMAJI き [き,あ,お,か]
+  choice KANA_TO_ROMAJI あ [き,か,く,あ]
+  draw お ghost
   type [い]
-  type [あ]
-  pairs [く,い,き,あ,け] [き,い,あ,け,く]
-  draw け ghost
-  type [お,お,い] many
-  type [き]
-  choice SOUND_TO_KANA く [い,く,こ,え]
-  pairs [け,あ,い,き,く] [き,く,い,け,あ]
-  draw い ghost
-  choice SOUND_TO_KANA こ [お,こ,く,き]
-  type [え]
-  type [い,き,く,い,あ,お,き,あ]
-  pairs [け,く,い,あ,き] [く,け,き,い,あ]
+  pairs [か,こ,き,あ,く] [か,く,き,こ,あ]
   draw く
-  choice ROMAJI_TO_KANA き [う,お,き,え]
-  choice SOUND_TO_KANA お [お,う,こ,え]
+  type [き,く] to listen
+  type [あ]
+  choice KANA_TO_ROMAJI き [こ,か,き,お]
+  pairs [こ,く,か,あ,き] [き,あ,く,か,こ]
+  draw か ghost
+  choice SOUND_TO_KANA お [お,く,か,こ]
+  choice KANA_TO_ROMAJI く [こ,い,う,く]
+  type [あ,お,く,き,あ,い,あ,い]
+  pairs [こ,あ,く,き,か] [こ,く,か,き,あ]
+  draw こ
+  choice SOUND_TO_KANA い [こ,い,か,う]
+  choice KANA_TO_ROMAJI か [か,い,こ,う]
+  draw う ghost
+  pairs [き,あ,く,か,こ] [あ,か,き,こ,く]
+autolesson learner2/10
+  choice ROMAJI_TO_KANA お [け,か,お,え]
+  choice ROMAJI_TO_KANA え [え,お,あ,か]
+  choice KANA_TO_ROMAJI あ [え,あ,か,け]
+  choice ROMAJI_TO_KANA か [お,あ,か,け]
+  pairs [え,お,こ,あ,け] [こ,あ,え,お,け]
+  draw お
+  type [う,え] above
+  choice SOUND_TO_KANA け [え,か,け,こ]
   type [え]
-  pairs [あ,く,い,う,き] [い,あ,き,く,う]
+  pairs [あ,お,こ,け,え] [お,け,え,こ,あ]
+  draw あ ghost
+  type [か]
+  choice KANA_TO_ROMAJI こ [ろ,う,こ,け]
+  type [え,あ,け,あ,え,け,あ,お]
+  pairs [お,あ,こ,け,え] [お,こ,け,あ,え]
+  draw う ghost
+  choice KANA_TO_ROMAJI け [け,う,こ,て]
+  choice KANA_TO_ROMAJI こ [そ,こ,う,け]
+  choice SOUND_TO_KANA う [む,ゆ,お,う]
+  pairs [こ,え,お,あ,け] [け,え,あ,こ,お]
+autolesson learner3/10
+  choice KANA_TO_ROMAJI け [こ,け,お,く]
+  choice ROMAJI_TO_KANA く [く,け,こ,え]
+  draw お
+  choice KANA_TO_ROMAJI け [こ,え,お,け]
+  pairs [け,え,う,き,く] [う,き,く,え,け]
+  choice ROMAJI_TO_KANA く [く,こ,え,う]
+  type [き,く] to listen
+  draw え
+  choice KANA_TO_ROMAJI う [お,う,こ,き]
+  pairs [え,く,き,う,け] [く,え,き,け,う]
+  draw こ
+  choice SOUND_TO_KANA お [こ,お,え,き]
+  choice SOUND_TO_KANA き [え,き,こ,う]
+  type [う,き,え,き,う,え,こ,き]
+  pairs [き,け,く,う,え] [え,う,く,き,け]
+  draw え
+  choice KANA_TO_ROMAJI う [き,こ,く,う]
+  choice SOUND_TO_KANA こ [か,こ,お,き]
+  type [き]
+  pairs [う,き,く,け,え] [う,き,え,け,く]
 autolesson learner1/46
   choice KANA_TO_ROMAJI さ [わ,す,さ,そ]
   choice SOUND_TO_KANA わ [ひ,さ,わ,す]

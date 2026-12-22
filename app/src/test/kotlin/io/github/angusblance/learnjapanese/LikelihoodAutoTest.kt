@@ -180,7 +180,7 @@ class LikelihoodAutoTest {
     assertTrue("known kana asked $known times out of ${asked.size}", known in 3..50)
   }
 
-  @Test fun `new kana come in only while fewer than 8 kana are under 60 percent, and not while known cards are overdue`() {
+  @Test fun `new kana come in only while fewer than 5 kana are under 60 percent, and not while known cards are overdue`() {
     val started = Hiragana.basic.take(12)
     val pool = Hiragana.basic.take(16)
     fun mapWith(under: Int, overdueKnown: Int = 0): Map<String, KanaProgress> = started.withIndex().associate { (i, kk) ->
@@ -190,24 +190,23 @@ class LikelihoodAutoTest {
         else -> at(0.9f, daysAgo = 1, kana = kk)
       }
     }
-    assertTrue(picker(mapWith(8), pool).takeNewcomers().isEmpty())
-    assertEquals(listOf("す"), picker(mapWith(7), pool).takeNewcomers().map { it.char })
-    // 7 under the line, but 4 known kana left for 20 days: 4 × 3 cards (Typing, Listening, Writing) overdue > 10.
-    assertTrue(picker(mapWith(7, overdueKnown = 4), pool).takeNewcomers().isEmpty())
-    assertEquals(listOf("す"), picker(mapWith(7, overdueKnown = 3), pool).takeNewcomers().map { it.char })
+    assertTrue(picker(mapWith(5), pool).takeNewcomers().isEmpty())
+    assertEquals(listOf("す"), picker(mapWith(4), pool).takeNewcomers().map { it.char })
+    // 4 under the line, but 4 known kana left for 20 days: 4 × 3 cards (Typing, Listening, Writing) overdue > 10.
+    assertTrue(picker(mapWith(4, overdueKnown = 4), pool).takeNewcomers().isEmpty())
+    assertEquals(listOf("す"), picker(mapWith(4, overdueKnown = 3), pool).takeNewcomers().map { it.char })
   }
 
   @Test fun `a kana past 60 percent still holds back new kana until it's recalled and traced a bit`() {
-    val started = Hiragana.basic.take(8)
     val pool = Hiragana.basic.take(12)
-    // 7 kana under the line, one (く) at 70% overall but never traced and Recall only 20%.
+    // 4 kana under the line, one (く) at 70% overall but never traced and Recall only 20%: 5 in progress.
     val shaky = at(0.9f, kana = k("く")).let { p ->
       p.copy(skills = p.skills + (Skill.RECALL to p.stat(Skill.RECALL).copy(score = 0.2f)) - Skill.DRAW_GUIDED)
     }
-    val map = started.associate { it.char to at(0.3f, kana = it) } + ("く" to shaky)
+    val map = Hiragana.basic.take(4).associate { it.char to at(0.3f, kana = it) } + ("く" to shaky)
     assertTrue(picker(map, pool).takeNewcomers().isEmpty())
     val solid = shaky.copy(skills = shaky.skills + (Skill.RECALL to SkillStat(0.4f, 3, 3)) + (Skill.DRAW_GUIDED to SkillStat(0.2f, 1, 1)))
-    assertEquals(listOf("け"), picker(map + ("く" to solid), pool).takeNewcomers().map { it.char })
+    assertEquals(listOf("お"), picker(map + ("く" to solid), pool).takeNewcomers().map { it.char })
   }
 
   @Test fun `drawing comes at most every 3rd and at least about every 5th question`() {

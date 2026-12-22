@@ -12,7 +12,7 @@ object Tuning {
    * Kana "in progress". Mixed Auto brings in new kana only while fewer than this many started kana
    * are under [CHOICE_UNTIL] (S-028); Stages and custom Auto lessons use this many kana under [KNOWN].
    */
-  const val IN_PROGRESS = 8
+  const val IN_PROGRESS = 5
   /**
    * Mixed Auto: a kana also still counts as in progress (holding back new kana) until each of these
    * skills it has reaches its score, so you can recall it and write it a bit before more come in.
