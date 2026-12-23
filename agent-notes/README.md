@@ -9,19 +9,14 @@ Working notes for coding agents (and the owner) on the Learn Japanese Android ap
 3. Open [stories/README.md](stories/README.md) and find the story for your task. If there isn't one, write one from [stories/template.md](stories/template.md) before writing code (except for tiny fixes). If a story is `in progress`, read its whole file and context log before touching anything.
 4. Use the skills in [skills/](skills/) for the how-to.
 
-## Current state (2026-12-18)
+## Current state (2026-12-23)
 
-- **On the owner's phone:** release **v0.1.42** (main): ヲ/り drawing fix, お/を options, PerfectKanaTest. Combined preview of everything below: draft **PR #21** (`preview/overnight`, **never merge**; delete it once the real PRs are in).
-- **Open PRs awaiting the owner's sign-off (none merged; merge in this order):**
-  1. #15 `fix/devoiced-masu`: おはよう ございます silent u, いいえ smoothed (clip script `--only`, `OVERRIDES`)
-  2. #16 `feat/daily-review` S-010 (reviewed, fixed)
-  3. #18 `fix/stroke-order-lookalikes` S-031 (reviewed, fixed; owner asked to draw ニ ミ ヨ シ + voiced kana on a preview)
-  4. #17 `feat/hiragana-theory` S-016 (contains #15; reviewed, fixed)
-  5. #19 `feat/voice-choice` S-030 (contains #15; reviewed; fixes pushed 2026-12-18). After #17 merges: rebase, move theory clips into `voice/ryusei/`, make them for sora/takehiro (`--voice X`), and remake せんせい per voice with `--only` (see PR #21's merge commit)
-  6. #20 `feat/progress-tab` S-009 (reviewed; fixes pushed 2026-12-18)
-- **Next:** S-032 Profile tab with Settings (voice choice moves there), stacked on #19 + #20. Then not started (usage limit hit overnight): S-029 silent travel mode (owner: listen-then-type must be excluded too), S-019 animations (owner: "don't auto merge"), S-027 speed and size tracking.
-- **Worktrees** for the overnight stories are on `/data/android-dev/worktrees/<story>` (s009 s010 s016 s019 s027 s029 s030 s031), with `BRIEF.md` (rules for agents) and `PLAN.md`. Reuse them (s019, s027, s029 are clean branches from main) or remove with `git worktree remove`.
-- **Owner decisions pending:** each open PR records "decided by agent overnight, pending owner confirmation" choices in its story. No One Piece / JoJo voice (real voice actors, copyrighted characters); 玄野武宏 is the anime-style stand-in.
+- **Latest release:** **v0.1.90** (main, 2026-12-21): N5 kanji by meaning (S-033) and the Azure voices (S-035). PRs #15–#20 and #22–#25 are all merged; #21 was only a combined preview and is closed.
+- **Open PR awaiting the owner's sign-off:** #26 `feat/in-progress-5` (S-028): kana in progress 8 → 5. Preview `v0.1.91-pr26`.
+- **Next:** S-036, fix the voices (owner, 2026-12-23: "they do not sound good still"). About half the single-kana clips have a stray second sound; the first steps need no answers from the owner.
+- **Then, not started:** S-029 silent travel mode (owner: listen-then-type must be excluded too), S-019 animations (owner: "don't auto merge"), S-027 speed and size tracking, S-014 listen-and-type, S-034 generic study engine (research).
+- **Worktrees** for the overnight stories are on `/data/android-dev/worktrees/<story>` (s009 s010 s016 s019 s027 s029 s030 s031; as of 2026-12-18, not re-checked since), with `BRIEF.md` (rules for agents) and `PLAN.md`. s009, s010, s016, s030 and s031 are merged, so those can go. s019, s027 and s029 were clean branches from main, now behind it: update before reusing. Remove with `git worktree remove`.
+- **Owner decisions pending:** the stories built overnight on 2026-12-18 (S-009, S-010, S-016, S-030, S-031) still list choices marked "decided by agent overnight, pending owner confirmation". They shipped that way. No One Piece / JoJo voice (real voice actors, copyrighted characters).
 - **Bugs** go in `stories/S-022-bug-fixes-3.md` (the running list).
 - **Working with the owner:** they review on the phone from preview APKs (a PR builds `v0.1.<run>-pr<N>`; only the newest preview is kept, so re-run a PR's CI to rebuild its preview). Keep sessions focused: they watch their usage. For multi-story work use agents in `/data` worktrees, 2 builders at a time (15 GB RAM), Gradle with `--no-daemon -Pkotlin.compiler.execution.strategy=in-process`, emulator under `flock /data/android-dev/emulator.lock`, and a reviewer agent per PR.
 

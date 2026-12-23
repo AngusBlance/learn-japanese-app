@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged (PR #20, 2026-12-18) |
 | **Branch** | `feat/progress-tab` (from `main`) |
 | **PR** | #20 |
 | **Related** | S-017 (Back up / Restore, lives on this tab), S-010 (daily review, PR #16), S-016 (theory, PR #17 adds `theory:` keys), S-007 (Words, `word:` keys) |
@@ -89,3 +89,4 @@ Done looks like:
 - 2026-12-18: Built: `data/ProgressSummary.kt`, day log (`days`) in `ProgressRepository`/`ProgressBackup`, new `ProgressScreen`. `ProgressSummaryTest` (12 tests: counts, unknown keys ignored, skill averages, weakest order, words, streak examples, local days, day log saved, old progress file and old backup load, restore merges days). Full `testDebugUnitTest`, `lintDebug` (only the 3 known warning ids), `assembleDebug` pass.
 - 2026-12-18: Emulator: played one 20-question katakana Auto lesson with `tools/lesson_bot.py --perfect` on top of the shared emulator's existing progress (3 days of other agents' practice), then screenshotted the tab at default and at font 1.3 / density 480 (shots in `/data/android-dev/worktrees/s009-shots/`, not committed). Seen: streak 3 (W T F), ひらがな 3 known / 15 learning / 86 new, skills bars, 8 weakest katakana (all weakest in Listening, since the bot can't hear), Words, backup card; nothing clipped at large text. "Practise these" opened a 20-question Choose-kana lesson on ア ネ ノ ワ…. Not checked on the emulator: a single tile tap (same call as the button, one kana), restoring a backup with `days`, a real day rollover (unit-tested only).
 - 2026-12-18: Review fixes: lastPracticed fill-in only before the log's first day (travel test); restore replaces the day log (test); weakest skill only from skills lessons can ask now (test); script switch refreshed after a restore; `today` re-read on resume. 14 tests in `ProgressSummaryTest`; unit tests, lint, build pass. Emulator re-check of "Work on these": tiles still say Listening, correctly: those katakana have Reading 99–100% (Listening unlocked) and Listening 0% because the bot can't hear.
+- 2026-12-23: Status corrected: PR #20 was merged into `main` on 2026-12-18 (`a45673b`) but this file still said "awaiting sign-off". The owner's sign-off words weren't recorded here, so the sign-off boxes are left as they were.

@@ -6,7 +6,7 @@
 | **Status** | **merged & shipped in v0.1.90** (2026-12-21) — owner: "yup make this the new voices! Go for it make this work and push merge and make a pre" / "just merge all changes" |
 | **Branch** | `feat/kanji`, PR #25 (shares the branch with S-033; the voice fixes already lived here) |
 | **PR** | #25 |
-| **Related** | S-030 (voice choice, the VOICEVOX voices this replaces), S-022 (clip pipeline & the つ/す onset bug), S-032 (voice picker in Settings) |
+| **Related** | S-030 (voice choice, the VOICEVOX voices this replaces), S-022 (clip pipeline & the つ/す onset bug), S-032 (voice picker in Settings), S-036 (the clips still sound bad: stray sounds) |
 
 ## Goal
 
@@ -82,3 +82,4 @@ The owner heard a taster of Azure's native ja-JP neural voices and picked **Nana
 - 2026-12-21: Rewrote the generator for Azure; smoke-tested つ/り; removed old folders; generating 290×2 clips (F0 rate-limited → paced at 3.5s + 429 backoff). Updated the enum, tests and docs.
 
 - 2026-12-21 (merged & shipped): full suite + lint green (13 pre-existing lint findings, no new); clip gate green (580 clips, min 90ms / median 160–190ms voiced); emulator-verified both voices resolve (voice READY, ▶ plays). Owner approved the voice pair from a taster and said to merge; squashed into PR #25, CI green, merged to main, released as v0.1.90. **Could not hear the voice on the emulator** (no audio capture) — the clips are bundled and resolve from the nanami/masaru folders; if anything sounds off on the phone, regenerate with `tools/make_voice_clips.py`.
+- 2026-12-23: Owner: the voices "do not sound good still". Measured: about half the single-kana clips have a second, stray sound after a gap. Carries on in S-036.

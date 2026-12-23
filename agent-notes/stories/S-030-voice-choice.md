@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | round 1 shipped (voices live in v0.1.78); **Round 2 open: replace the woman's voice 九州そら — see "Round 2" below** |
-| **Branch** | round 1: `feat/voice-choice` (merged, PR #19); round 2: `feat/voice-swap-sora` (from `main`), TBD |
+| **Status** | merged (round 1: PR #19, 2026-12-18); round 2 dropped: S-035 replaced every voice, including 九州そら, in v0.1.90. Voice quality carries on in S-036 |
+| **Branch** | round 1: `feat/voice-choice` (merged, PR #19); round 2: never started |
 | **PR** | [#19](https://github.com/AngusBlance/learn-japanese-app/pull/19) (contains #15) |
 | **Related** | S-022 (bundled VOICEVOX clips, "No sound on a Samsung tablet", PR #12), S-029 (silent mode / mute), S-007 (Words: phrases have clips too) |
 
@@ -129,6 +129,8 @@ Done looks like:
 - 2026-12-18 (round 2): owner — "my fiance says the female voice is a fetish voice, change it". 九州そら is breathy/sultry; replacing it. Sent four neutral-women samples (四国めたん / 春日部つむぎ / 雨晴はう / 冥鳴ひまり) as MP3 for the fiancé to pick. Not started — waiting on the pick. See Round 2 below.
 
 ## Round 2: replace the woman's voice (九州そら)
+
+> **Dropped, 2026-12-21:** S-035 replaced all three VOICEVOX voices with Azure's Nanami and Masaru, so 九州そら is gone. Kept below for the history; don't work from it.
 
 **Goal.** The owner, 2026-12-18: "my fiance says the female voice is a fetish voice, change it". Replace 九州そら (the shipped woman's voice, `sora`, style 16) with a clean, neutral woman's voice. 九州そら is notably breathy/sultry (the same breathiness that made its vowels drop out and needed the S-022 compressor fix), which is why it reads that way.
 

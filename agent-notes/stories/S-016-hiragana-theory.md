@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off (built overnight 2026-12-18; was backlog, "at some point") |
+| **Status** | merged (PR #17, 2026-12-18) |
 | **Branch** | `feat/hiragana-theory` (from `main`) |
-| **PR** | #17 (not merged) |
+| **PR** | #17 (merged) |
 | **Related** | S-012 (notes with quizzes: the theory is notes + quizzes), S-006 (complete hiragana), S-007 (words show these rules in use), S-008 (speaking) |
 
 ## Goal
@@ -109,3 +109,4 @@ Done looks like:
 - 2026-12-18 (overnight agent): Grounded in the code (Words Read page, Speaker/VoiceClips, ProgressRepository), built the five lessons, quiz, screens and tests; made 22 clips with VOICEVOX speaker 13 (all read as written; devoicing checked with `/audio_query`). Found: Words lists はし as "bridge" but the clip says it high-low (chopsticks). Screenshots in `/data/android-dev/worktrees/s016-shots/` (not committed).
 - 2026-12-18: Emulator (medium phone, default and font 1.3 + density 480): Words card, Read pages for lessons 1, 3, 4 and 5 (pitch marks drawn as raised/lowered kana), a full quiz on lesson 1 with misses (feedback, retries at the end, counter), summary with "Next: Long vowels". Nothing clipped; at large text the romaji of いってきます wraps onto two lines, which reads fine. PR #17.
 - 2026-12-18 (review): A reviewer checked PR #17 and found the Japanese right throughout. Fixed: (0) rebased onto `fix/devoiced-masu` (PR #15), so the いいえ and おはよう ございます clips are the corrected ones; this PR now contains #15 and merges after it. (1) VOICEVOX said えいが and せんせい as "e-i" (audio_query: エ e, イ i), but the lesson teaches えい as a long e: new `OVERRIDES` entries set that mora's vowel to e (`"vowels": {index: "e"}`), clips remade with `--only えいが せんせい`; `--list-devoiced` unchanged. (2) `Phrase.normalise` now reads ei as ee, as the long-vowel lesson promises (PhrasesTest). (3) `TheoryLesson.known`/`askable(listening)` count only questions that can be asked, so muted learners can reach 100% and the "Check yourself · N questions" count is right (TheoryTest). (4) `Words.kt` はし is now "chopsticks", matching its high-low clip.
+- 2026-12-23: Status corrected: PR #17 was merged into `main` on 2026-12-18 (`a01891b`) but this file still said "awaiting sign-off". The owner's sign-off words weren't recorded here, so the sign-off boxes are left as they were.

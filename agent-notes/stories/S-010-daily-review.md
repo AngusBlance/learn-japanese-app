@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off (round 1: daily review) |
+| **Status** | merged (round 1: daily review; PR #16, 2026-12-18) |
 | **Branch** | `feat/daily-review` (from `main`) |
 | **PR** | [#16](https://github.com/AngusBlance/learn-japanese-app/pull/16) |
 | **Related** | S-028 (card weights and rest: the schedule this reads), S-007 (Words tab), S-009 (Progress tab), S-011, S-012 |
@@ -118,3 +118,4 @@ The owner picked this as #2 for the overnight run (2026-12-17: "Do 2 3 4 5 8 ...
   2. A score-0 card rests 1 day and "today" runs to midnight, so a kana missed at 23:30 was "to review today" at 00:05. A card now also needs `REVIEW_MIN_GAP_HOURS` (8) since it was last asked.
   3. Muted, a known kana (≥ 60%) got the easy romaji → kana choice for its Listening card, against S-025. It's now typed instead; the test also checks the Listening card is still due after unmuting.
   Also: the CLAUDE.md note moved to its own line, and the review's kana list is no longer worked out twice (`Lesson.kana`).
+- 2026-12-23: Status corrected: PR #16 was merged into `main` on 2026-12-18 (`4a81fec`) but this file still said "awaiting sign-off". The owner's sign-off words weren't recorded here, so the sign-off boxes are left as they were.

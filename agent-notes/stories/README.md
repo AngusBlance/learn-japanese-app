@@ -12,16 +12,16 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-004](S-004-stages-mode.md) | Stages mode | merged | `feat/stages-mode` |
 | [S-005](S-005-katakana.md) | Katakana | merged | PR #4, v0.1.13 |
 | [S-006](S-006-dakuten-yoon.md) | Complete hiragana: が/ぱ, きゃ-style pairs, small っ (from the owner's book) | merged | #3 |
-| [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book (greetings first) | backlog (first words received) | - |
+| [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book (greetings first) | section 1 (Greetings) merged; rest in backlog | PR #11 |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
-| [S-009](S-009-progress-tab.md) | Progress tab | awaiting sign-off | #20 |
-| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | awaiting sign-off (round 1) | PR #16 |
+| [S-009](S-009-progress-tab.md) | Progress tab | merged | PR #20 |
+| [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | merged (round 1) | PR #16 |
 | [S-011](S-011-server-sync.md) | Sync progress to gus-server | backlog (parked) | - |
 | [S-012](S-012-notes-and-quizzes.md) | Notes with quizzes | backlog | - |
 | [S-013](S-013-bug-fixes.md) | Bug fixes, round 1: typing repeated letters, drawing marking | merged | PR #2 (v0.1.8) |
 | [S-014](S-014-listen-and-type.md) | Listen-and-type stage | backlog | - |
 | [S-015](S-015-bug-fixes-2.md) | Bug fixes, round 2 | merged | PR #4, v0.1.13 |
-| [S-016](S-016-hiragana-theory.md) | Hiragana theory lessons: small っ, long vowels, ん, dropped vowels, pitch | awaiting sign-off | `feat/hiragana-theory` |
+| [S-016](S-016-hiragana-theory.md) | Hiragana theory lessons: small っ, long vowels, ん, dropped vowels, pitch | merged | PR #17 |
 | [S-017](S-017-app-updates.md) | Update the app in place (no delete + reinstall), and keep progress | merged (round 2: PR #6, v0.1.20; round 1: PR #4, v0.1.13) | `feat/app-updates` |
 | [S-018](S-018-character-sets-as-data.md) | Character sets as data (katakana etc. without code bloat) | merged | #3 |
 | [S-019](S-019-animations.md) | Animations and touch feedback (right answers, milestones, everything you touch) | backlog | - |
@@ -35,9 +35,10 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-027](S-027-performance-tracking.md) | Track speed and size across releases: APK size and timings of each step, compared with the last few releases | backlog | - |
 | [S-028](S-028-likelihood-auto.md) | Auto picks from every kana by likelihood (per skill, with an overdue term), with a rotating working set and learning steps so weak kana come back soon | done | `feat/likelihood-auto` |
 | [S-029](S-029-silent-mode.md) | Silent travel mode: a switch that leaves out listening questions (and maybe automatic speech) | backlog | - |
-| [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | awaiting sign-off | `feat/voice-choice`, PR #19 |
-| [S-031](S-031-stroke-order-lookalikes.md) | Catch wrong stroke order between look-alike strokes (ニ's bottom line first passed) | awaiting sign-off | `fix/stroke-order-lookalikes` |
-| [S-032](S-032-profile-settings.md) | Profile tab: progress + Settings (voice choice, sound, backup) | awaiting sign-off | `feat/profile-settings`, #22 |
+| [S-030](S-030-voice-choice.md) | Choose the voice: keep 青山龍星, add a woman's voice as an option | merged; voices since replaced by S-035 | PR #19 |
+| [S-031](S-031-stroke-order-lookalikes.md) | Catch wrong stroke order between look-alike strokes (ニ's bottom line first passed) | merged | PR #18 |
+| [S-032](S-032-profile-settings.md) | Profile tab: progress + Settings (voice choice, sound, backup) | merged | PR #22 |
 | [S-033](S-033-kanji-and-character-pipeline.md) | Add N5 kanji + an easy "add a character" pipeline (clips/UI/tests auto); Round 2: teach by **meaning** not isolated sound | **merged, shipped v0.1.90** | `feat/kanji`, PR #25 |
 | [S-034](S-034-generic-study-engine.md) | Research: make adding a new *kind* of character cheap (a generic study engine) | backlog (research/spike) | - |
 | [S-035](S-035-azure-voices.md) | Swap the voices to Microsoft Azure's native ja-JP neural (Nanami + Masaru) — fixes つ/り | **merged, shipped v0.1.90** | `feat/kanji`, PR #25 |
+| [S-036](S-036-fix-the-voices.md) | Actually fix the voices: stray sounds after the kana in about half the single-kana clips | backlog (ready to start) | - |

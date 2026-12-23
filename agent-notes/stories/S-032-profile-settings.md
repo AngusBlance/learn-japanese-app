@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged (PR #22, 2026-12-18) |
 | **Branch** | `feat/profile-settings`, from `feat/progress-tab` with `feat/voice-choice` merged in (stacked: merge order #15 → #19 → #20 → this) |
 | **PR** | [#22](https://github.com/AngusBlance/learn-japanese-app/pull/22) |
 | **Related** | S-009 Progress tab (PR #20), S-030 voice choice (PR #19), S-029 silent travel mode (its switch should live here too), S-023 Customise sheet |
@@ -61,3 +61,4 @@ Done looks like:
 - 2026-12-18: Story written from the owner's request above, at the end of the overnight session; not started.
 - 2026-12-18 (agent): Branch from `feat/progress-tab` (#20), merged `feat/voice-choice` (#19) cleanly, then again after #19's review fixes (conflicts only in comments, the stories README row and the removed Voice line in `KanaScreen`). New `ui/profile/ProfileScreen.kt` (tab + Settings page switch) and `ui/profile/SettingsScreen.kt` (Voice via `VoicePicker`, moved from the Customise sheet; Sound switch; Back up / Restore moved out of `ProgressScreen`). `ProgressScreen` keeps the progress cards with a "Profile" title and the Settings button. Customise sheet: Voice removed. Keys `voice`/`muted`, progress file and backup unchanged. `ProfileSettingsTest`: tab label, an S-030-era backup still restores voice and mute, every voice survives a backup.
 - 2026-12-18 (agent): PR #22 CI green, preview `v0.1.63-pr22`. `testDebugUnitTest lintDebug assembleDebug` pass (167 tests; lint only the 3 known warning types). Emulator, at default and large text (font_scale 1.3, density 480; reset after): Profile → Settings; picked Woman, Lively, Man (saved `voice` followed each tap); Sound switch off → Kana header and lesson bar both showed "Sound off"; turning sound on from the lesson bar → Settings switch showed On. Customise sheet has no Voice. Screenshots in `/data/android-dev/worktrees/s032-shots/`. Not checked on the emulator: Back up / Restore (the code moved unchanged; the file picker isn't scripted), hearing the samples (the emulator has no ears here).
+- 2026-12-23: Status corrected: PR #22 was merged into `main` on 2026-12-18 (`a6fb563`) but this file still said "awaiting sign-off". The owner's sign-off words weren't recorded here, so the sign-off boxes are left as they were.

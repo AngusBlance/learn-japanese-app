@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | awaiting sign-off |
+| **Status** | merged (PR #18, 2026-12-18) |
 | **Branch** | `fix/stroke-order-lookalikes` (from `main`) |
-| **PR** | #18 (open, not merged) |
+| **PR** | #18 (merged) |
 | **Related** | S-002 (drawing scoring), S-013 (marking v2), S-022 (bug list entry "Known, not fixed: StrokeMatcher misses some wrong stroke orders"), research `agent-notes/research/handwriting-marking.md` |
 
 ## Goal
@@ -91,3 +91,4 @@ Done looks like:
 - 2026-12-18: after the fix, wrong-order drawings not flagged: hiragana 5 → 0 of 70, holdout 5 → 1 (き), voiced 8 → 0 of 50, katakana 31 → 2 of 134 (ギ, ド). Judged pass (with ML Kit): hiragana 4 → 0, voiced 6 → 0, katakana 22 → 2. Clean, natural, messy and owner: identical counts. Wrong-kana structure-OK dropped slightly (44 → 42, 37 → 32; judged pass stays 0). The remaining 3 have gaps 0.095–0.116, just under the margin; lowering it to 0.10 would catch them but leave 0.003 between them and correct drawings.
 - 2026-12-18: emulator (shared, under the lock). Before: on another agent's build of main (installed over mine while I waited), the bot's ニ with strokes 1 and 2 swapped passed, "Nice! 62% match". After, with this branch's APK reinstalled in the same lock session: the same drawing fails, "Not quite · 55% match · Right shape, but the strokes are in the wrong order"; ヌ swapped fails too; correct な に ぬ ね ナ ネ ノ pass at 99%. Gotchas: other agents install their own APKs on the shared emulator, so reinstall inside the same lock session as the check; `--choose=n` picks the ン row, the な row is `--choose=na` (row labels are romaji: a, ka, sa, ta, na…).
 - 2026-12-18: review of PR #18: dakuten tick swaps were flagged 3.3% of the time by the new rule; ticks now left out (`ticks` parameter, `Kana.dakutenTicks`, Python twin too, 0 disagreements). Re-measured: wrong-order not flagged stays 0/70, 1/70, 0/50, 2/134; good drawings unchanged; tick-only swaps flagged 0 of 400 (bench) and 0 of 1,200 (reviewer's seed 11). No emulator re-run: non-dakuten kana behave exactly as before.
+- 2026-12-23: Status corrected: PR #18 was merged into `main` on 2026-12-18 (`30700ac`) but this file still said "awaiting sign-off". The owner's sign-off words weren't recorded here, so the sign-off boxes are left as they were.
