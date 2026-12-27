@@ -7,6 +7,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.angusblance.learnjapanese.lesson.CharType
+import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.ui.HomeScreen
 import io.github.angusblance.learnjapanese.ui.kana.CharSection
 import io.github.angusblance.learnjapanese.ui.kana.KanjiLessonScreen
@@ -15,7 +17,6 @@ import io.github.angusblance.learnjapanese.ui.theory.TheoryQuizScreen
 import io.github.angusblance.learnjapanese.ui.theory.TheoryReadScreen
 import io.github.angusblance.learnjapanese.ui.words.PhraseLessonScreen
 import io.github.angusblance.learnjapanese.ui.words.SectionReadScreen
-import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import kotlinx.serialization.Serializable
 
 @Serializable data object Home : NavKey
@@ -32,8 +33,18 @@ import kotlinx.serialization.Serializable
 /** A Words practice lesson for one section (S-007), or with [review] the Words review of every section (S-010). */
 @Serializable data class WordLesson(val sectionId: String, val length: Int, val session: Long = System.nanoTime(), val review: Boolean = false) : NavKey
 
-/** A radicals or kanji practice lesson (S-033): studied in isolation on the leftmost tab. */
-@Serializable data class CharLesson(val radicals: Boolean, val length: Int, val session: Long = System.nanoTime()) : NavKey
+/**
+ * A radicals or kanji practice lesson (S-033): studied in isolation on the leftmost tab. Empty
+ * [chars] is Auto; else the ones the learner chose. [types] and [stages] come from Customise (S-037).
+ */
+@Serializable data class CharLesson(
+  val radicals: Boolean,
+  val length: Int,
+  val session: Long = System.nanoTime(),
+  val chars: List<String> = emptyList(),
+  val types: Set<CharType> = CharType.ALL,
+  val stages: Boolean = false,
+) : NavKey
 
 /** A theory lesson's page (S-016). */
 @Serializable data class TheoryReading(val lessonId: String) : NavKey
@@ -57,14 +68,16 @@ fun MainNavigation() {
           onPractiseWords = { backStack.add(WordLesson(it, app.sessionLength)) },
           onReviewWords = { backStack.add(WordLesson("", app.sessionLength, review = true)) },
           onOpenTheory = { backStack.add(TheoryReading(it)) },
-          onPractiseChars = { backStack.add(CharLesson(it == CharSection.RADICALS, app.sessionLength)) },
+          onPractiseChars = { section, chars ->
+            backStack.add(CharLesson(section == CharSection.RADICALS, app.sessionLength, chars = chars, types = app.charTypes, stages = app.charStagesMode))
+          },
         )
       }
       entry<CharLesson> { key ->
         KanjiLessonScreen(
-          radicals = key.radicals, length = key.length,
+          radicals = key.radicals, length = key.length, chars = key.chars, types = key.types, stages = key.stages,
           onClose = { backStack.removeLastOrNull() },
-          onRestart = { backStack.removeLastOrNull(); backStack.add(CharLesson(key.radicals, key.length)) },
+          onRestart = { backStack.removeLastOrNull(); backStack.add(key.copy(session = System.nanoTime())) },
         )
       }
       entry<WordReading> { key ->

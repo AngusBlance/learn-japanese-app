@@ -36,6 +36,7 @@ import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 import kotlinx.coroutines.launch
 
+/** Draw a kana from its romaji. */
 @Composable
 fun DrawExercise(
   ex: Exercise.Draw,
@@ -45,13 +46,50 @@ fun DrawExercise(
   recordDrawing: (Kana, Skill, StrokeMatch) -> Unit,
   complete: Complete,
 ) {
+  DrawCard(
+    reference, ex.ghost, answered, noun = "kana", answer = ex.target.char, from = "sound",
+    judge = { strokes, read -> DrawingJudge.judge(StrokeMatcher.match(strokes, reference, ex.target.dakutenTicks), ex.target, read) },
+    onJudged = { match ->
+      speaker.speak(ex.target.char)
+      recordDrawing(ex.target, if (ex.ghost) Skill.DRAW_GUIDED else Skill.DRAW, match)
+    },
+    complete = complete,
+  ) { hint ->
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Text(ex.target.romaji, style = MaterialTheme.typography.headlineLarge)
+      soundAlikeHint(ex.target)?.let {
+        Text(it, style = MaterialTheme.typography.titleMedium, color = Garden.MossMuted, modifier = Modifier.padding(bottom = 4.dp))
+      }
+      Text(hint, style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted, modifier = Modifier.padding(bottom = 6.dp))
+    }
+  }
+}
+
+/**
+ * The drawing exercise itself, shared by kana and kanji (S-037): canvas, ghost, Clear and Check.
+ * [noun] is what's being drawn ("kana") and [from] what it's drawn from ("sound"). [judge] marks
+ * the strokes, given what ML Kit read (null if it isn't ready), and [onJudged] saves the result.
+ * [header] shows what to draw, with a line of help.
+ */
+@Composable
+internal fun DrawCard(
+  reference: List<Stroke>,
+  ghost: Boolean,
+  answered: Boolean,
+  noun: String,
+  answer: String,
+  from: String,
+  judge: (List<Stroke>, List<String>?) -> StrokeMatch,
+  onJudged: (StrokeMatch) -> Unit,
+  complete: Complete,
+  header: @Composable (hint: String) -> Unit,
+) {
   val canvas = remember { DrawingState() }
   var result by remember { mutableStateOf<StrokeMatch?>(null) }
   var checking by remember { mutableStateOf(false) }
   var canvasPx by remember { mutableFloatStateOf(0f) }
   val reader = LocalContext.current.app.handwriting
   val scope = rememberCoroutineScope()
-  val skill = if (ex.ghost) Skill.DRAW_GUIDED else Skill.DRAW
   val strokeCount = "${reference.size} stroke${if (reference.size > 1) "s" else ""}"
 
   fun check() {
@@ -59,18 +97,16 @@ fun DrawExercise(
     checking = true
     scope.launch {
       val strokes = canvas.asStrokes()
-      val shape = StrokeMatcher.match(strokes, reference, ex.target.dakutenTicks)
-      // ML Kit reads it (is it legible as this kana?); StrokeMatcher checks count, order and direction.
+      // ML Kit reads it (is it legible?); StrokeMatcher checks count, order and direction.
       val read = reader.read(strokes, canvas.strokeTimes(), canvasPx, canvasPx)
-      val match = DrawingJudge.judge(shape, ex.target, read)
+      val match = judge(strokes, read)
       result = match
       checking = false
-      speaker.speak(ex.target.char)
-      recordDrawing(ex.target, skill, match)
+      onJudged(match)
       complete(
         Feedback(
           correct = match.passed,
-          title = "${match.score.asPercent()} match · ${ex.target.char}",
+          title = "${match.score.asPercent()} match · $answer",
           detail = match.issues.joinToString("\n").ifEmpty {
             if (match.passed) "Shape, direction and stroke order all look right" else "The shape is a bit off: compare it with the green"
           },
@@ -80,23 +116,14 @@ fun DrawExercise(
   }
 
   Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-    PromptHeader(if (ex.ghost) "Trace this kana" else "Draw it from memory")
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      Text(ex.target.romaji, style = MaterialTheme.typography.headlineLarge)
-      soundAlikeHint(ex.target)?.let {
-        Text(it, style = MaterialTheme.typography.titleMedium, color = Garden.MossMuted, modifier = Modifier.padding(bottom = 4.dp))
-      }
-      Text(
-        when {
-          result != null -> "Green is the correct kana"
-          ex.ghost -> "$strokeCount · start at 1, follow the arrows"
-          else -> "Draw the kana for this sound"
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = Garden.MossMuted,
-        modifier = Modifier.padding(bottom = 6.dp),
-      )
-    }
+    PromptHeader(if (ghost) "Trace this $noun" else "Draw it from memory")
+    header(
+      when {
+        result != null -> "Green is the correct $noun"
+        ghost -> "$strokeCount · start at 1, follow the arrows"
+        else -> "Draw the $noun for this $from"
+      },
+    )
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
       val side = minOf(maxWidth, maxHeight)
       val r = result
@@ -105,7 +132,7 @@ fun DrawExercise(
         reference = reference,
         guide = when {
           r != null -> GuideMode.ANSWER
-          ex.ghost -> GuideMode.GHOST
+          ghost -> GuideMode.GHOST
           else -> GuideMode.NONE
         },
         enabled = r == null,

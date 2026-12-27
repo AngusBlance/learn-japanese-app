@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert KanjiVG stroke SVGs into the app's stroke asset.
 
-Usage: kanjivg_to_json.py <dir with KanjiVG svg files> <output json> [hiragana|katakana]
+Usage: kanjivg_to_json.py <dir with KanjiVG svg files> <output json> [hiragana|katakana|kanji]
 
 KanjiVG (https://kanjivg.tagaini.net, CC BY-SA 3.0, Ulrich Apel) stores each
 character as SVG paths, one per stroke, in stroke order, on a 109x109 canvas.
@@ -23,6 +23,9 @@ TABLE = json.loads((Path(__file__).parent / "kana_table.json").read_text(encodin
 
 
 def singles(script):
+    if script == "kanji":  # the kanji the app teaches (written by KanjiTableExportTest)
+        table = json.loads((Path(__file__).parent / "kanji_table.json").read_text(encoding="utf-8"))
+        return "".join(k["char"] for k in table["kanji"])
     return "".join(k["char"] for k in TABLE if k["script"] == script and k["group"] != "combo")
 
 

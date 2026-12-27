@@ -141,6 +141,9 @@ object Characters {
   /** The building-block kanji, in [radicalChars] order. */
   val radicals: List<Kanji> = radicalChars.mapNotNull { byChar[it] }
 
+  /** Correct strokes for every kanji (KanjiVG), made by tools/kanjivg_to_json.py (S-037). */
+  const val STROKE_ASSET = "strokes/kanji.json"
+
   /** Every reading the character tab voices (the taught readings; duplicates like 日/火→ひ collapse). */
   val spoken: List<String> = kanji.map { it.taughtReading }.distinct()
 }

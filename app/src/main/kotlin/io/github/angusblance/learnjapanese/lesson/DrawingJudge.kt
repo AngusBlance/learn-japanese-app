@@ -74,6 +74,42 @@ object DrawingJudge {
         else -> { issues.add(0, "This looks more like $read"); false }
       }
     }
+    return decide(match, readable, issues)
+  }
+
+  /**
+   * Characters that look the same as a kanji, so ML Kit may give them instead of it (S-037). Not
+   * recorded on a device yet: chosen by eye. Add any others that turn up.
+   */
+  val KANJI_TWINS = mapOf("一" to "ー－-—―‐_", "二" to "ニ=＝", "八" to "ハ", "千" to "チ", "十" to "+＋", "日" to "曰")
+
+  /** How well the strokes must match for a kanji to pass when ML Kit's first guess is another one, or no kanji at all. */
+  const val KANJI_STRONG = 0.8f
+
+  /**
+   * A drawn kanji (S-037), like [judge]: ML Kit's first kanji guess must be [char] or one of its
+   * [KANJI_TWINS]. If ML Kit ranks another kanji first but does list [char], or reads no kanji, a
+   * drawing whose strokes match closely ([KANJI_STRONG]) passes too: ML Kit's kanji answers haven't
+   * been measured the way its kana ones have, and a good drawing must never fail for its sake.
+   */
+  fun judgeKanji(match: StrokeMatch, char: String, candidates: List<String>?): StrokeMatch {
+    val issues = match.issues.toMutableList()
+    val twins = KANJI_TWINS[char].orEmpty()
+    val guesses = candidates?.map { if (it.length == 1 && it in twins) char else it }?.filter(::isKanji)
+    val readable = when {
+      guesses == null -> match.score >= StrokeMatcher.PASS
+      guesses.firstOrNull() == char -> true
+      (guesses.isEmpty() || char in guesses) && match.score >= KANJI_STRONG -> true
+      guesses.isEmpty() -> { issues.add(0, "This is hard to read"); false }
+      else -> { issues.add(0, "This looks more like ${guesses.first()}"); false }
+    }
+    return decide(match, readable, issues)
+  }
+
+  private fun isKanji(s: String): Boolean = s.length == 1 && s[0] in '\u4e00'..'\u9fff'
+
+  /** Pass if it's [readable] and written right, with the score nudged to sit on that side of the pass mark. */
+  private fun decide(match: StrokeMatch, readable: Boolean, issues: List<String>): StrokeMatch {
     val passed = readable && match.structureOk
     return if (passed) {
       match.copy(score = max(match.score, StrokeMatcher.PASS), issues = issues.filterNot { it.endsWith(" is off") })

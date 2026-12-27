@@ -30,15 +30,15 @@ import io.github.angusblance.learnjapanese.ui.kana.CharSection
 import io.github.angusblance.learnjapanese.ui.kana.CharacterScreen
 import io.github.angusblance.learnjapanese.ui.kana.KanaScreen
 import io.github.angusblance.learnjapanese.ui.profile.ProfileScreen
-import io.github.angusblance.learnjapanese.ui.words.WordsScreen
 import io.github.angusblance.learnjapanese.ui.theme.Garden
+import io.github.angusblance.learnjapanese.ui.words.WordsScreen
 
 enum class Tab(val glyph: String, val label: String) {
   KANA("あ", "Kana"), WORDS("言", "Words"), SPEAKING("話", "Speaking"), PROFILE("私", "Profile"),
 }
 
 @Composable
-fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}, onOpenTheory: (String) -> Unit = {}, onPractiseChars: (CharSection) -> Unit = {}) {
+fun HomeScreen(onStartLesson: (List<String>, LessonOptions) -> Unit, onReadWords: (String) -> Unit = {}, onPractiseWords: (String) -> Unit = {}, onReviewWords: () -> Unit = {}, onOpenTheory: (String) -> Unit = {}, onPractiseChars: (CharSection, List<String>) -> Unit = { _, _ -> }) {
   var tab by rememberSaveable { mutableStateOf(Tab.KANA) }
   val app = LocalContext.current.app
   var section by rememberSaveable { mutableStateOf(CharSection.of(app.script)) }

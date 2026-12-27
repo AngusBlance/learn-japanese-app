@@ -43,37 +43,54 @@ import io.github.angusblance.learnjapanese.R
 import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.data.Speaker
+import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.lesson.CharExercise
 import io.github.angusblance.learnjapanese.lesson.CharItem
 import io.github.angusblance.learnjapanese.lesson.CharMode
+import io.github.angusblance.learnjapanese.lesson.CharType
+import io.github.angusblance.learnjapanese.lesson.DrawingJudge
+import io.github.angusblance.learnjapanese.lesson.StrokeMatch
+import io.github.angusblance.learnjapanese.lesson.StrokeMatcher
 import io.github.angusblance.learnjapanese.ui.ChangeBar
 import io.github.angusblance.learnjapanese.ui.ChangeText
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
+import io.github.angusblance.learnjapanese.ui.lesson.DrawCard
 import io.github.angusblance.learnjapanese.ui.lesson.Feedback
 import io.github.angusblance.learnjapanese.ui.lesson.FeedbackBanner
 import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
 import io.github.angusblance.learnjapanese.ui.lesson.OptionButton
 import io.github.angusblance.learnjapanese.ui.lesson.OptionState
 import io.github.angusblance.learnjapanese.ui.lesson.PromptHeader
+import io.github.angusblance.learnjapanese.ui.lesson.StageHeader
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
-/** A radicals or kanji practice lesson (S-033 Round 2): characters studied by meaning. */
+/** A radicals or kanji practice lesson (S-033 Round 2): characters studied by meaning and writing (S-037). */
 @Composable
-fun KanjiLessonScreen(radicals: Boolean, length: Int, onClose: () -> Unit, onRestart: () -> Unit) {
+fun KanjiLessonScreen(
+  radicals: Boolean,
+  length: Int,
+  onClose: () -> Unit,
+  onRestart: () -> Unit,
+  chars: List<String> = emptyList(),
+  types: Set<CharType> = CharType.ALL,
+  stages: Boolean = false,
+) {
   val app = LocalContext.current.app
   val vm = viewModel(key = if (radicals) "radicals" else "kanji") {
-    KanjiLessonViewModel(app.progress, radicals, length)
+    KanjiLessonViewModel(app.progress, radicals, length, chars = chars, types = types, stagesMode = stages)
   }
   val muted by app.speaker.muted.collectAsStateWithLifecycle()
   Column(Modifier.fillMaxSize().background(Garden.Rice).safeDrawingPadding().padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), "Close lesson", tint = Garden.MossMuted) }
       ScoreBar(if (vm.finished) 1f else vm.progress, Modifier.weight(1f), height = 8.dp, track = Garden.Sand)
-      Text("${minOf(vm.index + 1, vm.total)} / ${vm.total}", style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
+      val at = vm.stages?.let { "Stage ${vm.stageIndex + 1} / ${it.size}" } ?: "${minOf(vm.index + 1, vm.total)} / ${vm.total}"
+      Text(at, style = MaterialTheme.typography.labelMedium, color = Garden.MossMuted)
       MuteButton(muted) { app.speaker.setMuted(!muted) }
     }
+    vm.stages?.takeIf { !vm.finished }?.let { StageHeader(it[vm.stageIndex].title, vm.stagePoints) }
     if (vm.finished) {
       Summary(vm, onClose, onRestart)
       return@Column
@@ -85,6 +102,7 @@ fun KanjiLessonScreen(radicals: Boolean, length: Int, onClose: () -> Unit, onRes
         when (ex) {
           is CharExercise.Intro -> IntroCard(ex.item, app.speaker)
           is CharExercise.Choice -> ChoiceCard(ex, answered, app.speaker, vm::record, vm::complete)
+          is CharExercise.Draw -> KanjiDrawCard(ex, app.strokes.getValue(ex.target.char), answered, app.speaker, vm::recordDrawing, vm::complete)
         }
       }
     }
@@ -125,6 +143,33 @@ private fun PlayButton(item: CharItem, speaker: Speaker, big: Boolean = false) {
     modifier = Modifier.size(if (big) 96.dp else 56.dp),
     colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Garden.MatchaSoft, contentColor = Garden.Moss),
   ) { Icon(painterResource(R.drawable.ic_volume), "Play the reading", Modifier.size(if (big) 44.dp else 28.dp)) }
+}
+
+/** Draw a kanji from its meaning (S-037), on the same canvas as kana. */
+@Composable
+private fun KanjiDrawCard(
+  ex: CharExercise.Draw,
+  reference: List<Stroke>,
+  answered: Boolean,
+  speaker: Speaker,
+  recordDrawing: (CharItem, Skill, StrokeMatch) -> Unit,
+  complete: (Feedback) -> Unit,
+) {
+  val t = ex.target
+  DrawCard(
+    reference, ex.ghost, answered, noun = "kanji", answer = "${t.char}  ${t.meaning}", from = "meaning",
+    judge = { strokes, read -> DrawingJudge.judgeKanji(StrokeMatcher.match(strokes, reference, kanji = true), t.char, read) },
+    onJudged = { match -> speaker.speak(t.reading); recordDrawing(t, ex.skill, match) },
+    complete = complete,
+  ) { hint ->
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Column(Modifier.weight(1f)) {
+        Text(t.meaning, style = MaterialTheme.typography.headlineMedium)
+        Text(hint, style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
+      }
+      PlayButton(t, speaker)
+    }
+  }
 }
 
 @Composable
@@ -185,6 +230,9 @@ private fun Summary(vm: KanjiLessonViewModel, onClose: () -> Unit, onRestart: ()
     ) {
       Text("Session done", style = MaterialTheme.typography.headlineMedium)
       Text("${vm.correctCount} of ${vm.answeredCount} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
+      vm.stages?.let {
+        Text("All ${it.size} stages cleared", style = MaterialTheme.typography.titleSmall, color = Garden.DarkMatcha)
+      }
       vm.asked.forEach { item ->
         val was = vm.before[item.char] ?: 0f
         val nowKnown = vm.known(item)

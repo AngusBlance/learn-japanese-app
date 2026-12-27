@@ -101,8 +101,10 @@ fun DrawingCanvas(
       drawLine(Garden.Sand, Offset(size.width / 2, 16f), Offset(size.width / 2, size.height - 16f), 3f, pathEffect = dash)
       drawLine(Garden.Sand, Offset(16f, size.height / 2), Offset(size.width - 16f, size.height / 2), 3f, pathEffect = dash)
 
-      val penWidth = size.width / 22f
-      if (guide == GuideMode.GHOST) drawGuide(reference, ghostColor, penWidth * 1.1f, measurer)
+      // Kanji with many strokes get a thinner pen and smaller numbers, so they stay readable (S-037).
+      val dense = reference.size > DENSE_STROKES
+      val penWidth = size.width / if (dense) 32f else 22f
+      if (guide == GuideMode.GHOST) drawGuide(reference, ghostColor, penWidth * 1.1f, measurer, dense)
 
       val userStrokes = state.strokes + listOf(state.live)
       userStrokes.forEachIndexed { i, pts ->
@@ -111,12 +113,15 @@ fun DrawingCanvas(
         if (pts.size > 1) drawPath(polyline(pts), color, style = StrokeStyle(penWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
       }
 
-      if (guide == GuideMode.ANSWER) drawGuide(reference, Garden.Matcha.copy(alpha = 0.45f), penWidth * 0.8f, measurer)
+      if (guide == GuideMode.ANSWER) drawGuide(reference, Garden.Matcha.copy(alpha = 0.45f), penWidth * 0.8f, measurer, dense)
     }
   }
 }
 
-private fun DrawScope.drawGuide(reference: List<Stroke>, color: Color, width: Float, measurer: TextMeasurer) {
+/** More strokes than this and the canvas draws finer. No kana has more than 6. */
+private const val DENSE_STROKES = 7
+
+private fun DrawScope.drawGuide(reference: List<Stroke>, color: Color, width: Float, measurer: TextMeasurer, dense: Boolean) {
   val scale = size.width / StrokeData.CANVAS
   val strokes = reference.map { s -> s.map { Offset(it.x * scale, it.y * scale) } }
   strokes.forEach { pts ->
@@ -131,7 +136,7 @@ private fun DrawScope.drawGuide(reference: List<Stroke>, color: Color, width: Fl
     drawCircle(Garden.Hojicha, width * 0.42f, start)
     val label = measurer.measure(
       "${i + 1}",
-      TextStyle(fontFamily = ZenKaku, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Garden.DarkHojicha),
+      TextStyle(fontFamily = ZenKaku, fontWeight = FontWeight.Bold, fontSize = if (dense) 10.sp else 14.sp, color = Garden.DarkHojicha),
     )
     val at = start - dir * (width * 1.1f) + normal * (width * 0.9f)
     drawText(label, topLeft = at - Offset(label.size.width / 2f, label.size.height / 2f))
