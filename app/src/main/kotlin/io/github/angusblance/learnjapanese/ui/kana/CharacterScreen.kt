@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -65,10 +66,12 @@ fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit
   val voice by app.speaker.voice.collectAsStateWithLifecycle()
   val known = items.map { KanjiLesson.known(progress[it.key] ?: KanaProgress(), it) }.average().toFloat()
 
+  /** What this section calls its characters, on the buttons and in the sheet. */
+  val noun = if (section == CharSection.KANJI) "kanji" else "radicals"
   var selecting by rememberSaveable { mutableStateOf(false) }
   var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
   var editingSettings by rememberSaveable { mutableStateOf(false) }
-  var length by remember { mutableStateOf(app.sessionLength) }
+  var length by remember { mutableIntStateOf(app.sessionLength) }
   var stages by remember { mutableStateOf(app.charStagesMode) }
   var types by remember { mutableStateOf(app.charTypes) }
   val stopSelecting = { selecting = false; selected = emptyList() }
@@ -85,20 +88,20 @@ fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit
       Text(
         if (selecting) "Tap the ones to study"
         else if (section == CharSection.KANJI) "Know what each kanji means, and write it. Tap one to hear its reading; words are on the Words tab."
-        else "The foundational kanji that build the others — learn what each one means first.",
+        else "The foundational kanji that build the others — learn what each one means, and write it, first.",
         style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted,
       )
       Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (selecting) {
           SecondaryButton("Cancel", stopSelecting, Modifier.weight(1f).fillMaxHeight())
           PrimaryButton(
-            if (selected.isEmpty()) "Pick kanji" else "Study ${selected.size}",
+            if (selected.isEmpty()) "Pick $noun" else "Study ${selected.size}",
             { onPractise(section, items.map { it.char }.filter { it in selected }); stopSelecting() },
             Modifier.weight(1f).fillMaxHeight(), enabled = selected.isNotEmpty(),
           )
         } else {
           PrimaryButton("Auto practice", { onPractise(section, emptyList()) }, Modifier.weight(1f).fillMaxHeight())
-          SecondaryButton("Choose kanji", { selecting = true }, Modifier.weight(1f).fillMaxHeight())
+          SecondaryButton("Choose $noun", { selecting = true }, Modifier.weight(1f).fillMaxHeight())
         }
       }
       if (!selecting) SettingsLine(describeCharSettings(stages, length, types)) { editingSettings = true }
@@ -131,6 +134,7 @@ fun CharacterScreen(section: CharSection, onSectionChange: (CharSection) -> Unit
 
   if (editingSettings) {
     CharSettingsSheet(
+      noun = noun,
       stages = stages, onStagesChange = { stages = it; app.charStagesMode = it },
       length = length, onLengthChange = { length = it; app.sessionLength = it },
       types = types, onTypesChange = { types = it; app.charTypes = it },

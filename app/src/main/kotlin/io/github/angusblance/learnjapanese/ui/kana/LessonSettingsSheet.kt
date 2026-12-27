@@ -112,6 +112,7 @@ fun LessonSettingsSheet(
 /** The same sheet for kanji and radicals (S-037): no reading runs, typing or listening. */
 @Composable
 fun CharSettingsSheet(
+  noun: String,
   stages: Boolean,
   onStagesChange: (Boolean) -> Unit,
   length: Int,
@@ -121,7 +122,7 @@ fun CharSettingsSheet(
   onDismiss: () -> Unit,
 ) {
   val style = if (stages) LessonStyle.STAGES else LessonStyle.MIXED
-  SettingsSheet("kanji", listOf(LessonStyle.MIXED, LessonStyle.STAGES), style, { onStagesChange(it == LessonStyle.STAGES) }, onDismiss) {
+  SettingsSheet(noun, listOf(LessonStyle.MIXED, LessonStyle.STAGES), style, { onStagesChange(it == LessonStyle.STAGES) }, onDismiss) {
     QuestionSettings(
       style, length, onLengthChange, types, onTypesChange, CharType.ALL, CHAR_GROUPS, { it.title },
       "The kinds of question to use. With both kinds of writing, you trace a kanji until you know it, then draw it from memory.",
