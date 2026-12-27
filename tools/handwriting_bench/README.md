@@ -19,8 +19,8 @@ Categories and what a good marker should do:
 | `natural` | brush hooks removed, strokes shifted, rotated and rescaled, layout squashed or slanted | pass |
 | `owner` | the owner's real drawings | pass |
 | `messy` | the same distortions, much stronger, plus long tails | borderline |
-| `wrong_order` | two strokes swapped | fail |
-| `reversed` | one stroke drawn backwards | fail |
+| `wrong_order` | two strokes swapped | pass, with a message (S-037; the saved `results/` are older and count it as a fail) |
+| `reversed` | one stroke drawn backwards | pass, with a message (same) |
 | `missing` | one stroke left out | fail |
 | `extra` | a stray extra stroke | fail |
 | `wrong_kana` | a natural drawing of a different, often look-alike, kana | fail |

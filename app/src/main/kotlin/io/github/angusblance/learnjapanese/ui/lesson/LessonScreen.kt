@@ -22,13 +22,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.angusblance.learnjapanese.R
 import io.github.angusblance.learnjapanese.app
@@ -163,7 +163,7 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
 }
 
 @Composable
-private fun StageHeader(title: String, points: Int) {
+internal fun StageHeader(title: String, points: Int) {
   Column(Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Row(verticalAlignment = Alignment.Bottom) {
       Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))

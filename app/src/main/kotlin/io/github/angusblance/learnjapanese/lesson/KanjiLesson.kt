@@ -25,8 +25,8 @@ data class CharItem(
   /** Progress key: kanji and radicals share it (same character, same meaning). */
   val key: String get() = "kanji:$char"
 
-  /** The skills a character's "% known" is made of: read its meaning, recall its shape (drawing later). */
-  val allSkills: List<Skill> get() = listOf(Skill.RECOGNIZE, Skill.RECALL)
+  /** The skills a character's "% known" is made of: its meaning both ways, and writing it (S-037). */
+  val allSkills: List<Skill> get() = CharType.entries.map { it.skill }
 
   companion object {
     private fun of(k: io.github.angusblance.learnjapanese.data.Kanji) =
@@ -36,7 +36,32 @@ data class CharItem(
   }
 }
 
-/** How a character question asks (S-033 Round 2). All are 4-option choice questions (drawing later). */
+/**
+ * The kinds of question a kanji or radicals lesson can use (S-037), picked in the Customise sheet;
+ * in Stages, one stage each, in this order. Kana have their own ([Stage]): kanji have no typing or
+ * listening, because their readings aren't tested.
+ */
+enum class CharType(val title: String, val skill: Skill) {
+  MEANING("Kanji → meaning", Skill.RECOGNIZE),
+  RECALL("Meaning → kanji", Skill.RECALL),
+  TRACE("Trace", Skill.DRAW_GUIDED),
+  DRAW("Draw from memory", Skill.DRAW);
+
+  val drawing: Boolean get() = this == TRACE || this == DRAW
+
+  companion object {
+    val ALL: Set<CharType> = entries.toSet()
+
+    /** For SharedPreferences and backups: "TRACE,DRAW". */
+    fun code(types: Set<CharType>): String = types.joinToString(",") { it.name }
+
+    /** Reads [code]; unknown names are skipped, and nothing left is null. */
+    fun parse(code: String?): Set<CharType>? =
+      code?.split(',')?.mapNotNull { n -> entries.firstOrNull { it.name == n } }?.toSet()?.ifEmpty { null }
+  }
+}
+
+/** How a character choice question asks (S-033 Round 2), with 4 options. */
 enum class CharMode(val skill: Skill) {
   /** See the character, pick what it means. */
   MEANING(Skill.RECOGNIZE),
@@ -49,6 +74,10 @@ sealed interface CharExercise {
   /** "New character": shown with its reading (and spoken) before its first question. Not scored. */
   data class Intro(val item: CharItem) : CharExercise
   data class Choice(val target: CharItem, val options: List<CharItem>, val mode: CharMode) : CharExercise
+  /** Draw [target] from its meaning (S-037): traced over a [ghost], or from memory. */
+  data class Draw(val target: CharItem, val ghost: Boolean) : CharExercise {
+    val skill: Skill get() = if (ghost) Skill.DRAW_GUIDED else Skill.DRAW
+  }
 }
 
 /** A character lesson as its screen sees it, made a question at a time. */
@@ -66,6 +95,11 @@ interface CharSession {
  * learning steps, [Tuning.OUTSIDE_SHARE] come from every started item plus a [Tuning.LUCKY_DIP], and
  * new items come in while fewer than [Tuning.IN_PROGRESS] are under [Tuning.CHOICE_UNTIL], at most
  * [Tuning.MAX_NEW] a lesson. Items unseen for [Tuning.CHECKUP_DAYS] join the set at the start.
+ *
+ * Only the picked [types] are asked (S-037). Mixed with other types, a drawing comes at least every
+ * [Tuning.DRAW_MIN_EVERY] and at most every [Tuning.DRAW_MAX_EVERY] questions, like kana. With
+ * [chosen], [items] were picked by the learner, so new ones all come in, without waiting. Wrong
+ * options come from [optionPool].
  */
 class KanjiLesson(
   private val items: List<CharItem>,
@@ -73,7 +107,14 @@ class KanjiLesson(
   val length: Int,
   private val random: Random = Random.Default,
   private val now: () -> Long = System::currentTimeMillis,
+  private val types: Set<CharType> = CharType.ALL,
+  private val chosen: Boolean = false,
+  private val optionPool: List<CharItem> = items,
 ) : CharSession {
+  /** Whether drawings are spaced out between other questions (not in a writing-only lesson). */
+  private val spaceDrawings = types.any { it.drawing } && types.any { !it.drawing }
+  /** As if a drawing came just before the lesson, as for kana. */
+  private var lastDrawAt = 0
   val set = WorkingSet(random = random)
   private val byChar = items.associateBy { it.char }
   private val introduced = mutableSetOf<String>()
@@ -86,7 +127,7 @@ class KanjiLesson(
   private val maxNew = if (length >= 50) Tuning.MAX_NEW_LONG else Tuning.MAX_NEW
 
   init {
-    require(items.isNotEmpty())
+    require(items.isNotEmpty() && types.isNotEmpty())
     val t = now()
     started.filter { p(it).lastPracticed > 0 && t - p(it).lastPracticed >= Tuning.CHECKUP_DAYS * CardWeights.DAY_MS }
       .sortedBy { p(it).lastPracticed }.take(Tuning.MAX_CHECKUPS).forEach { wantIn += it.char }
@@ -117,8 +158,8 @@ class KanjiLesson(
     if (set.onAnswer(item.char, correct, made, counts = item == target) && item.char !in wantIn) wantIn += item.char
   }
 
-  /** The skills [item] has cards for: see→meaning and meaning→shape. */
-  fun skills(item: CharItem): List<Skill> = skills(p(item))
+  /** The skills [item] has cards for now, of the picked [types]. */
+  fun skills(item: CharItem): List<Skill> = skills(p(item), types)
 
   fun weight(item: CharItem): Float =
     skills(item).sumOf { CardWeights.weight(p(item).stat(it), now(), set.boost(item.char)).toDouble() }.toFloat() *
@@ -136,8 +177,11 @@ class KanjiLesson(
   }
 
   private fun newItem(): CharItem? {
-    if (introduced.size >= maxNew) return null
-    if (started.count { known(it) < Tuning.CHOICE_UNTIL } >= Tuning.IN_PROGRESS) return null
+    if (!chosen) {
+      if (introduced.size >= maxNew) return null
+      // By meaning only: counting writing would stop new kanji for anyone who hasn't written theirs yet.
+      if (started.count { meaningKnown(p(it)) < Tuning.CHOICE_UNTIL } >= Tuning.IN_PROGRESS) return null
+    }
     return items.firstOrNull { p(it).isNew && it.char !in introduced }
   }
 
@@ -154,24 +198,59 @@ class KanjiLesson(
     val due = set.due(made, last?.char)?.let { byChar[it] }
     val r = random.nextFloat()
     val inSet = members.filter { it != last }
+    val sinceDraw = made - lastDrawAt
+    if (spaceDrawings && sinceDraw >= Tuning.DRAW_MIN_EVERY) {
+      val canDraw = { i: CharItem -> skills(i).any(::isDrawing) }
+      val item = due?.takeIf(canDraw)
+        ?: inSet.filter(canDraw).ifEmpty { others.filter(canDraw) }.takeIf { it.isNotEmpty() }?.let { random.weighted(it, ::weight) }
+      if (item != null) return ask(item, skills(item).first(::isDrawing))
+    }
     val item = when {
       due != null -> due
       r < Tuning.LUCKY_DIP -> others.random(random)
       r < Tuning.LUCKY_DIP + Tuning.OUTSIDE_SHARE || inSet.isEmpty() -> random.weighted(others, ::weight)
       else -> random.weighted(inSet, ::weight)
     }
-    val skill = random.weighted(skills(item)) { CardWeights.weight(p(item).stat(it), now(), set.boost(item.char)) }
+    val drawOk = !spaceDrawings || sinceDraw >= Tuning.DRAW_MAX_EVERY
+    val cards = skills(item).let { all -> if (drawOk) all else all.filterNot(::isDrawing).ifEmpty { all } }
+    return ask(item, random.weighted(cards) { CardWeights.weight(p(item).stat(it), now(), set.boost(item.char)) })
+  }
+
+  private fun ask(item: CharItem, skill: Skill): CharExercise {
     last = item; target = item
-    return exercise(item, skill) { options(item, (members + started).distinct(), items, random) }
+    if (isDrawing(skill)) lastDrawAt = made
+    return exercise(item, skill) { options(item, (members + started).distinct(), optionPool, random) }
   }
 
   companion object {
-    /** The skills a character has cards for: see→meaning (RECOGNIZE) and meaning→shape (RECALL). */
-    fun skills(progress: KanaProgress): List<Skill> = listOf(Skill.RECOGNIZE, Skill.RECALL)
+    fun isDrawing(skill: Skill): Boolean = skill == Skill.DRAW_GUIDED || skill == Skill.DRAW
+
+    /**
+     * The skills a character has cards for, of the picked [types]: its meaning both ways, and one
+     * drawing card. With both Trace and Draw picked, that's tracing until [Tuning.GHOST_UNTIL], then
+     * from memory; with one of them, always that one. Writing waits for a first meaning question,
+     * unless only writing is picked.
+     */
+    fun skills(progress: KanaProgress, types: Set<CharType> = CharType.ALL): List<Skill> {
+      val meaning = types.filter { !it.drawing }.map { it.skill }
+      val drawing = when {
+        CharType.TRACE in types && CharType.DRAW in types ->
+          if (progress.score(Skill.DRAW_GUIDED) < Tuning.GHOST_UNTIL) Skill.DRAW_GUIDED else Skill.DRAW
+        CharType.TRACE in types -> Skill.DRAW_GUIDED
+        CharType.DRAW in types -> Skill.DRAW
+        else -> null
+      }
+      val met = meaning.isEmpty() || meaning.any { progress.stat(it).attempts > 0 }
+      return if (drawing != null && met) meaning + drawing else meaning
+    }
+
+    /** % known counting only its meaning, both ways: what decides whether more new characters come in. */
+    fun meaningKnown(progress: KanaProgress): Float = progress.overall(listOf(Skill.RECOGNIZE, Skill.RECALL))
 
     /** The question for [item] that trains [skill]; [options] makes the choices. */
     fun exercise(item: CharItem, skill: Skill, options: () -> List<CharItem>): CharExercise = when (skill) {
       Skill.RECOGNIZE -> CharExercise.Choice(item, options(), CharMode.MEANING)
+      Skill.DRAW_GUIDED, Skill.DRAW -> CharExercise.Draw(item, ghost = skill == Skill.DRAW_GUIDED)
       else -> CharExercise.Choice(item, options(), CharMode.RECALL)
     }
 

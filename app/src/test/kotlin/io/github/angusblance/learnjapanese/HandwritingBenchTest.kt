@@ -53,7 +53,7 @@ class HandwritingBenchTest {
           // The app's StrokeMatcher (v2), to check it agrees with the Python twin `ours_v2`.
           put("v2_score", v2.score)
           put("v2_pass", v2.passed)
-          put("v2_structure_ok", v2.structureOk)
+          put("v2_structure_ok", (v2.countOk && v2.strokesOk))
         })
       }
     }

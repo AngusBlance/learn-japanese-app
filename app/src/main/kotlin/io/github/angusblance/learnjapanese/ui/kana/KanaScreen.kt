@@ -5,9 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import io.github.angusblance.learnjapanese.data.Speaker
-import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,21 +42,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.data.Kana
+import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.KanaProgress
 import io.github.angusblance.learnjapanese.data.KanaRow
-import io.github.angusblance.learnjapanese.data.KanaGroup
 import io.github.angusblance.learnjapanese.data.KanaScript
+import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.Review
-import io.github.angusblance.learnjapanese.ui.ReviewRow
-import io.github.angusblance.learnjapanese.ui.rememberResumedNow
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
+import io.github.angusblance.learnjapanese.ui.ReviewRow
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
 import io.github.angusblance.learnjapanese.ui.asPercent
+import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
+import io.github.angusblance.learnjapanese.ui.rememberResumedNow
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 /** The grid and lesson buttons for one kana [script]. [section] drives the shared section picker. */
@@ -229,7 +229,7 @@ private fun KanaCell(kana: Kana, progress: KanaProgress, isSelected: Boolean, se
 }
 
 @Composable
-private fun SettingsLine(summary: String, onClick: () -> Unit) {
+internal fun SettingsLine(summary: String, onClick: () -> Unit) {
   Row(
     Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Garden.Card)
       .clickable(onClickLabel = "Customise lessons", onClick = onClick)

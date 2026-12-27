@@ -10,17 +10,19 @@ import kotlin.math.sqrt
 data class StrokeMatch(
   /** 0..1 how closely the drawing matches the correct character. */
   val score: Float,
-  /** Shape score of each correct stroke, in stroke order (0 if it was missing). */
+  /** Shape score of each correct stroke against the one drawn at that point, so out-of-order strokes score low (0 if missing). */
   val strokeScores: List<Float>,
   /** Plain-language problems, e.g. "Stroke 2 is drawn backwards". */
   val issues: List<String>,
   val countOk: Boolean = true,
   val orderOk: Boolean = true,
   val directionOk: Boolean = true,
+  /** Which correct stroke each drawn one was meant to be, by index; empty if the count is wrong. */
+  val meant: List<Int> = emptyList(),
 ) {
   val passed: Boolean get() = score >= StrokeMatcher.PASS
-  /** Right number of strokes, in the right order and direction. */
-  val structureOk: Boolean get() = countOk && orderOk && directionOk
+  /** Whether the strokes were made as taught. A wrong order or direction is only a message (S-037). */
+  val strokesOk: Boolean get() = orderOk && directionOk
 }
 
 /**
@@ -34,8 +36,10 @@ data class StrokeMatch(
  *
  * Stroke order and direction are only flagged when they're clearly wrong: another order must fit
  * clearly better (in shape, or in shape and layout together, so swapped look-alike strokes like ニ's
- * two lines are caught), or a stroke must match clearly better reversed. Any count/order/direction problem
- * caps the score just under a pass.
+ * two lines are caught), or a stroke must match clearly better reversed. A wrong count caps the
+ * score under a pass. A wrong order or direction is only a message (S-037): the score is for the
+ * finished character, so each stroke is compared with the one it was meant to be, whichever way it
+ * was drawn.
  *
  * Weakness (measured in tools/handwriting_bench): it's lenient on look-alike kana (ね/れ/わ, る/ろ,
  * し/く), because a stroke's own-scale shape hides small endings like a loop. In the app,
@@ -44,7 +48,7 @@ data class StrokeMatch(
  */
 object StrokeMatcher {
   const val PASS = 0.6f
-  /** Highest score for a wrong stroke count, direction or order: always just under a pass. */
+  /** Highest score for a wrong stroke count: always just under a pass. */
   const val STRUCTURE_CAP = 0.55f
   private const val POINTS = 32
   private const val BAND = 6
@@ -65,6 +69,15 @@ object StrokeMatcher {
   private const val ORDER_LAYOUT_WEIGHT = 0.5f
   /** Stroke order is checked for up to this many strokes (5,040 orders); ぎ, ぶ and ぼ have 6. */
   private const val MAX_ORDER_STROKES = 7
+  /**
+   * Kanji (S-037): how much better the drawn strokes must fit in another order, summed over the
+   * strokes, not averaged, so two swapped strokes count the same in 二 (2 strokes) and 語 (14).
+   * On simulated kanji (all 80), correct natural drawings fit another order at most 0.26 better
+   * (0.3% over this mark), and neighbouring strokes swapped in a perfect one at least 0.40.
+   */
+  private const val KANJI_ORDER_MARGIN = 0.25f
+  /** Pause put between strokes by [inOrder]. */
+  private const val STROKE_GAP_MS = 200L
   private const val BACKWARDS_MARGIN = 0.25f
   private const val MIN_STROKE_FOR_DIRECTION = 0.07f
   private const val OFF_BELOW = 0.45f
@@ -72,8 +85,9 @@ object StrokeMatcher {
   /**
    * [ticks]: how many strokes at the end are dakuten ticks ([io.github.angusblance.learnjapanese.data.Kana.dakutenTicks]).
    * Their order isn't marked: the two ticks drawn right one first count as the right order.
+   * [kanji]: check the order the way that works for any number of strokes ([kanjiPairs]).
    */
-  fun match(user: List<Stroke>, reference: List<Stroke>, ticks: Int = 0): StrokeMatch {
+  fun match(user: List<Stroke>, reference: List<Stroke>, ticks: Int = 0, kanji: Boolean = false): StrokeMatch {
     val u = charNorm(user.filter { it.isNotEmpty() })
     val r = charNorm(reference)
     if (u.isEmpty()) return StrokeMatch(0f, List(r.size) { 0f }, listOf("Nothing drawn yet"), countOk = false)
@@ -83,7 +97,7 @@ object StrokeMatcher {
       return StrokeMatch(
         score = min(0.5f, 0.8f * sims.sum() / max(u.size, r.size)),
         strokeScores = sims,
-        issues = listOf("This kana has ${r.size} stroke${if (r.size == 1) "" else "s"}, you drew ${u.size}"),
+        issues = listOf("This ${if (kanji) "kanji" else "kana"} has ${r.size} stroke${if (r.size == 1) "" else "s"}, you drew ${u.size}"),
         countOk = false,
       )
     }
@@ -93,8 +107,14 @@ object StrokeMatcher {
     val bwd = Array(n) { FloatArray(n) }
     for (i in 0 until n) for (j in 0 until n) shape(u[i], r[j]).let { fwd[i][j] = it.first; bwd[i][j] = it.second }
 
+    val inOrderPairs = (0 until n).toList()
+    // Which correct stroke each drawn one is marked against: as drawn, unless the order is wrong.
+    var pairs = inOrderPairs
     var orderOk = true
-    if (n in 2..MAX_ORDER_STROKES) {
+    if (kanji) {
+      pairs = kanjiPairs(fwd, bwd, centres(u), centres(r))
+      orderOk = pairs == inOrderPairs
+    } else if (n in 2..MAX_ORDER_STROKES) {
       val inOrder = (0 until n).map { fwd[it][it] }.average().toFloat()
       val uc = centres(u)
       val rc = centres(r)
@@ -106,29 +126,104 @@ object StrokeMatcher {
       val permShape = (0 until n).map { fwd[it][best[it]] }.average().toFloat()
       // Look-alike strokes (ニ's two lines, ミ, き's two across strokes) fit each other's shape equally
       // well, so shape alone can't see them swapped; where they sit (layout) can.
-      if (best !in rightOrders && (permShape > inOrder + ORDER_MARGIN || fit(best) > rightOrders.maxOf { fit(it) } + ORDER_MARGIN)) orderOk = false
+      if (best !in rightOrders && (permShape > inOrder + ORDER_MARGIN || fit(best) > rightOrders.maxOf { fit(it) } + ORDER_MARGIN)) {
+        // Pair strokes whichever way they were drawn, so a backwards one is caught as backwards.
+        val meant = permutations(n).maxBy { p ->
+          (0 until n).map { max(fwd[it][p[it]], bwd[it][p[it]]) }.average().toFloat() + ORDER_LAYOUT_WEIGHT * layoutOf(uc, p.map { rc[it] })
+        }
+        pairs = meant
+        orderOk = meant in rightOrders
+      }
     }
 
     val issues = mutableListOf<String>()
     var directionOk = true
+    val backwards = mutableSetOf<Int>()
     for (i in 0 until n) {
-      if (bwd[i][i] > fwd[i][i] + BACKWARDS_MARGIN && length(u[i]) > MIN_STROKE_FOR_DIRECTION) {
+      val j = pairs[i]
+      if (bwd[i][j] > fwd[i][j] + BACKWARDS_MARGIN && length(u[i]) > MIN_STROKE_FOR_DIRECTION) {
         directionOk = false
-        issues += "Stroke ${i + 1} is drawn backwards"
+        backwards += i
+        issues += "Stroke ${j + 1} may be backwards"
       }
     }
-    if (!orderOk) issues.add(0, "Right shape, but the strokes are in the wrong order")
 
-    val perStroke = (0 until n).map { fwd[it][it] }
-    if (orderOk && directionOk) perStroke.forEachIndexed { i, s -> if (s < OFF_BELOW) issues += "Stroke ${i + 1} is off" }
-    val raw = 0.65f * perStroke.average().toFloat() + 0.35f * layout(u, r)
+    val perStroke = (0 until n).map { if (it in backwards) bwd[it][pairs[it]] else fwd[it][pairs[it]] }
+    perStroke.forEachIndexed { i, s -> if (s < OFF_BELOW) issues += "Stroke ${pairs[i] + 1} is off" }
+    val rc = centres(r)
+    val raw = 0.65f * perStroke.average().toFloat() + 0.35f * layoutOf(centres(u), pairs.map { rc[it] })
     return StrokeMatch(
-      score = if (orderOk && directionOk) raw else min(raw, STRUCTURE_CAP),
-      strokeScores = perStroke,
+      score = raw,
+      strokeScores = (0 until n).map { fwd[it][it] },
       issues = issues,
       orderOk = orderOk,
       directionOk = directionOk,
+      meant = pairs,
     )
+  }
+
+  /**
+   * The drawing as if its strokes had been drawn in the right order, with [times] to match, for ML
+   * Kit: it reads stroke order too, and misread 28% of the bench's good kana drawn out of order.
+   * Unchanged if the order was right.
+   */
+  fun inOrder(match: StrokeMatch, strokes: List<Stroke>, times: List<List<Long>>): Pair<List<Stroke>, List<List<Long>>> {
+    if (match.orderOk || match.meant.size != strokes.size || times.size != strokes.size) return strokes to times
+    val order = match.meant.indices.sortedBy { match.meant[it] }
+    var start = times.first().firstOrNull() ?: 0L
+    val retimed = order.map { i ->
+      val from = times[i].firstOrNull() ?: 0L
+      times[i].map { it - from + start }.also { start = (it.lastOrNull() ?: start) + STROKE_GAP_MS }
+    }
+    return order.map { strokes[it] } to retimed
+  }
+
+  /**
+   * Which correct stroke each drawn one is: the order drawn, unless another fits clearly better. Trying every order, as for kana, is
+   * impossible for kanji (語's 14 strokes have 87 billion), so this finds the best pairing of drawn
+   * and correct strokes directly and asks if it fits clearly better than the order drawn. Same
+   * measure as kana: each stroke's shape + [ORDER_LAYOUT_WEIGHT] × where it sits. A stroke
+   * drawn backwards still pairs with its own correct stroke, so it's caught as backwards.
+   */
+  private fun kanjiPairs(fwd: Array<FloatArray>, bwd: Array<FloatArray>, uc: List<Pt>, rc: List<Pt>): List<Int> {
+    val um = centre(uc); val rm = centre(rc)
+    val cost = Array(uc.size) { i ->
+      FloatArray(rc.size) { j ->
+        val off = hypot((uc[i].x - um.x) - (rc[j].x - rm.x), (uc[i].y - um.y) - (rc[j].y - rm.y))
+        ORDER_LAYOUT_WEIGHT * off / LAYOUT_ZERO - max(fwd[i][j], bwd[i][j])
+      }
+    }
+    val best = assign(cost)
+    val gain = uc.indices.map { cost[it][it] - cost[it][best[it]] }.sum()
+    return if (gain > KANJI_ORDER_MARGIN) best.toList() else uc.indices.toList()
+  }
+
+  /** The Hungarian algorithm: which column each row takes so the total [cost] (square) is least. */
+  internal fun assign(cost: Array<FloatArray>): IntArray {
+    val n = cost.size
+    val u = FloatArray(n + 1); val v = FloatArray(n + 1)
+    val rowOf = IntArray(n + 1); val way = IntArray(n + 1)
+    for (i in 1..n) {
+      rowOf[0] = i
+      var j0 = 0
+      val least = FloatArray(n + 1) { Float.POSITIVE_INFINITY }
+      val used = BooleanArray(n + 1)
+      do {
+        used[j0] = true
+        val i0 = rowOf[j0]
+        var delta = Float.POSITIVE_INFINITY
+        var j1 = 0
+        for (j in 1..n) if (!used[j]) {
+          val c = cost[i0 - 1][j - 1] - u[i0] - v[j]
+          if (c < least[j]) { least[j] = c; way[j] = j0 }
+          if (least[j] < delta) { delta = least[j]; j1 = j }
+        }
+        for (j in 0..n) if (used[j]) { u[rowOf[j]] += delta; v[j] -= delta } else least[j] -= delta
+        j0 = j1
+      } while (rowOf[j0] != 0)
+      do { val j1 = way[j0]; rowOf[j0] = rowOf[j1]; j0 = j1 } while (j0 != 0)
+    }
+    return IntArray(n).also { for (j in 1..n) it[rowOf[j] - 1] = j - 1 }
   }
 
   /** Centre the whole character on its bounding box and scale its longer side to 1. */
@@ -175,8 +270,6 @@ object StrokeMatcher {
   private fun centres(strokes: List<Stroke>) = strokes.map { centre(resample(it, POINTS)) }
 
   /** 0..1: do the stroke centres sit in the same places relative to each other? */
-  private fun layout(u: List<Stroke>, r: List<Stroke>): Float = layoutOf(centres(u), centres(r))
-
   private fun layoutOf(uc: List<Pt>, rc: List<Pt>): Float {
     if (uc.size <= 1) return 1f
     val um = centre(uc); val rm = centre(rc)

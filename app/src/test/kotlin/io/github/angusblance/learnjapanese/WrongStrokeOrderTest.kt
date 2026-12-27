@@ -13,14 +13,15 @@ import kotlinx.serialization.json.float
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A kana drawn perfectly but with two strokes swapped must fail, for every kana in every script
- * (S-031). Bug: StrokeMatcher only compared stroke *shapes* when checking order, so swapping two
- * look-alike strokes (ニ's two lines, ミ, ヨ, シ's dots, き's across strokes…) passed: 35 of the 237
+ * A kana drawn perfectly but with two strokes swapped must be called out, for every kana in every
+ * script (S-031). Since S-037 that's a message: the score is the same as in the right order. Bug: StrokeMatcher only compared stroke *shapes* when checking order, so swapping two
+ * look-alike strokes (ニ's two lines, ミ, ヨ, シ's dots, き's across strokes…) went unnoticed: 35 of the 237
  * swaps here weren't flagged before the fix. ML Kit ignores stroke order, so nothing else caught it.
  *
  * Swapping only the dakuten ticks of a が-style kana isn't counted: the app doesn't teach their order
@@ -56,20 +57,20 @@ class WrongStrokeOrderTest {
     assertTrue("${missed.size} of ${swaps.size} swaps not flagged:\n" + missed.joinToString("\n"), missed.isEmpty())
   }
 
-  @Test fun `a perfect kana with two strokes swapped fails, even when ML Kit reads it right`() {
+  @Test fun `a perfect kana with two strokes swapped scores full marks, with a warning`() {
     swaps.forEach { (label, k, strokes) ->
       val judged = DrawingJudge.judge(StrokeMatcher.match(strokes, reference.getValue(k.char), k.dakutenTicks), k, listOf(k.char))
-      assertFalse("$label passed at ${(judged.score * 100).toInt()}%", judged.passed)
-      assertTrue("$label: ${judged.issues}", judged.issues.any { "wrong order" in it })
+      assertTrue("$label failed at ${(judged.score * 100).toInt()}% ${judged.issues}", judged.passed && judged.score > 0.99f)
+      assertEquals(label, listOf("Stroke order may be wrong, but the shape is good"), judged.issues)
     }
   }
 
-  @Test fun `ニ with its bottom line drawn first fails (the owner's example)`() {
+  @Test fun `ニ with its bottom line drawn first is called out, and passes (the owner's example)`() {
     val ni = Scripts.katakana.items.first { it.char == "ニ" }
     val ref = reference.getValue("ニ")
     val m = StrokeMatcher.match(ref.reversed(), ref)
     assertFalse(m.orderOk)
-    assertFalse(DrawingJudge.judge(m, ni, listOf("ニ", "二")).passed)
+    assertTrue(DrawingJudge.judge(m, ni, listOf("ニ", "二")).passed)
   }
 
   /**

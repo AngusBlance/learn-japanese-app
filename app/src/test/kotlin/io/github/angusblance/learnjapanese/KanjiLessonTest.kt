@@ -34,6 +34,10 @@ class KanjiLessonTest {
         repo.record(ex.target.key, ex.mode.skill, right)
         lesson.onAnswer(ex.target, right)
       }
+      if (ex is CharExercise.Draw) {
+        repo.record(ex.target.key, ex.skill, right)
+        lesson.onAnswer(ex.target, right)
+      }
       if (lesson.done) break
       if (guard++ > 1000) error("lesson never finished")
     }
@@ -49,15 +53,16 @@ class KanjiLessonTest {
     assertTrue("kanji and radicals share the kanji: progress key", (kanji + radicals).all { it.key.startsWith("kanji:") })
   }
 
-  @Test fun `a character is studied by meaning and recall, with no listening`() {
+  @Test fun `a new character is studied by meaning and recall first, with no listening`() {
     assertEquals(listOf(Skill.RECOGNIZE, Skill.RECALL), KanjiLesson.skills(KanaProgress()))
     assertFalse("no sound questions on the meaning tab", Skill.LISTEN in KanjiLesson.skills(KanaProgress()))
   }
 
-  @Test fun `known counts the character's two meaning skills`() {
+  @Test fun `known counts the character's meaning and writing skills`() {
     val item = kanji.first()
     val full = KanaProgress(mapOf(
       Skill.RECOGNIZE to SkillStat(1f, 1), Skill.RECALL to SkillStat(1f, 1),
+      Skill.DRAW_GUIDED to SkillStat(1f, 1), Skill.DRAW to SkillStat(1f, 1),
     ))
     assertEquals(1f, KanjiLesson.known(full, item), 1e-4f)
   }
