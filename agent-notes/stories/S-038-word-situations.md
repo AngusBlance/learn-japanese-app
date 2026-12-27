@@ -92,7 +92,7 @@ Together, A and B use all 19 phrases.
 | Level | What you do | When (score for this situation) |
 |---|---|---|
 | Easy | Pick from 4 phrases | under 35% |
-| Medium | Type it, with a hint: the first letter and a blank for each other letter (`k _ _ _ _ _ _ _ _`) | 35% to under 70% |
+| Medium | Type it, with a hint: the first letter and a blank for each other letter (こんばんは: `k _ _ _ _ _ _ _`) | 35% to under 70% |
 | Hard | Type it with no hint | 70% and up |
 
 - With today's scoring that's 2 right at Easy, 2 at Medium, then Hard. A wrong answer lowers the score, so it can drop you back a level by itself.
