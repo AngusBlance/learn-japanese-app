@@ -19,7 +19,7 @@ Categories and what a good marker should do:
 | `natural` | brush hooks removed, strokes shifted, rotated and rescaled, layout squashed or slanted | pass |
 | `owner` | the owner's real drawings | pass |
 | `messy` | the same distortions, much stronger, plus long tails | borderline |
-| `wrong_order` | two strokes swapped | fail |
+| `wrong_order` | two strokes swapped | pass, with a warning (since S-037; before that, fail, which is how the saved `results/` count it) |
 | `reversed` | one stroke drawn backwards | fail |
 | `missing` | one stroke left out | fail |
 | `extra` | a stray extra stroke | fail |

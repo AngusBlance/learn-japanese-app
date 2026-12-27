@@ -14,7 +14,8 @@ import kotlin.math.min
  *   real handwriting far better than any stroke matcher and never mistakes look-alikes, but ignores
  *   order/direction. For が-style kana, reading the plain kana (か) also counts: ML Kit often misses
  *   the small marks, and StrokeMatcher's stroke count already checks they were drawn.
- * - **Written right?** [StrokeMatcher] must find the right stroke count, order and direction.
+ * - **Written right?** [StrokeMatcher] must find the right stroke count and direction. A wrong order is
+ *   only a warning in the issues, and never changes the result (S-037).
  *
  * When ML Kit isn't available yet (model still downloading), or the kana is one it can't read
  * ([UNREADABLE]), StrokeMatcher's own pass mark decides.
@@ -63,7 +64,7 @@ object DrawingJudge {
     val readable = if (target.char in UNREADABLE) {
       match.score >= UNREADABLE_PASS
     } else if (candidates == null) {
-      match.score >= StrokeMatcher.PASS
+      match.score >= unreadPass(match)
     } else {
       val guesses = kanaGuesses(candidates, script)
       val read = guesses.firstOrNull()
@@ -97,7 +98,7 @@ object DrawingJudge {
     val twins = KANJI_TWINS[char].orEmpty()
     val guesses = candidates?.map { if (it.length == 1 && it in twins) char else it }?.filter(::isKanji)
     val readable = when {
-      guesses == null -> match.score >= StrokeMatcher.PASS
+      guesses == null -> match.score >= unreadPass(match)
       guesses.firstOrNull() == char -> true
       (guesses.isEmpty() || char in guesses) && match.score >= KANJI_STRONG -> true
       guesses.isEmpty() -> { issues.add(0, "This is hard to read"); false }
@@ -107,6 +108,12 @@ object DrawingJudge {
   }
 
   private fun isKanji(s: String): Boolean = s.length == 1 && s[0] in '\u4e00'..'\u9fff'
+
+  /**
+   * The pass mark when ML Kit isn't ready. Matching strokes in any order makes it easier for another
+   * character to fit, so out-of-order drawings need 70%. On the bench 253 of 254 good ones reach it.
+   */
+  private fun unreadPass(match: StrokeMatch): Float = if (match.orderOk) StrokeMatcher.PASS else UNREADABLE_PASS
 
   /** Pass if it's [readable] and written right, with the score nudged to sit on that side of the pass mark. */
   private fun decide(match: StrokeMatch, readable: Boolean, issues: List<String>): StrokeMatch {

@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import io.github.angusblance.learnjapanese.data.Scripts
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,15 +35,19 @@ class HandwritingRegressionTest {
 
   private class Sample(val id: String, val target: String, val category: String, val strokes: List<Stroke>, val shouldPass: Boolean)
 
-  private val samples by lazy {
-    Json.parseToJsonElement(data.resolve("dataset.json").readText()).jsonObject.getValue("samples").jsonArray.map {
+  private fun load(dataset: String): List<Sample> =
+    Json.parseToJsonElement(data.resolve(dataset).readText()).jsonObject.getValue("samples").jsonArray.map {
       val o = it.jsonObject
       Sample(
         o.getValue("id").jsonPrimitive.content, o.getValue("target").jsonPrimitive.content, o.getValue("category").jsonPrimitive.content,
         strokes(o.getValue("strokes")), o.getValue("expect").jsonObject.getValue("should_pass").jsonPrimitive.boolean,
       )
     }
-  }
+
+  /** Should fail: not the borderline messy ones, nor a wrong order, which is only a warning (S-037). */
+  private val Sample.bad: Boolean get() = !shouldPass && category != "messy" && category != "wrong_order"
+
+  private val samples by lazy { load("dataset.json") }
   private val mlkit by lazy {
     Json.parseToJsonElement(data.resolve("recorded_mlkit_seed7.json").readText()).jsonArray.associate {
       it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject.getValue("candidates").jsonArray.map { c -> c.jsonPrimitive.content }
@@ -51,7 +56,7 @@ class HandwritingRegressionTest {
 
   private fun rates(judge: (Sample) -> StrokeMatch): Pair<Float, Float> {
     val good = samples.filter { it.category in setOf("clean", "natural") }
-    val bad = samples.filter { !it.shouldPass && it.category != "messy" }
+    val bad = samples.filter { it.bad }
     return good.count { judge(it).passed } / good.size.toFloat() to bad.count { !judge(it).passed } / bad.size.toFloat()
   }
 
@@ -81,13 +86,7 @@ class HandwritingRegressionTest {
 
   /** Every sample of [dataset] with whether the app's judge passes it, using ML Kit's recorded answers. */
   private fun judgeAll(dataset: String, recorded: String): List<Pair<Sample, Boolean>> {
-    val samples = Json.parseToJsonElement(data.resolve(dataset).readText()).jsonObject.getValue("samples").jsonArray.map {
-      val o = it.jsonObject
-      Sample(
-        o.getValue("id").jsonPrimitive.content, o.getValue("target").jsonPrimitive.content, o.getValue("category").jsonPrimitive.content,
-        strokes(o.getValue("strokes")), o.getValue("expect").jsonObject.getValue("should_pass").jsonPrimitive.boolean,
-      )
-    }
+    val samples = load(dataset)
     val read = Json.parseToJsonElement(data.resolve(recorded).readText()).jsonArray.associate {
       it.jsonObject.getValue("id").jsonPrimitive.content to it.jsonObject.getValue("candidates").jsonArray.map { c -> c.jsonPrimitive.content }
     }
@@ -101,14 +100,14 @@ class HandwritingRegressionTest {
   private fun judged(dataset: String, recorded: String): Pair<Float, Float> {
     val all = judgeAll(dataset, recorded)
     val good = all.filter { it.first.category in setOf("clean", "natural") }
-    val bad = all.filter { !it.first.shouldPass && it.first.category != "messy" }
+    val bad = all.filter { it.first.bad }
     return good.count { it.second } / good.size.toFloat() to bad.count { !it.second } / bad.size.toFloat()
   }
 
   @Test fun `ヲ is judged on its strokes, and its bad drawings still fail`() {
     val wo = judgeAll("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json").filter { it.first.target == "ヲ" }
     val good = wo.filter { it.first.category in setOf("clean", "natural") }
-    val bad = wo.filter { !it.first.shouldPass && it.first.category != "messy" }
+    val bad = wo.filter { it.first.bad }
     assertTrue("good ヲ drawings passed: ${good.count { it.second }}/${good.size}", good.all { it.second })
     bad.forEach { (s, passed) -> assertFalse("${s.id} should fail", passed) }
   }
@@ -138,19 +137,24 @@ class HandwritingRegressionTest {
   }
 
   /**
-   * S-031: drawings with two strokes swapped (the bench's wrong_order) fail. ML Kit ignores order, so
-   * this is StrokeMatcher's job; it used to miss swaps of look-alike strokes (ニ, ミ, ヨ, き, ご…).
+   * Drawings with two strokes swapped (the bench's wrong_order) are noticed (S-031), but only warned
+   * about (S-037): they pass whether ML Kit reads them right or isn't there. The recorded ML Kit
+   * answers aren't used, as they were for the strokes out of order, and the app now puts them in order first.
    */
-  @Test fun `drawings in the wrong stroke order fail, look-alike strokes too`() {
-    fun rejected(dataset: String, recorded: String): Float {
-      val wrong = judgeAll(dataset, recorded).filter { it.first.category == "wrong_order" }
-      return wrong.count { !it.second } / wrong.size.toFloat()
+  @Test fun `drawings in the wrong stroke order are noticed and still pass`() {
+    fun check(dataset: String, name: String, notice: Float) {
+      val wrong = load(dataset).filter { it.category == "wrong_order" }
+      val matched = wrong.map { s -> Scripts.all.firstNotNullOf { sc -> sc.items.firstOrNull { it.char == s.target } }.let { it to StrokeMatcher.match(s.strokes, allRef.getValue(s.target), it.dakutenTicks) } }
+      fun rate(ok: (io.github.angusblance.learnjapanese.data.Kana, StrokeMatch) -> Boolean) = matched.count { (k, m) -> ok(k, m) } / matched.size.toFloat()
+      val noticed = rate { _, m -> !m.orderOk }
+      val read = rate { k, m -> DrawingJudge.judge(m, k, listOf(k.char)).passed }
+      val alone = rate { k, m -> DrawingJudge.judge(m, k, null).passed }
+      assertTrue("noticed $noticed of wrong-order $name", noticed >= notice)
+      assertEquals("$name passing when read right", 1f, read)
+      assertTrue("passed $alone of wrong-order $name without ML Kit", alone >= 0.98f)
     }
-    val hiragana = rejected("dataset.json", "recorded_mlkit_seed7.json")
-    val voiced = rejected("voiced_seed7.json", "recorded_mlkit_voiced_seed7.json")
-    val katakana = rejected("katakana_seed7.json", "recorded_mlkit_katakana_seed7.json")
-    assertTrue("rejected $hiragana of wrong-order hiragana", hiragana >= 0.98f)  // measured 1.00 (70/70); 0.943 before S-031
-    assertTrue("rejected $voiced of wrong-order voiced kana", voiced >= 0.98f)    // measured 1.00 (50/50); 0.88 before
-    assertTrue("rejected $katakana of wrong-order katakana", katakana >= 0.97f)   // measured 0.985 (132/134); 0.836 before
+    check("dataset.json", "hiragana", 0.98f)          // measured 1.00 (70/70); 0.943 before S-031
+    check("voiced_seed7.json", "voiced kana", 0.98f)  // measured 1.00 (50/50); 0.88 before
+    check("katakana_seed7.json", "katakana", 0.97f)   // measured 0.985 (132/134); 0.836 before
   }
 }

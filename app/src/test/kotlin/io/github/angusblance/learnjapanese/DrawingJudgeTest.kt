@@ -3,6 +3,7 @@ package io.github.angusblance.learnjapanese
 import io.github.angusblance.learnjapanese.data.Scripts
 import io.github.angusblance.learnjapanese.lesson.DrawingJudge
 import io.github.angusblance.learnjapanese.lesson.StrokeMatch
+import io.github.angusblance.learnjapanese.lesson.StrokeMatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,8 +31,11 @@ class DrawingJudgeTest {
     assertEquals("This is hard to read", DrawingJudge.judge(match(0.7f), Hiragana["る"], listOf("s", "5")).issues.first())
   }
 
-  @Test fun `readable but wrong stroke order or direction still fails`() {
-    assertFalse(DrawingJudge.judge(match(0.9f, order = false), Hiragana["け"], listOf("け")).passed)
+  @Test fun `readable but a wrong direction or count still fails, a wrong order does not`() {
+    val outOfOrder = DrawingJudge.judge(match(0.9f, order = false, issues = listOf(StrokeMatcher.ORDER_WARNING)), Hiragana["け"], listOf("け"))
+    assertTrue(outOfOrder.passed)
+    assertEquals(0.9f, outOfOrder.score)
+    assertEquals(listOf(StrokeMatcher.ORDER_WARNING), outOfOrder.issues)
     assertFalse(DrawingJudge.judge(match(0.9f, dir = false), Hiragana["い"], listOf("い")).passed)
     assertFalse(DrawingJudge.judge(match(0.5f, count = false), Hiragana["あ"], listOf("あ")).passed)
   }
@@ -39,6 +43,8 @@ class DrawingJudgeTest {
   @Test fun `without ML Kit the stroke matcher's own pass mark decides`() {
     assertTrue(DrawingJudge.judge(match(0.7f), Hiragana["あ"], null).passed)
     assertFalse(DrawingJudge.judge(match(0.5f), Hiragana["あ"], null).passed)
+    assertFalse("out of order needs 70%", DrawingJudge.judge(match(0.65f, order = false), Hiragana["あ"], null).passed)
+    assertTrue(DrawingJudge.judge(match(0.72f, order = false), Hiragana["あ"], null).passed)
   }
 
   @Test fun `voiced kana pass when ML Kit reads the plain kana, as the stroke count checks the marks`() {
@@ -58,7 +64,7 @@ class DrawingJudgeTest {
     val wo = Scripts.katakana.items.first { it.char == "ヲ" }
     assertTrue(DrawingJudge.judge(match(0.9f), wo, listOf("テ", "チ", "ラ")).passed)
     assertFalse(DrawingJudge.judge(match(0.65f), wo, listOf("テ")).passed) // its own, higher pass mark
-    assertFalse(DrawingJudge.judge(match(0.9f, order = false), wo, listOf("テ")).passed)
+    assertTrue("order only warns", DrawingJudge.judge(match(0.9f, order = false), wo, listOf("テ")).passed)
   }
 
   @Test fun `り read as い first and り next passes, い alone does not`() {

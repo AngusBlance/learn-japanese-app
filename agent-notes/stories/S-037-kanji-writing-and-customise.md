@@ -107,13 +107,15 @@ Build in this order. Parts 1 and 2 can ship without part 3.
 - 2026-12-27: One story for both requests - the writing choices in the sheet need writing to exist. (Agent's call.)
 - 2026-12-27: Kanji settings are saved apart from kana ones, except length, which is already shared. (Agent's call.)
 
+- 2026-12-27: For kanji, a wrong stroke order is a warning and never changes the score - owner, after hearing that a good-looking kanji in the wrong order failed outright: "Could we make stoke order a warning, but not affect the score on each character?" Count and direction still count. Kana are unchanged, where a wrong order still fails (S-031, also the owner's request).
+
 ## Checklist
 
 **Marking**
 - [x] Questions 1–3 answered
 - [x] `assets/strokes/kanji.json` made; a test checks every `Characters.kanji` has strokes, so a new kanji without them fails the build
 - [x] KanjiVG credit still covers the new file (`licenses/`)
-- [x] Order check works above 7 strokes (`KanjiDrawingTest`): all 80 drawn perfectly pass, and swapping any two neighbouring strokes of any of them fails, no exceptions. (Neighbours only; not every possible pair)
+- [x] Order check works above 7 strokes (`KanjiDrawingTest`): all 80 drawn perfectly pass, and swapping any two neighbouring strokes of any of them is noticed, no exceptions (since round 2 it warns instead of failing). (Neighbours only; not every possible pair)
 - [ ] Marking a 14-stroke kanji is fast enough not to notice (time it)
 - [ ] ML Kit answers recorded for all 80 on the emulator (as `MlKitInkBenchTest` does for kana); look-alike table filled from the results
 - [ ] Handwriting bench re-run; kana results unchanged
@@ -156,3 +158,4 @@ Build in this order. Parts 1 and 2 can ship without part 3.
   - **ML Kit:** `DrawingJudge.judgeKanji`. The look-alike katakana table (`KANJI_TWINS`) was chosen by eye.
   - **Screens** were rendered with Robolectric in a throwaway setup (not committed) at default and 1.3 text, with ML Kit switched off: `images/27-kanji-writing-and-customise.png`. The sheet itself wasn't checked at large text.
 - 2026-12-27: **Still open:** a run on a device or emulator; ML Kit's answers for the 80 kanji (record them, then correct `KANJI_TWINS`); timing on a phone; `lesson_bot.py` can't play drawing in kanji lessons; the Python bench copy (`ours_v2`) has no kanji order check; restart and backup of the new settings aren't tested.
+- 2026-12-27: Order became a warning. `StrokeMatcher` now pairs each drawn stroke with the correct stroke it was meant to be (`kanjiPairs`) and marks shape, layout and direction against that, so the score is the same in any order. Tests: all neighbour swaps score over 99% and warn; hand-like drawings of all 80 in shuffled order score within 3 points of the ordered ones and pass; a backwards stroke still fails, with or without a wrong order. This replaces `kanjiOrderOk`, described above.

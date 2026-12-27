@@ -15,8 +15,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Marking drawn kanji (S-037): stroke data for every one, and count, order and direction checked
- * whatever the number of strokes. ML Kit only runs on a device and its answers for kanji haven't
+ * Marking drawn kanji (S-037): stroke data for every one, count and direction checked, and a wrong
+ * order warned about but never marked down, whatever the number of strokes. ML Kit only runs on a device and its answers for kanji haven't
  * been recorded, so its guesses here are made up.
  */
 class KanjiDrawingTest {
@@ -49,11 +49,41 @@ class KanjiDrawingTest {
     assertEquals(emptyList<String>(), bad.map { "${it.first} ${it.second.score} ${it.second.issues}" })
   }
 
-  @Test fun `swapping any two neighbouring strokes of any kanji is the wrong order`() {
+  @Test fun `swapping any two neighbouring strokes of any kanji warns but scores the same`() {
     val swaps = chars.flatMap { c -> (0 until reference.getValue(c).lastIndex).map { c to it } }
     assertTrue("${swaps.size} swaps", swaps.size > 350)
-    val missed = swaps.filter { (c, i) -> DrawingJudge.judgeKanji(match(c, swapped(reference.getValue(c), i)), c, listOf(c)).passed }
-    assertEquals(emptyList<String>(), missed.map { (c, i) -> "$c ${i + 1}↔${i + 2}" })
+    val bad = swaps.filterNot { (c, i) ->
+      val m = DrawingJudge.judgeKanji(match(c, swapped(reference.getValue(c), i)), c, listOf(c))
+      m.passed && m.score > 0.99f && !m.orderOk && m.issues == listOf(StrokeMatcher.ORDER_WARNING)
+    }
+    assertEquals(emptyList<String>(), bad.map { (c, i) -> "$c ${i + 1}↔${i + 2}" })
+  }
+
+  @Test fun `a hand-drawn kanji scores the same in any order`() {
+    val random = Random(2)
+    chars.forEach { c ->
+      val drawn = handDrawn(reference.getValue(c), random)
+      val inOrder = match(c, drawn)
+      val shuffled = match(c, drawn.shuffled(random))
+      assertEquals(c, inOrder.score, shuffled.score, 0.03f)
+      assertTrue("$c passes", shuffled.passed)
+    }
+  }
+
+  @Test fun `a backwards stroke fails even when the order is wrong too`() {
+    val missed = chars.filter { reference.getValue(it).size > 1 }.flatMap { c ->
+      val ref = reference.getValue(c)
+      (0 until ref.lastIndex).filter { i -> match(c, swapped(ref, i).toMutableList().apply { this[i] = this[i].reversed() }).passed }.map { "$c ${it + 1}" }
+    }
+    assertEquals(emptyList<String>(), missed)
+  }
+
+  @Test fun `any single stroke drawn backwards is called backwards, not out of order`() {
+    val bad = chars.flatMap { c ->
+      val ref = reference.getValue(c)
+      ref.indices.filter { i -> match(c, ref.toMutableList().apply { this[i] = ref[i].reversed() }).let { it.passed || !it.orderOk || it.issues != listOf("Stroke ${i + 1} is drawn backwards") } }.map { "$c ${it + 1}" }
+    }
+    assertEquals(emptyList<String>(), bad)
   }
 
   @Test fun `a stroke missing or drawn backwards fails`() {
@@ -95,8 +125,8 @@ class KanjiDrawingTest {
     assertTrue("no ML Kit yet: the strokes decide", DrawingJudge.judgeKanji(drawn(0.65f), "日", null).passed)
   }
 
-  @Test fun `wrong order fails however well it reads`() {
-    val m = StrokeMatch(0.9f, listOf(0.9f), listOf("order"), orderOk = false)
-    assertFalse(DrawingJudge.judgeKanji(m, "日", listOf("日")).passed)
+  @Test fun `a wrong order doesn't save a drawing that reads as something else`() {
+    val m = match("日", swapped(reference.getValue("日"), 0))
+    assertFalse(DrawingJudge.judgeKanji(m, "日", listOf("目", "白")).passed)
   }
 }

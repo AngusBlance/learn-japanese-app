@@ -158,7 +158,8 @@ private fun KanjiDrawCard(
   val t = ex.target
   DrawCard(
     reference, ex.ghost, answered, noun = "kanji", answer = "${t.char}  ${t.meaning}", from = "meaning",
-    judge = { strokes, read -> DrawingJudge.judgeKanji(StrokeMatcher.match(strokes, reference, kanji = true), t.char, read) },
+    match = { strokes -> StrokeMatcher.match(strokes, reference, kanji = true) },
+    judge = { match, read -> DrawingJudge.judgeKanji(match, t.char, read) },
     onJudged = { match -> speaker.speak(t.reading); recordDrawing(t, ex.skill, match) },
     complete = complete,
   ) { hint ->

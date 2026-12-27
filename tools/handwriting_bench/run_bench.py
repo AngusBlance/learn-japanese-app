@@ -9,7 +9,7 @@ How each marker "passes" a drawing:
   recognisers (ML Kit, Zinnia, KanjiCanvas, $P): their best guess among the 46 basic hiragana is the target
   checkers (ours v1, ours v2, Hanzi Writer): their own pass/fail
 Categories are judged by what a good marker should do:
-  should pass: clean, natural, owner        should fail: wrong_order, reversed, missing, extra, wrong_kana
+  should pass: clean, natural, owner        should fail: reversed, missing, extra, wrong_kana
   messy is borderline and reported on its own.
 """
 import json
@@ -26,7 +26,7 @@ SINGLES = {sc: {k["char"] for k in TABLE if k["script"] == sc and k["group"] != 
 BASIC = SINGLES["hiragana"]
 BASE = {k["char"]: k["base"] for k in TABLE}
 PASS_CATS = ["clean", "natural", "owner"]
-FAIL_CATS = ["wrong_order", "reversed", "missing", "extra", "wrong_kana"]
+FAIL_CATS = ["reversed", "missing", "extra", "wrong_kana"]
 CATS = PASS_CATS + ["messy"] + FAIL_CATS
 RECOGNISERS = {"mlkit": "ML Kit", "zinnia": "Zinnia+Tegaki", "kanjicanvas": "KanjiCanvas", "dollar_p": "$P"}
 CHECKERS = {"ours_v1": "Ours (current)", "ours_v2": "Ours v2 (prototype)", "hanzi_writer": "Hanzi Writer"}
@@ -118,7 +118,7 @@ def report(dataset: Path):
             v = rate[c]
             cells.append("-" if v != v else (f"{v:.0f}" if c != "owner" else f"{v * len(by_cat['owner']) / 100:.0f}/{len(by_cat['owner'])}"))
         lines.append(f"| {name} | " + " | ".join(cells) + f" | {ag:.0f} | {rb:.0f} | **{bal:.0f}** |")
-    lines.append("\n`accept good` = clean + natural passed; `reject bad` = wrong order, reversed, missing, extra and wrong kana failed; `balanced` = their average.\n")
+    lines.append("\n`accept good` = clean + natural passed; `reject bad` = reversed, missing, extra and wrong kana failed; `balanced` = their average.\n")
 
     # owner samples in detail
     owners = by_cat["owner"]

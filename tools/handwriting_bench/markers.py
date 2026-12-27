@@ -314,6 +314,7 @@ def ours_v2(strokes, target, reference):
     fwd = np.array([[v2_shape(u, r)[0] for r in rs] for u in us])
     bwd = np.array([[v2_shape(u, r)[1] for r in rs] for u in us])
     in_order = float(np.mean([fwd[i, i] for i in range(n)]))
+    pairs = tuple(range(n))
     if 2 <= n <= V2_MAX_ORDER:
         uc, rc = v2_centres(us), v2_centres(rs)
         def fit(p):
@@ -324,16 +325,20 @@ def ours_v2(strokes, target, reference):
         # The two dakuten ticks may be drawn either way round (StrokeMatcher's `ticks`).
         right = [tuple(range(n))] + ([tuple(range(n - 2)) + (n - 1, n - 2)] if dakuten_ticks(target) == 2 and n >= 3 else [])
         if tuple(best_perm) not in right and (perm_shape > in_order + 0.12 or fit(best_perm) > max(fit(p) for p in right) + 0.12):
-            out["order_ok"] = False
+            # S-037: a wrong order only warns. Mark each stroke against the one it was meant to be.
+            def fit_either(p):
+                return np.mean([max(fwd[i, p[i]], bwd[i, p[i]]) for i in range(n)]) + 0.5 * v2_layout_c(uc, rc[list(p)])
+            pairs = tuple(max(permutations(range(n)), key=fit_either))
+            out["order_ok"] = pairs in right
     per = []
     for i in range(n):
-        if bwd[i, i] > fwd[i, i] + 0.25 and plen(us[i]) > 0.07:  # length relative to the character, so pixels or units both work
+        if bwd[i, pairs[i]] > fwd[i, pairs[i]] + 0.25 and plen(us[i]) > 0.07:  # length relative to the character, so pixels or units both work
             out["dir_ok"] = False
-        per.append(fwd[i, i])
+        per.append(fwd[i, pairs[i]])
     shape = float(np.mean(per))
-    layout = v2_layout(us, rs)
+    layout = v2_layout_c(v2_centres(us), v2_centres(rs)[list(pairs)])
     score = 0.65 * shape + 0.35 * layout
-    out["score"] = score if out["order_ok"] and out["dir_ok"] else min(score, 0.55)
+    out["score"] = score if out["dir_ok"] else min(score, 0.55)
     out["shape"], out["layout"] = shape, layout
     out["pass"] = out["score"] >= 0.6
     return out
