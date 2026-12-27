@@ -41,3 +41,4 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-033](S-033-kanji-and-character-pipeline.md) | Add N5 kanji + an easy "add a character" pipeline (clips/UI/tests auto); Round 2: teach by **meaning** not isolated sound | **merged, shipped v0.1.90** | `feat/kanji`, PR #25 |
 | [S-034](S-034-generic-study-engine.md) | Research: make adding a new *kind* of character cheap (a generic study engine) | backlog (research/spike) | - |
 | [S-035](S-035-azure-voices.md) | Swap the voices to Microsoft Azure's native ja-JP neural (Nanami + Masaru) — fixes つ/り | **merged, shipped v0.1.90** | `feat/kanji`, PR #25 |
+| [S-036](S-036-session-done-change-bars.md) | Session done bars show what changed: bright green for gains, red for losses | backlog | - |
