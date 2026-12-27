@@ -167,7 +167,7 @@ All answered on the owner's "carry on" — **pending their override** if any fee
 - [ ] Words-tab side (separate PR/story if large): reading-in-context, okurigana, example words/sentences, kanji theory in our own words (lean on the Tofugu/Tae Kim intro pages)
 - [x] Kanji progress under new keys (`kanji:<char>`; radicals share the kanji key, being a subset) in the same `kana-progress.json` (so the existing backup rules already cover it); `KanjiLessonTest` has a load-an-old-file guard (kanji start fresh, kana untouched)
 - [x] Voice: kanji readings flow into `voice_texts.json` via `VoiceClipsTest`; clips made with `tools/make_voice_clips.py --all`; `check_voice_clips.py` green (increment 1)
-- [ ] Stroke data: `kanjivg_to_json.py` emits `assets/strokes/kanji.json` for the set (increment 3 — needs the KanjiVG kanji SVGs on /data; drawing exercises then)
+- [x] (done in S-037) Stroke data: `kanjivg_to_json.py` emits `assets/strokes/kanji.json` for the set (increment 3 — needs the KanjiVG kanji SVGs on /data; drawing exercises then)
 - [x] Exercise/session wiring for kanji (increment 2): `KanjiLesson` reuses `MasteryEngine`, `WorkingSet`, `CardWeights`, `Tuning`; `CharExercise` (Intro + Choice: `CharMode` reading/recall/listen); `KanjiLessonViewModel` + `KanjiLessonScreen`; nav `CharLesson`
 - [x] UI (open question 2): leftmost tab now has a 4-way section picker (hiragana · katakana · radicals · kanji); `CharacterScreen` grid + Auto practice. Checked on the emulator at default **and** large text (font 1.3, density 480) — grid, intro cards (with audio), meaning/reading choices, feedback and scoring all render and work
 - [x] Lesson building: kanji run their own loop (`KanjiLesson`), separate from the kana `SessionBuilder`, so the kana **golden snapshot is unchanged** (`GoldenBehaviourTest` green); kana unit tests all green
@@ -231,7 +231,7 @@ Worked examples (become table-driven tests):
 ### Open questions (Round 2)
 
 1. **Keep the reading audio on the character tab?** A play button that says the kanji's `taughtReading` as *supplementary* exposure (we have the clips), vs. dropping sound from this tab entirely (readings are the Words tab's job). *Recommendation:* keep it as an optional play button, not a tested facet. `(answer: 2026-12-21 — kept, built: ▶ on the intro/meaning cards and tap-to-play on grid cells; not a question. Done on my recommendation since the owner said "just merge all changes" — owner can switch to meaning-only if preferred.)`
-2. **Drawing/writing on the kanji side** — unchanged from increment 3 (later, behind a Tracing-style gate). `(answer: pending, carried over)`
+2. **Drawing/writing on the kanji side** — unchanged from increment 3 (later, behind a Tracing-style gate). `(answer: built in S-037, 2026-12-27)`
 3. **Which meanings?** `(answer: 2026-12-20 — all of them, owner: "If a kanji has a few meaning add them all".)` Use every meaning the curriculum MD lists, verbatim.
 
 ### Decisions (Round 2)

@@ -24,6 +24,8 @@ Kanji("車", "くるま", listOf("シャ"), listOf("くるま"), listOf("car", "
 - If the kanji is a **foundational building block**, also add its `char` to `Characters.radicalChars` so it appears in the Radicals section (it shares the same `kanji:<char>` progress key — a radical *is* one of these kanji).
 - Keep `agent-notes/reference/n5-kanji-curriculum.md` (the source of truth, with meanings) in step.
 
+**Strokes:** every kanji needs stroke data or `KanjiDrawingTest` fails (and drawing it would crash). Once `tools/kanji_table.json` has the new kanji (step 3), download its KanjiVG SVG and all the others into one folder, then run `python3 tools/kanjivg_to_json.py <svg dir> app/src/main/assets/strokes/kanji.json kanji`. If ML Kit might read it as an identical kana, add it to `KANJI_TWINS` in `DrawingJudge.kt`.
+
 **Adding beyond N5?** `KanjiDataTest` asserts the set is exactly 80. Bump that one number when the curriculum grows past N5.
 
 ## 2. Make its voice clip

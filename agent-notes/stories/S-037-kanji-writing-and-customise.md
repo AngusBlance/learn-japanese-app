@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog (questions 1–3 need the owner) |
-| **Branch** | `feat/kanji-writing` (from `main`) |
+| **Status** | in review: built, waiting for the owner to try it |
+| **Branch** | `feat/kanji-writing` (stacked on S-036's `feat/session-change-bars`: both edit the kanji summary; merge S-036 first) |
 | **PR** | - |
 | **Related** | S-033 (kanji; this is its unbuilt "increment 3"), S-034 (generic study engine), S-020 + S-023 (question types, Customise sheet), S-002 + S-031 (drawing marking), S-004 (Stages), S-036 (summary bars) |
 
@@ -97,9 +97,9 @@ Build in this order. Parts 1 and 2 can ship without part 3.
 
 ## Open questions
 
-1. **Should writing count towards a kanji's "% known"?** It does for kana. But every kanji you've studied would drop: one at 80% / 80% goes to 53%, because it has never been written. *Recommendation:* yes, count it, so 100% means you can write it too. The drop is one-off and no progress is lost. (answer: pending)
-2. **Stages for kanji too, or only Mixed?** Reading runs are left out either way, as they're about typing romaji. *Recommendation:* include Stages, so the sheet matches kana. (answer: pending)
-3. **A "Choose kanji" button too, like "Choose kana"?** *Recommendation:* yes; with 80 kanji, picking a few to drill is useful. Tapping still plays the reading when you're not choosing. (answer: pending)
+1. **Should writing count towards a kanji's "% known"?** It does for kana. But every kanji you've studied would drop: one at 80% / 80% goes to 53%, because it has never been written. *Recommendation:* yes, count it, so 100% means you can write it too. The drop is one-off and no progress is lost. (answer, 2026-12-27: "Yes, count it")
+2. **Stages for kanji too, or only Mixed?** Reading runs are left out either way, as they're about typing romaji. *Recommendation:* include Stages, so the sheet matches kana. (answer, 2026-12-27: "Mixed and Stages")
+3. **A "Choose kanji" button too, like "Choose kana"?** *Recommendation:* yes; with 80 kanji, picking a few to drill is useful. Tapping still plays the reading when you're not choosing. (answer, 2026-12-27: "Yes")
 
 ## Decisions
 
@@ -110,33 +110,33 @@ Build in this order. Parts 1 and 2 can ship without part 3.
 ## Checklist
 
 **Marking**
-- [ ] Questions 1–3 answered
-- [ ] `assets/strokes/kanji.json` made; a test checks every `Characters.kanji` has strokes, so a new kanji without them fails the build
-- [ ] KanjiVG credit still covers the new file (`licenses/`)
-- [ ] Order check works above 7 strokes. Tests: all 80 kanji drawn perfectly pass; for each, swapping two strokes fails, with any exceptions listed and explained
+- [x] Questions 1–3 answered
+- [x] `assets/strokes/kanji.json` made; a test checks every `Characters.kanji` has strokes, so a new kanji without them fails the build
+- [x] KanjiVG credit still covers the new file (`licenses/`)
+- [x] Order check works above 7 strokes (`KanjiDrawingTest`): all 80 drawn perfectly pass, and swapping any two neighbouring strokes of any of them fails, no exceptions. (Neighbours only; not every possible pair)
 - [ ] Marking a 14-stroke kanji is fast enough not to notice (time it)
 - [ ] ML Kit answers recorded for all 80 on the emulator (as `MlKitInkBenchTest` does for kana); look-alike table filled from the results
 - [ ] Handwriting bench re-run; kana results unchanged
 
 **Writing**
-- [ ] `CharExercise.Draw` in `KanjiLesson`, with `KanjiLessonTest` cases: trace before memory, drawing spacing, no drawing before the first meaning question
-- [ ] New kanji still unlock for someone with good meaning scores and no writing (test)
-- [ ] An old progress file loads with kanji scores intact (test)
-- [ ] `DrawExercise` shared; no "kana" wording in kanji lessons
+- [x] `CharExercise.Draw` in `KanjiLesson`, with `KanjiLessonTest` cases: trace before memory, drawing spacing, no drawing before the first meaning question
+- [x] New kanji still unlock for someone with good meaning scores and no writing (test)
+- [x] An old progress file loads with kanji scores intact (test)
+- [x] `DrawExercise` shared; no "kana" wording in kanji lessons
 
 **Customise**
 - [ ] Settings line and sheet on Kanji and Radicals; choices survive a restart and a backup + restore (`ProfileSettingsTest` / `ProgressBackupTest`)
-- [ ] Every type alone builds a lesson (test); changing kanji types leaves kana types alone (test)
-- [ ] Stages and Choose kanji (if questions 2 and 3 = yes)
+- [ ] Every type alone builds a lesson (tested, all 15 combinations); changing kanji types leaves kana types alone (separate settings in the code, no test)
+- [x] Stages and Choose kanji (if questions 2 and 3 = yes)
 
 **Finish**
 - [ ] `lesson_bot.py` can play a kanji lesson, including drawing
 - [ ] `emulator-test` skill: play Everything and Writing-only kanji lessons, and one kana lesson; look at the screenshots
-- [ ] A dense kanji (語) is readable while tracing: stroke numbers and arrows don't pile up
+- [x] A dense kanji (語) is readable while tracing: stroke numbers and arrows don't pile up
 - [ ] Checked at default and large text (font scale 1.3, density 480), then both reset
-- [ ] Golden snapshot unchanged
-- [ ] Docs: `CLAUDE.md`, `add-character` skill (new kanji need strokes), S-033's drawing items point here, `decisions.md`
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] Golden snapshot unchanged
+- [x] Docs: `CLAUDE.md`, `add-character` skill (new kanji need strokes), S-033's drawing items point here, `decisions.md`
+- [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
@@ -151,3 +151,8 @@ Build in this order. Parts 1 and 2 can ship without part 3.
 ## Context log
 
 - 2026-12-27: Story written from the owner's message. Code read and stroke data trial-converted outside the repo; nothing built. Main finding: the drawing screen is easy to reuse, but stroke-order marking doesn't work above 7 strokes, which affects 20 of the 80 kanji.
+- 2026-12-27: Built in a cloud session with no emulator (no `/dev/kvm`). How it works now:
+  - **Order for kanji of any length:** `StrokeMatcher.match(kanji = true)` pairs strokes with the Hungarian algorithm (`assign`) on shape and position. The order is wrong when moving strokes would gain more than `KANJI_ORDER_MARGIN` (0.25) **in total**, not on average. Kana keep the old code. In a Python prototype with simulated handwriting: about 96% of neighbour swaps caught, about 0.3% false alarms. Real handwriting hasn't been measured.
+  - **ML Kit:** `DrawingJudge.judgeKanji`. The look-alike katakana table (`KANJI_TWINS`) was chosen by eye.
+  - **Screens** were rendered with Robolectric in a throwaway setup (not committed) at default and 1.3 text, with ML Kit switched off: `images/27-kanji-writing-and-customise.png`. The sheet itself wasn't checked at large text.
+- 2026-12-27: **Still open:** a run on a device or emulator; ML Kit's answers for the 80 kanji (record them, then correct `KANJI_TWINS`); timing on a phone; `lesson_bot.py` can't play drawing in kanji lessons; the Python bench copy (`ours_v2`) has no kanji order check; restart and backup of the new settings aren't tested.
