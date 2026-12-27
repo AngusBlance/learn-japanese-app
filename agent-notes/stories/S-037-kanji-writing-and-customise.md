@@ -103,6 +103,7 @@ Build in this order. Parts 1 and 2 can ship without part 3.
 
 ## Decisions
 
+- 2026-12-27: Reuse the kana writing code rather than writing a second version - owner: "Could probs use the same writing logic from hirigana for kanji, or some code object?" Shared: `DrawingCanvas`, `DrawExercise`, `StrokeMatcher`, `DrawingJudge`, `Scoring.drawingTarget`. Extended for kanji: order above 7 strokes, and which ML Kit guesses count.
 - 2026-12-27: One story for both requests - the writing choices in the sheet need writing to exist. (Agent's call.)
 - 2026-12-27: Kanji settings are saved apart from kana ones, except length, which is already shared. (Agent's call.)
 
