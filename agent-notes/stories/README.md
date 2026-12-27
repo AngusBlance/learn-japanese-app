@@ -13,6 +13,7 @@ One file per feature: goal, scope, context, open questions, a checklist, and a c
 | [S-005](S-005-katakana.md) | Katakana | merged | PR #4, v0.1.13 |
 | [S-006](S-006-dakuten-yoon.md) | Complete hiragana: が/ぱ, きゃ-style pairs, small っ (from the owner's book) | merged | #3 |
 | [S-007](S-007-words-tab.md) | Words tab: beginner vocab from the owner's book (greetings first) | backlog (first words received) | - |
+| [S-038](S-038-word-situations.md) | Words in real situations: say the right greeting, or reply to a made-up person; multiple choice, then a hint, then no help | backlog (questions pending) | - |
 | [S-008](S-008-speaking-tab.md) | Speaking tab | backlog | - |
 | [S-009](S-009-progress-tab.md) | Progress tab | awaiting sign-off | #20 |
 | [S-010](S-010-daily-review.md) | Daily review and spaced repetition (kana, words, quizzes) | awaiting sign-off (round 1) | PR #16 |
