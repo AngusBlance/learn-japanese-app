@@ -57,6 +57,8 @@ import io.github.angusblance.learnjapanese.data.TheoryExample
 import io.github.angusblance.learnjapanese.data.TheoryLesson
 import io.github.angusblance.learnjapanese.lesson.TheoryAsk
 import io.github.angusblance.learnjapanese.lesson.TheoryQuiz
+import io.github.angusblance.learnjapanese.ui.ChangeBar
+import io.github.angusblance.learnjapanese.ui.ChangeText
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
@@ -300,9 +302,9 @@ private fun QuizSummary(vm: TheoryQuizViewModel, onClose: () -> Unit, onNextLess
       Text("${vm.right} of ${vm.answered} right", style = MaterialTheme.typography.bodyLarge, color = Garden.MossMuted)
       Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Known", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        Text("${vm.before.asPercent()} → ${vm.known.asPercent()}", style = MaterialTheme.typography.bodyMedium, color = if (vm.known >= vm.before) Garden.DarkMatcha else Garden.DarkHojicha)
+        ChangeText(vm.before, vm.known, MaterialTheme.typography.bodyMedium)
       }
-      ScoreBar(vm.known, Modifier.fillMaxWidth(), height = 6.dp)
+      ChangeBar(vm.before, vm.known, Modifier.fillMaxWidth())
       Text("Missed ones came back once at the end. Come back any time to check yourself again.", style = MaterialTheme.typography.bodyMedium, color = Garden.MossMuted)
     }
     Row(Modifier.height(IntrinsicSize.Min).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

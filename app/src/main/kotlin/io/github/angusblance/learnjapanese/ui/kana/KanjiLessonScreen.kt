@@ -46,10 +46,11 @@ import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.lesson.CharExercise
 import io.github.angusblance.learnjapanese.lesson.CharItem
 import io.github.angusblance.learnjapanese.lesson.CharMode
+import io.github.angusblance.learnjapanese.ui.ChangeBar
+import io.github.angusblance.learnjapanese.ui.ChangeText
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
-import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.lesson.Feedback
 import io.github.angusblance.learnjapanese.ui.lesson.FeedbackBanner
 import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
@@ -190,9 +191,9 @@ private fun Summary(vm: KanjiLessonViewModel, onClose: () -> Unit, onRestart: ()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${item.char}  ${item.meaning}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text("${was.asPercent()} → ${nowKnown.asPercent()}", style = MaterialTheme.typography.bodySmall, color = if (nowKnown >= was) Garden.DarkMatcha else Garden.DarkHojicha)
+            ChangeText(was, nowKnown)
           }
-          ScoreBar(nowKnown, Modifier.fillMaxWidth(), height = 6.dp)
+          ChangeBar(was, nowKnown, Modifier.fillMaxWidth())
         }
       }
     }

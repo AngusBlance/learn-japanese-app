@@ -29,6 +29,10 @@ object Garden {
   val MossMuted = Color(0xFF5E6656)
   val DarkMatcha = Color(0xFF4F6A2A)
   val DarkHojicha = Color(0xFF7A4F2C)
+  /** What a score gained in a lesson (S-036). For bars only: too light to read as text. */
+  val Gain = Color(0xFF4CC338)
+  /** What a score lost in a lesson (S-036): bars and text. */
+  val Loss = Color(0xFFC8372D)
 }
 
 val ZenKaku = FontFamily(
