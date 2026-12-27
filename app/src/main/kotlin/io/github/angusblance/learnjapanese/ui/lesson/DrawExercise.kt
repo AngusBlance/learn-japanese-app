@@ -48,7 +48,8 @@ fun DrawExercise(
 ) {
   DrawCard(
     reference, ex.ghost, answered, noun = "kana", answer = ex.target.char, from = "sound",
-    judge = { strokes, read -> DrawingJudge.judge(StrokeMatcher.match(strokes, reference, ex.target.dakutenTicks), ex.target, read) },
+    match = { strokes -> StrokeMatcher.match(strokes, reference, ex.target.dakutenTicks) },
+    judge = { match, read -> DrawingJudge.judge(match, ex.target, read) },
     onJudged = { match ->
       speaker.speak(ex.target.char)
       recordDrawing(ex.target, if (ex.ghost) Skill.DRAW_GUIDED else Skill.DRAW, match)
@@ -67,8 +68,9 @@ fun DrawExercise(
 
 /**
  * The drawing exercise itself, shared by kana and kanji (S-037): canvas, ghost, Clear and Check.
- * [noun] is what's being drawn ("kana") and [from] what it's drawn from ("sound"). [judge] marks
- * the strokes, given what ML Kit read (null if it isn't ready), and [onJudged] saves the result.
+ * [noun] is what's being drawn ("kana") and [from] what it's drawn from ("sound"). [match]
+ * compares the strokes with the correct ones, [judge] decides given that and what ML Kit read (null
+ * if it isn't ready), and [onJudged] saves the result.
  * [header] shows what to draw, with a line of help.
  */
 @Composable
@@ -79,7 +81,8 @@ internal fun DrawCard(
   noun: String,
   answer: String,
   from: String,
-  judge: (List<Stroke>, List<String>?) -> StrokeMatch,
+  match: (List<Stroke>) -> StrokeMatch,
+  judge: (StrokeMatch, List<String>?) -> StrokeMatch,
   onJudged: (StrokeMatch) -> Unit,
   complete: Complete,
   header: @Composable (hint: String) -> Unit,
@@ -97,18 +100,21 @@ internal fun DrawCard(
     checking = true
     scope.launch {
       val strokes = canvas.asStrokes()
-      // ML Kit reads it (is it legible?); StrokeMatcher checks count, order and direction.
-      val read = reader.read(strokes, canvas.strokeTimes(), canvasPx, canvasPx)
-      val match = judge(strokes, read)
-      result = match
+      // StrokeMatcher checks count, order and direction; ML Kit reads it (is it legible?), given
+      // the strokes in the right order, so a wrong order can't make it misread (S-037).
+      val matched = match(strokes)
+      val (ink, times) = StrokeMatcher.inOrder(matched, strokes, canvas.strokeTimes())
+      val read = reader.read(ink, times, canvasPx, canvasPx)
+      val judged = judge(matched, read)
+      result = judged
       checking = false
-      onJudged(match)
+      onJudged(judged)
       complete(
         Feedback(
-          correct = match.passed,
-          title = "${match.score.asPercent()} match · $answer",
-          detail = match.issues.joinToString("\n").ifEmpty {
-            if (match.passed) "Shape, direction and stroke order all look right" else "The shape is a bit off: compare it with the green"
+          correct = judged.passed,
+          title = "${judged.score.asPercent()} match · $answer",
+          detail = judged.issues.joinToString("\n").ifEmpty {
+            if (judged.passed) "Shape, direction and stroke order all look right" else "The shape is a bit off: compare it with the green"
           },
         ),
       )
@@ -137,7 +143,7 @@ internal fun DrawCard(
         },
         enabled = r == null,
         strokeColors = r?.takeIf { canvas.strokes.size == reference.size }?.strokeScores?.map {
-          if (r.passed || it >= 0.5f) Garden.Moss else Garden.Hojicha
+          if ((r.passed && r.strokesOk) || it >= 0.5f) Garden.Moss else Garden.Hojicha
         },
         modifier = Modifier.size(side).onSizeChanged { canvasPx = it.width.toFloat() },
       )

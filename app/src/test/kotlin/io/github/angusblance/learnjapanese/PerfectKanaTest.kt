@@ -67,7 +67,7 @@ class PerfectKanaTest {
   @Test fun `every kana's strokes match themselves exactly`() {
     val bad = drawable.mapNotNull { k ->
       val m = StrokeMatcher.match(reference.getValue(k), reference.getValue(k), k.dakutenTicks)
-      "${k.char} ${(m.score * 100).toInt()}% ${m.issues}".takeIf { !m.structureOk || m.score < 0.99f }
+      "${k.char} ${(m.score * 100).toInt()}% ${m.issues}".takeIf { !(m.countOk && m.strokesOk) || m.score < 0.99f }
     }
     assertTrue("reference strokes that don't match themselves: $bad", bad.isEmpty())
   }

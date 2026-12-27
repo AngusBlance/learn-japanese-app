@@ -5,7 +5,7 @@ Usage (with the app open on the Kana tab, Android tools on PATH):
   tools/lesson_bot.py <screenshot dir> [sessions] [--reverse-second-drawing] [--swap=ニ,に] [--perfect] [--choose=z,d,ky]
 
 --swap draws the listed kana with their first two strokes swapped, every time they come up (they
-should fail with "wrong order", S-031).
+should pass with "Stroke order may be wrong", S-037).
 
 --katakana switches the Kana tab to カタカナ first (--hiragana switches back).
 --review starts the daily review (the "N to review today" line, S-010) instead of Auto practice.

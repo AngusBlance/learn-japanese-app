@@ -3,6 +3,7 @@ package io.github.angusblance.learnjapanese
 import io.github.angusblance.learnjapanese.data.Pt
 import io.github.angusblance.learnjapanese.data.Stroke
 import io.github.angusblance.learnjapanese.data.StrokeData
+import io.github.angusblance.learnjapanese.lesson.DrawingJudge
 import io.github.angusblance.learnjapanese.lesson.StrokeMatcher
 import java.io.File
 import kotlin.math.cos
@@ -57,25 +58,39 @@ class StrokeMatcherTest {
     // read the drawing, which catches those (DrawingJudgeTest, HandwritingRegressionTest). Don't let it get worse.
     // Measured on the basic 46; が-style kana are covered by CompleteHiraganaTest.
     val pairs = Hiragana.basic.flatMap { a -> Hiragana.basic.filter { it != a }.map { b -> a to b } }
-    val passed = pairs.filter { (a, b) -> StrokeMatcher.match(ref.getValue(b.char), ref.getValue(a.char)).passed }
+    val passed = pairs.filter { (a, b) -> DrawingJudge.judge(StrokeMatcher.match(ref.getValue(b.char), ref.getValue(a.char)), a, null).passed }
     assertTrue("${passed.size} / ${pairs.size} passed: ${passed.take(20)}", passed.size <= pairs.size * 0.04)
   }
 
-  @Test fun `a stroke drawn backwards is called out and fails`() {
+  @Test fun `a stroke drawn backwards is called out but scores the same`() {
     val strokes = ref.getValue("い").toMutableList()
     strokes[1] = strokes[1].reversed()
     val m = StrokeMatcher.match(strokes, ref.getValue("い"))
-    assertFalse(m.passed)
     assertFalse(m.directionOk)
-    assertTrue(m.issues.toString(), m.issues.any { "Stroke 2 is drawn backwards" in it })
+    assertEquals(1f, m.score, 0.02f)
+    assertEquals(listOf("Stroke 2 may be backwards"), m.issues)
   }
 
-  @Test fun `right shape in the wrong stroke order is called out and fails`() {
+  @Test fun `right shape in the wrong stroke order is called out but scores the same`() {
     val correct = ref.getValue("け")
     val m = StrokeMatcher.match(listOf(correct[1], correct[0], correct[2]), correct)
-    assertFalse(m.passed)
     assertFalse(m.orderOk)
-    assertTrue(m.issues.toString(), m.issues.any { "wrong order" in it })
+    assertEquals(StrokeMatcher.match(correct, correct).score, m.score, 1e-4f)
+    assertTrue("shown in brown: ${m.strokeScores}", m.strokeScores[0] < 0.5f || m.strokeScores[1] < 0.5f)
+  }
+
+  @Test fun `strokes are put in the right order for ML Kit, with times that still go forwards`() {
+    val correct = ref.getValue("け")
+    val drawn = listOf(correct[2], correct[0], correct[1])
+    val times = drawn.mapIndexed { i, s -> s.indices.map { 1000L * (i + 1) + 10 * it } }
+    val (strokes, retimed) = StrokeMatcher.inOrder(StrokeMatcher.match(drawn, correct), drawn, times)
+    assertEquals(correct, strokes)
+    assertEquals(correct.map { it.size }, retimed.map { it.size })
+    val all = retimed.flatten()
+    assertEquals("strictly later each time", all.distinct().sorted(), all)
+    assertEquals(1000L, all.first())
+    val right = StrokeMatcher.match(correct, correct)
+    assertEquals("left alone when the order is right", correct to times, StrokeMatcher.inOrder(right, correct, times))
   }
 
   @Test fun `missing a stroke is called out and fails`() {
