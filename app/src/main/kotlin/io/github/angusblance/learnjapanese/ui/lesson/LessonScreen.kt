@@ -35,10 +35,11 @@ import io.github.angusblance.learnjapanese.app
 import io.github.angusblance.learnjapanese.lesson.Exercise
 import io.github.angusblance.learnjapanese.lesson.LessonOptions
 import io.github.angusblance.learnjapanese.lesson.StagePoints
+import io.github.angusblance.learnjapanese.ui.ChangeBar
+import io.github.angusblance.learnjapanese.ui.ChangeText
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
-import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.theme.Garden
 
 @Composable
@@ -147,10 +148,9 @@ private fun Summary(vm: LessonViewModel, onClose: () -> Unit, onRestart: () -> U
           Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row {
               Text(kana.romaji, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-              Text("${before.asPercent()} → ${now.asPercent()}", style = MaterialTheme.typography.bodySmall,
-                color = if (now >= before) Garden.DarkMatcha else Garden.DarkHojicha)
+              ChangeText(before, now)
             }
-            ScoreBar(now, Modifier.fillMaxWidth(), height = 6.dp)
+            ChangeBar(before, now, Modifier.fillMaxWidth())
           }
         }
       }

@@ -55,10 +55,11 @@ import io.github.angusblance.learnjapanese.data.Skill
 import io.github.angusblance.learnjapanese.data.Speaker
 import io.github.angusblance.learnjapanese.lesson.PhraseExercise
 import io.github.angusblance.learnjapanese.lesson.PhraseMode
+import io.github.angusblance.learnjapanese.ui.ChangeBar
+import io.github.angusblance.learnjapanese.ui.ChangeText
 import io.github.angusblance.learnjapanese.ui.PrimaryButton
 import io.github.angusblance.learnjapanese.ui.ScoreBar
 import io.github.angusblance.learnjapanese.ui.SecondaryButton
-import io.github.angusblance.learnjapanese.ui.asPercent
 import io.github.angusblance.learnjapanese.ui.lesson.Feedback
 import io.github.angusblance.learnjapanese.ui.lesson.FeedbackBanner
 import io.github.angusblance.learnjapanese.ui.lesson.MuteButton
@@ -242,10 +243,10 @@ private fun Summary(vm: PhraseLessonViewModel, onClose: () -> Unit, onRestart: (
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Text(ph.kana, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text("${before.asPercent()} → ${now.asPercent()}", style = MaterialTheme.typography.bodySmall, color = if (now >= before) Garden.DarkMatcha else Garden.DarkHojicha)
+            ChangeText(before, now)
           }
           Text(ph.meaning, style = MaterialTheme.typography.bodySmall, color = Garden.MossMuted)
-          ScoreBar(now, Modifier.fillMaxWidth(), height = 6.dp)
+          ChangeBar(before, now, Modifier.fillMaxWidth())
         }
       }
     }

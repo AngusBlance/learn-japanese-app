@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Platform** | Android |
-| **Status** | backlog |
+| **Status** | in review: built, waiting for the owner to try it |
 | **Branch** | `feat/session-change-bars` (from `main`) |
 | **PR** | - |
 | **Related** | S-019 (animations: the summary screen may animate later), S-024 (how scores move), S-004 (Stages), S-007 (Words), S-016 (theory quizzes), S-033 (kanji) |
@@ -83,7 +83,7 @@ Done looks like:
 
 ## Open questions
 
-1. **Only the kana summary in the screenshot, or all four summaries?** *Recommendation:* all four. They have the same bar, and one shared `ChangeBar` keeps them matching. (answer: pending)
+1. **Only the kana summary in the screenshot, or all four summaries?** *Recommendation:* all four. They have the same bar, and one shared `ChangeBar` keeps them matching. (answer: not asked directly; the owner said on 2026-12-27 to build this story, so it was built with the recommendation. Easy to narrow if they want.)
 
 ## Decisions
 
@@ -92,17 +92,17 @@ Done looks like:
 
 ## Checklist
 
-- [ ] Question 1 answered
-- [ ] `Garden.Gain` and `Garden.Loss` added
-- [ ] `changeSpan` written, with `ChangeSpanTest` covering every row of the table above (`./gradlew testDebugUnitTest`)
-- [ ] `ChangeBar` built and used in the kana `Summary`, with the text colours above
-- [ ] Used in the Words, kanji and theory quiz summaries (if question 1 = all four)
+- [x] Question 1: built with the recommendation (all four)
+- [x] `Garden.Gain` and `Garden.Loss` added
+- [x] `changeSpan` written, with `ChangeSpanTest` covering every row of the table above (`./gradlew testDebugUnitTest`)
+- [x] `ChangeBar` built and used in the kana `Summary`, with the text colours above
+- [x] Used in the Words, kanji and theory quiz summaries (if question 1 = all four)
 - [ ] `emulator-test` skill: play a lesson with `tools/lesson_bot.py` **without** `--perfect`, then look at the summary screenshot. It must include at least one gain and one loss; if no score drops, answer a well-known kana wrong by hand
 - [ ] Summary also checked after a Stages lesson and a reading run
 - [ ] Checked at default and large text (font scale 1.3, density 480), then both reset
-- [ ] After screenshot saved in `agent-notes/images/`
-- [ ] `CLAUDE.md` mentions `ChangeBar`; new colours logged in `decisions.md`
-- [ ] Tests and lint pass (no new lint warnings)
+- [x] After image saved: `images/26-session-done-after.png` (default and large text; rendered off-device with Robolectric, not an emulator)
+- [x] `CLAUDE.md` mentions `ChangeBar`; new colours logged in `decisions.md`
+- [x] Tests and lint pass (no new lint warnings)
 
 ### Sign-off (every story; do not remove)
 
@@ -117,3 +117,4 @@ Done looks like:
 ## Context log
 
 - 2026-12-27: Story written from the owner's screenshot of a finished Stages lesson. Code read, nothing built. Contrast ratios calculated with the WCAG formula; the colours haven't been seen on a screen yet.
+- 2026-12-27: Built in a cloud session with no emulator (no `/dev/kvm`). The kana summary was rendered with Robolectric in a throwaway setup (not committed) at default and 1.3 text: gain, loss, unchanged, new kana and 100% all draw as designed. **Not checked:** a real device or emulator, the Words and theory quiz summaries on screen, and the summary after a played Stages lesson or reading run (same `Summary` code).
